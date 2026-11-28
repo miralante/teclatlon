@@ -6,8 +6,8 @@
 
   App.i18n.register({
     "pageTitle": "Presentación del proyecto",
-    "backToCover": "Menú de Teclatlon",
-    "routeNotice": "Esta página no se enlaza desde la aplicación. Solo se llega escribiendo la dirección.",
+    "backToCover": "Menú",
+    "backHome": "Menú",
     "tagline": "Una aplicación para la autonomía.",
     "lead1": "Teclatlon es una ",
     "leadStrong": "aplicación web de mecanografía con teclado físico",
@@ -39,7 +39,7 @@
     "techTitle": "Cómo está hecha",
     "techIntro1": "Teclatlon es una ",
     "techIntroStrong": "aplicación web instalable (PWA)",
-    "techIntro2": " que forma parte de la suite Apptonomia. Tiene rutas ocultas para familias, profesionales y mantenimiento.",
+    "techIntro2": " que forma parte de la suite Apptonomia.",
     "techItem1Label": "Sin servidor propio",
     "techItem1Text": "la aplicación es un conjunto de archivos servidos por un hosting estático. No hay backend, ni bases de datos, ni API propia.",
     "techItem2Label": "Funciona sin conexión",

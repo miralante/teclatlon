@@ -6,8 +6,8 @@
 
   App.i18n.register({
     "pageTitle": "Project presentation",
-    "backToCover": "Teclatlon menu",
-    "routeNotice": "This page is not linked from the app. The only way here is typing the address.",
+    "backToCover": "Menu",
+    "backHome": "Menu",
     "tagline": "An app for autonomy.",
     "lead1": "Teclatlon is a ",
     "leadStrong": "touch-typing web app with a physical keyboard",
@@ -39,7 +39,7 @@
     "techTitle": "How it is built",
     "techIntro1": "Teclatlon is a ",
     "techIntroStrong": "installable web app (PWA)",
-    "techIntro2": " that is part of the Apptonomia suite. It has hidden routes for families, professionals and maintenance.",
+    "techIntro2": " that is part of the Apptonomia suite.",
     "techItem1Label": "No server of its own",
     "techItem1Text": "the app is a set of files served by static hosting. No backend, no databases, no API of its own.",
     "techItem2Label": "Works offline",
