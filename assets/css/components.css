@@ -968,8 +968,10 @@ main.is-celebrating > :not(.celebration) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: var(--button-min, var(--boton-min, var(--tocable, 44px)));
-  padding: 6px 16px;
+  /* A compact control, the size of teclatlon's own compact buttons (btn-compact), not the
+     full-size button: an app's --button-min (64px in teclatlon) must not make it tall. */
+  min-height: 36px;
+  padding: 4px 12px;
   font: inherit;
   font-size: var(--text-small, var(--texto-pequeno, var(--texto-300, 1rem)));
   font-weight: 700;
