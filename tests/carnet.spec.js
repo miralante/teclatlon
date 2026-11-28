@@ -29,22 +29,22 @@ test('the carnet icon sits beside the star counter and opens the notebook', asyn
 test('each lesson shows done or pending, and the stars it has', async ({ page }) => {
   await openWith(page, { stars: 3, completed: { l1: true, l2: true }, starsBy: { l1: 3, l2: 0 }, achievements: {}, options: {}, goal: {}, name: '' });
   await page.locator('#btnCarnet').click();
-  const first = page.locator('.carnet-item', { hasText: 'F y J' });
-  await expect(first.locator('.carnet-status')).toHaveText('Hecha');
-  await expect(first.locator('.carnet-stars')).toHaveText('⭐ 3');
-  const second = page.locator('.carnet-item', { hasText: 'D y K' });
-  await expect(second.locator('.carnet-status')).toHaveText('Hecha');
-  await expect(second.locator('.carnet-stars')).toHaveText('⭐ 1');
-  const pending = page.locator('.carnet-item', { hasText: 'S y L' });
-  await expect(pending.locator('.carnet-status')).toHaveText('Pendiente');
-  await expect(pending.locator('.carnet-stars')).toHaveText('⭐ 0');
+  const first = page.locator('.notebook-item', { hasText: 'F y J' });
+  await expect(first.locator('.notebook-status')).toHaveText('Hecha');
+  await expect(first.locator('.notebook-stars')).toHaveText('⭐ 3');
+  const second = page.locator('.notebook-item', { hasText: 'D y K' });
+  await expect(second.locator('.notebook-status')).toHaveText('Hecha');
+  await expect(second.locator('.notebook-stars')).toHaveText('⭐ 1');
+  const pending = page.locator('.notebook-item', { hasText: 'S y L' });
+  await expect(pending.locator('.notebook-status')).toHaveText('Pendiente');
+  await expect(pending.locator('.notebook-stars')).toHaveText('⭐ 0');
 });
 
 test('an old save with no star counter counts each completed activity as one star', async ({ page }) => {
   await openWith(page, { stars: 1, completed: { l1: true }, achievements: {}, options: {}, goal: {}, name: '' });
   await page.locator('#btnCarnet').click();
-  const first = page.locator('.carnet-item', { hasText: 'F y J' });
-  await expect(first.locator('.carnet-stars')).toHaveText('⭐ 1');
+  const first = page.locator('.notebook-item', { hasText: 'F y J' });
+  await expect(first.locator('.notebook-stars')).toHaveText('⭐ 1');
 });
 
 test('the back button returns to the menu', async ({ page }) => {

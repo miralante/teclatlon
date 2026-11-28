@@ -51,7 +51,7 @@ function measure() {
      its step numbers and step sentences live in spans, and a generic
      span is not part of the shared list, so without these two the panel
      would look "measured" while its steps went unchecked. */
-  const sel = 'h1,h2,h3,h4,p,li,label,button,a,span.name,span.detail,span.picto,.dictation-step-n,.dictation-step-t,td,th,legend,summary';
+  const sel = 'h1,h2,h3,h4,p,li,label,button,a,span.name,span.detail,span.pictogram,.dictation-step-number,.dictation-step-text,td,th,legend,summary';
   const rows = [];
   const seen = new Set();
 

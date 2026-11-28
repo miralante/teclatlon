@@ -44,7 +44,7 @@
   color: var(--about-text-soft);
   margin: 0;
 }
-.legal .aviso-ruta {
+.legal .route-notice {
   display: inline-block; padding: 8px 16px;
   background: var(--about-surface); color: var(--about-text);
   border: 2px solid var(--about-focus); border-radius: var(--about-radius);
@@ -53,14 +53,14 @@
 }
 
 /* Índice de la página ------------------------------------------------------ */
-.legal .indice { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: var(--about-space); }
-.legal .indice a {
+.legal .index { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: var(--about-space); }
+.legal .index a {
   padding: 10px 16px; border-radius: var(--about-radius);
   background: var(--about-surface); border: 2px solid var(--about-border);
   color: var(--about-text); text-decoration: none;
   font-size: var(--about-small); font-weight: 700;
 }
-.legal .indice a:hover, .legal .indice a:focus { border-color: var(--about-focus); }
+.legal .index a:hover, .legal .index a:focus { border-color: var(--about-focus); }
 
 /* Secciones como cards ----------------------------------------------------- */
 .legal section { padding: var(--about-space); margin-bottom: 24px; }
@@ -74,13 +74,13 @@
 }
 
 /* Listas propias de la app (Cómo se usa, Para quién es, Temas) ------------- */
-.legal .pasos { margin: 0; padding-left: 24px; display: grid; gap: 12px; }
-.legal .pasos h3 { font-size: inherit; margin: 0 0 4px; }
-.legal .pasos p { margin: 0; }
-.legal .lista { margin: 0; padding-left: 24px; display: grid; gap: 8px; }
+.legal .steps { margin: 0; padding-left: 24px; display: grid; gap: 12px; }
+.legal .steps h3 { font-size: inherit; margin: 0 0 4px; }
+.legal .steps p { margin: 0; }
+.legal .list { margin: 0; padding-left: 24px; display: grid; gap: 8px; }
 
 /* Footer -------------------------------------------------------------------- */
-.legal .pie-about {
+.legal .footer-about {
   display: flex; flex-wrap: wrap; justify-content: center; gap: var(--about-space);
   padding: var(--about-space) 0 40px;
 }

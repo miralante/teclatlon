@@ -155,16 +155,16 @@
 
   function carnetItem(name, key) {
     var li = document.createElement('li');
-    li.className = 'carnet-item';
+    li.className = 'notebook-item';
     var done = !!S.state.completed[key];
     var nameEl = document.createElement('span');
-    nameEl.className = 'carnet-name';
+    nameEl.className = 'notebook-name';
     nameEl.textContent = name;
     var statusEl = document.createElement('span');
-    statusEl.className = 'carnet-status ' + (done ? 'is-done' : 'is-pending');
+    statusEl.className = 'notebook-status ' + (done ? 'is-done' : 'is-pending');
     statusEl.textContent = done ? App.i18n.t('carnetDone') : App.i18n.t('carnetPending');
     var starsEl = document.createElement('span');
-    starsEl.className = 'carnet-stars';
+    starsEl.className = 'notebook-stars';
     starsEl.textContent = '⭐ ' + starsFor(key);
     li.appendChild(nameEl);
     li.appendChild(statusEl);
@@ -174,12 +174,12 @@
 
   function carnetSection(title, items) {
     var section = document.createElement('section');
-    section.className = 'carnet-section';
+    section.className = 'notebook-section';
     var heading = document.createElement('h3');
-    heading.className = 'carnet-section-title';
+    heading.className = 'notebook-section-title';
     heading.textContent = title;
     var list = document.createElement('ul');
-    list.className = 'carnet-list';
+    list.className = 'notebook-list';
     items.forEach(function (it) { list.appendChild(carnetItem(it.name, it.key)); });
     section.appendChild(heading);
     section.appendChild(list);

@@ -186,7 +186,7 @@
   font-weight: 700;
 }
 
-.locale-picker-sigla {
+.locale-picker-code {
   display: inline-block;
   min-width: 2em;
   font-weight: 700;
@@ -196,7 +196,7 @@
   text-align: center;
 }
 
-.locale-picker-nombre {
+.locale-picker-name {
   flex: 1;
   font-size: 14px;
   font-weight: 500;

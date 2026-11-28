@@ -1093,7 +1093,7 @@ the **template**; deviations are called out where they apply.
 </head>
 <body>
   <div class="container {legal|about}">
-    <header class="cabecera-{legal|about}">
+    <header class="header-{legal|about}">
       <!-- Language is a first-level control in the header, not a
            sub-item of the settings drawer: the shared component mounts
            inside .suite-controls and the gear is inserted on its own,
@@ -1104,23 +1104,23 @@ the **template**; deviations are called out where they apply.
       <img src="../assets/img/icono.svg" alt="" width="80" height="80"
            class="logo-{legal|about}">
       <h1>…</h1>
-      <p class="lema" data-i18n="tagline">…</p>
-      <p class="entradilla" data-i18n="lead">…</p>
-      <nav class="indice">…optional, only on long pages…</nav>
+      <p class="motto" data-i18n="tagline">…</p>
+      <p class="intro" data-i18n="lead">…</p>
+      <nav class="index">…optional, only on long pages…</nav>
     </header>
 
-    <main class="pila">
+    <main class="stack-column">
       <section class="card">…</section>
     </main>
 
-    <footer class="pie-{legal|about}">
-      <a class="btn btn-secundario" href="../"
+    <footer class="footer-{legal|about}">
+      <a class="btn btn-secondary-plain" href="../"
          data-i18n="footerActivities">Ir a la aplicación</a>
-      <a class="btn btn-secundario" href="../legal/"
+      <a class="btn btn-secondary-plain" href="../legal/"
          data-i18n="footerDataProtection">Protección de datos</a>
-      <a class="btn btn-secundario" href="../about/"
+      <a class="btn btn-secondary-plain" href="../about/"
          data-i18n="footerAbout">Sobre este proyecto</a>
-      <a class="btn btn-secundario" href="../config/"
+      <a class="btn btn-secondary-plain" href="../config/"
          data-i18n="footerSettings">Ajustes</a>
     </footer>
   </div>
@@ -1209,15 +1209,15 @@ is what the CSS scopes under:
 ```css
 .legal-page { max-width: 880px; }
 .legal-page .cabecera-legal { … }
-.legal-page .indice a { … }
+.legal-page .index a { … }
 .legal-page section { … }
 ```
 
 Do **not** introduce per-page classnames that collide with the
-shared components (`base.css` already defines `.cabecera`,
-`.lema`, `.indice`, `.btn`, `.card`, `.pila`, …). When the
+shared components (`base.css` already defines `.header`,
+`.motto`, `.index`, `.btn`, `.card`, `.stack-column`, …). When the
 standalone page needs a different look, scope the rule under
-the page class — never under a generic `.cabecera` or `.indice`.
+the page class — never under a generic `.header` or `.index`.
 
 ### 8.2 The shared core
 

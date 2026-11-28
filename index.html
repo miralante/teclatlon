@@ -194,7 +194,7 @@
            (suite-chrome.js moves the stars; app.js moves the clock right before
            them). The clock is role="timer" with aria-live="off" on purpose: a number
            that moves every second must not be read out on every change. -->
-      <span class="stars" data-suite-stars id="stars"><span id="starsCount">⭐ 0</span><button type="button" class="btn-carnet" id="btnCarnet" data-i18n-aria="carnetOpenAria" aria-label="Mi cuaderno de estrellas"><span aria-hidden="true">📓</span></button></span>
+      <span class="stars" data-suite-stars id="stars"><span id="starsCount">⭐ 0</span><button type="button" class="btn-notebook" id="btnCarnet" data-i18n-aria="carnetOpenAria" aria-label="Mi cuaderno de estrellas"><span aria-hidden="true">📓</span></button></span>
       <span class="session-timer hidden" id="sessionTimer" role="timer" aria-live="off"></span>
     </header>
     <main class="suite-body">
@@ -231,49 +231,49 @@
       </div>
       <div class="grid-cards" id="gameMenu">
         <button type="button" class="mode-card" data-mode="placement">
-          <span class="picto" aria-hidden="true">🖐️</span>
+          <span class="pictogram" aria-hidden="true">🖐️</span>
           <span class="name" data-i18n="modePlacementName">Coloca los dedos</span>
           <span class="detail" data-i18n="modePlacementDetail">Cada dedo tiene su tecla.</span>
           <span class="done"></span>
         </button>
         <button type="button" class="mode-card" data-mode="lessons">
-          <span class="picto" aria-hidden="true">🔤</span>
+          <span class="pictogram" aria-hidden="true">🔤</span>
           <span class="name" data-i18n="modeLessonsName">Paso a paso</span>
           <span class="detail" data-i18n="modeLessonsDetail">Aprende las letras en orden.</span>
           <span class="done"></span>
         </button>
         <button type="button" class="mode-card" data-mode="numbers">
-          <span class="picto" aria-hidden="true">🔢</span>
+          <span class="pictogram" aria-hidden="true">🔢</span>
           <span class="name" data-i18n="modeNumbersName">Números</span>
           <span class="detail" data-i18n="modeNumbersDetail">Usa el teclado de números.</span>
           <span class="done"></span>
         </button>
         <button type="button" class="mode-card" data-mode="allKeys">
-          <span class="picto" aria-hidden="true">🌈</span>
+          <span class="pictogram" aria-hidden="true">🌈</span>
           <span class="name" data-i18n="modeAllKeysName">Todas las teclas</span>
           <span class="detail" data-i18n="modeAllKeysDetail">Enciende todas las teclas.</span>
           <span class="done"></span>
         </button>
         <button type="button" class="mode-card" data-mode="words">
-          <span class="picto" aria-hidden="true">✏️</span>
+          <span class="pictogram" aria-hidden="true">✏️</span>
           <span class="name" data-i18n="modeWordsName">Palabras</span>
           <span class="detail" data-i18n="modeWordsDetail">Escribe palabras y tu nombre.</span>
           <span class="done"></span>
         </button>
         <button type="button" class="mode-card" data-mode="templates">
-          <span class="picto" aria-hidden="true">📩</span>
+          <span class="pictogram" aria-hidden="true">📩</span>
           <span class="name" data-i18n="modeTemplatesName">Textos reales</span>
           <span class="detail" data-i18n="modeTemplatesDetail">Practica con un correo o una carta.</span>
           <span class="done"></span>
         </button>
         <button type="button" class="mode-card" data-mode="dictation">
-          <span class="picto" aria-hidden="true">🔊</span>
+          <span class="pictogram" aria-hidden="true">🔊</span>
           <span class="name" data-i18n="modeDictationName">Dictado</span>
           <span class="detail" data-i18n="modeDictationDetail">Escucha una letra y púlsala.</span>
           <span class="done"></span>
         </button>
         <button type="button" class="mode-card" data-mode="free">
-          <span class="picto" aria-hidden="true">✍️</span>
+          <span class="pictogram" aria-hidden="true">✍️</span>
           <span class="name" data-i18n="modeFreeName">Escribe libre</span>
           <span class="detail" data-i18n="modeFreeDetail">Escribe y escucha tu texto.</span>
           <span class="done"></span>
@@ -340,10 +340,10 @@
       <div class="dictation-panel hidden" id="dictationPanel">
         <h3 class="dictation-title" data-i18n="dictationWhatTitle">¿Qué haces aquí?</h3>
         <ol class="dictation-steps">
-          <li><span class="dictation-step-n" aria-hidden="true">1</span><span class="dictation-step-t" data-i18n="dictationStepListen">Oyes una letra.</span></li>
-          <li><span class="dictation-step-n" aria-hidden="true">2</span><span class="dictation-step-t" data-i18n="dictationStepSay">Dices su nombre en voz alta.</span></li>
-          <li><span class="dictation-step-n" aria-hidden="true">3</span><span class="dictation-step-t" data-i18n="dictationStepPress">Pulsas su tecla en el teclado.</span></li>
-          <li><span class="dictation-step-n" aria-hidden="true">4</span><span class="dictation-step-t" data-i18n="dictationStepRetry">Si te equivocas, la oyes otra vez.</span></li>
+          <li><span class="dictation-step-number" aria-hidden="true">1</span><span class="dictation-step-text" data-i18n="dictationStepListen">Oyes una letra.</span></li>
+          <li><span class="dictation-step-number" aria-hidden="true">2</span><span class="dictation-step-text" data-i18n="dictationStepSay">Dices su nombre en voz alta.</span></li>
+          <li><span class="dictation-step-number" aria-hidden="true">3</span><span class="dictation-step-text" data-i18n="dictationStepPress">Pulsas su tecla en el teclado.</span></li>
+          <li><span class="dictation-step-number" aria-hidden="true">4</span><span class="dictation-step-text" data-i18n="dictationStepRetry">Si te equivocas, la oyes otra vez.</span></li>
         </ol>
         <div class="dictation-actions">
           <button type="button" class="btn" id="btnDictationStart" data-i18n="dictationStart">▶ Empezar</button>

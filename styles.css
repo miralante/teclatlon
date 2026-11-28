@@ -41,7 +41,7 @@
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 .mode-card:hover { border-color: var(--accent); transform: translateY(-2px); }
-.mode-card .picto { font-size: 44px; }
+.mode-card .pictogram { font-size: 44px; }
 .mode-card .name { font-weight: 800; }
 .mode-card .detail { font-size: var(--text-small); color: var(--color-text-soft); }
 .mode-card .done { min-height: 24px; font-size: var(--text-small); font-weight: 700; color: var(--color-star); }
@@ -117,13 +117,13 @@
    "counter(...)", never the number that was drawn. Marked up, they are
    both correct and readable. aria-hidden, because the sentence next to
    them already says what to do. */
-.dictation-step-n {
+.dictation-step-number {
   flex: none; width: 30px; height: 30px;
   display: flex; align-items: center; justify-content: center;
   background: var(--accent-soft); color: var(--accent);
   border-radius: 50%; font-size: var(--text-small); font-weight: 800;
 }
-.dictation-step-t { text-align: left; }
+.dictation-step-text { text-align: left; }
 .dictation-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .dictation-actions .btn[disabled] { opacity: 0.5; cursor: default; }
 /* Only shown when the machine has no voice: the letter moves from the
@@ -378,7 +378,7 @@ html[data-app-blocked="mobile"] .container { display: none !important; }
 .btn-name-edit:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* Star notebook: the icon beside the star counter, and the list it opens. */
-.btn-carnet {
+.btn-notebook {
   min-width: 44px; min-height: 44px;
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 1.4rem; line-height: 1;
@@ -386,13 +386,13 @@ html[data-app-blocked="mobile"] .container { display: none !important; }
   border: 3px solid var(--color-border); border-radius: var(--radius);
   cursor: pointer;
 }
-.btn-carnet:hover { border-color: var(--accent); }
-.btn-carnet:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn-notebook:hover { border-color: var(--accent); }
+.btn-notebook:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-.carnet-section { margin-bottom: 1.25rem; }
-.carnet-section-title { font-size: var(--text-lg, 1.25rem); margin: 0 0 0.5rem; }
-.carnet-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.carnet-item {
+.notebook-section { margin-bottom: 1.25rem; }
+.notebook-section-title { font-size: var(--text-lg, 1.25rem); margin: 0 0 0.5rem; }
+.notebook-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.notebook-item {
   display: grid;
   grid-template-columns: 1fr auto auto;
   align-items: center;
@@ -402,10 +402,10 @@ html[data-app-blocked="mobile"] .container { display: none !important; }
   border: 2px solid var(--color-border);
   border-radius: var(--radius);
 }
-.carnet-status { font-weight: 600; }
-.carnet-status.is-pending { color: var(--color-text-soft, var(--color-text)); }
-.carnet-status.is-done { color: var(--color-success); }
-.carnet-stars { font-weight: 700; color: var(--color-star); white-space: nowrap; }
+.notebook-status { font-weight: 600; }
+.notebook-status.is-pending { color: var(--color-text-soft, var(--color-text)); }
+.notebook-status.is-done { color: var(--color-success); }
+.notebook-stars { font-weight: 700; color: var(--color-star); white-space: nowrap; }
 
 /* Rest notice: a small box at the bottom of the screen. It does not cover the
    activity or take the focus; "Seguir" only removes it. */

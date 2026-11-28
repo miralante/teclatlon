@@ -129,33 +129,33 @@ la **plantilla**; las desviaciones se indican donde apliquen.
 </head>
 <body>
   <div class="container {legal|about}">
-    <header class="cabecera-{legal|about}">
-      <div class="idioma-selector" role="group" aria-label="Elegir idioma">
-        <button type="button" class="btn-idioma" id="btnIdiomaEs"
+    <header class="header-{legal|about}">
+      <div class="language-selector" role="group" aria-label="Elegir idioma">
+        <button type="button" class="btn-language-switch" id="btnIdiomaEs"
                 data-locale="es" aria-pressed="false">🇪🇸 Español</button>
-        <button type="button" class="btn-idioma" id="btnIdiomaEn"
+        <button type="button" class="btn-language-switch" id="btnIdiomaEn"
                 data-locale="en" aria-pressed="false">🇬🇧 English</button>
       </div>
       <img src="../assets/img/icono.svg" alt="" width="80" height="80"
            class="logo-{legal|about}">
       <h1>…</h1>
-      <p class="lema" data-i18n="tagline">…</p>
-      <p class="entradilla" data-i18n="lead">…</p>
-      <nav class="indice">…opcional, solo en páginas largas…</nav>
+      <p class="motto" data-i18n="tagline">…</p>
+      <p class="intro" data-i18n="lead">…</p>
+      <nav class="index">…opcional, solo en páginas largas…</nav>
     </header>
 
-    <main class="pila">
+    <main class="stack-column">
       <section class="card">…</section>
     </main>
 
-    <footer class="pie-{legal|about}">
-      <a class="btn btn-secundario" href="../"
+    <footer class="footer-{legal|about}">
+      <a class="btn btn-secondary-plain" href="../"
          data-i18n="footerActivities">Ir a la aplicación</a>
-      <a class="btn btn-secundario" href="../legal/"
+      <a class="btn btn-secondary-plain" href="../legal/"
          data-i18n="footerDataProtection">Protección de datos</a>
-      <a class="btn btn-secundario" href="../about/"
+      <a class="btn btn-secondary-plain" href="../about/"
          data-i18n="footerAbout">Sobre este proyecto</a>
-      <a class="btn btn-secundario" href="../config/"
+      <a class="btn btn-secondary-plain" href="../config/"
          data-i18n="footerSettings">Ajustes</a>
     </footer>
   </div>
@@ -258,16 +258,16 @@ etc.) es la que usa el CSS para scope:
 ```css
 .legal-page { max-width: 880px; }
 .legal-page .cabecera-legal { … }
-.legal-page .indice a { … }
+.legal-page .index a { … }
 .legal-page section { … }
 ```
 
 **No** introduzcas nombres de clase por página que colisionen
 con los componentes compartidos (`base.css` ya define
-`.cabecera`, `.lema`, `.indice`, `.btn`, `.card`, `.pila`, …).
+`.header`, `.motto`, `.index`, `.btn`, `.card`, `.stack-column`, …).
 Cuando la página standalone necesite un aspecto distinto,
 scopea la regla bajo la clase de la página — nunca bajo un
-`.cabecera` o `.indice` genérico.
+`.header` o `.index` genérico.
 
 ### 8.2 El núcleo compartido
 

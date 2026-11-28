@@ -13,11 +13,11 @@
 
    Clases estándar del About (todas las apps): container.about, la cabecera
    compartida (data-suite-header + .suite-chrome-activity, con el título),
-   .about-intro (.tagline, .lead, .aviso-ruta, .eyebrow opcional), nav.indice,
-   main.stack > section.card, .principios-grid > .principio[style="--acento…"],
-   .areas-grid > .area (.area-cifra), .nota-cifras, .pasos, .lista,
-   .siblings-grid > a.sibling (.picto, .sibling-texto > .nombre + .detalle,
-   .flecha-externa), footer.pie-about.
+   .about-intro (.tagline, .lead, .route-notice, .eyebrow opcional), nav.index,
+   main.stack > section.card, .principles-grid > .principle[style="--acento…"],
+   .areas-grid > .area (.area-count), .note-counts, .steps, .list,
+   .siblings-grid > a.sibling (.pictogram, .sibling-text > .sibling-name + .sibling-detail,
+   .external-arrow), footer.footer-about.
    ========================================================================== */
 
 .about {
@@ -57,7 +57,7 @@
   color: var(--about-text-soft);
   margin: 0;
 }
-.about .aviso-ruta {
+.about .route-notice {
   display: inline-block; padding: 8px 16px;
   background: var(--about-surface); color: var(--about-text);
   border: 2px solid var(--about-focus); border-radius: var(--about-radius);
@@ -66,14 +66,14 @@
 }
 
 /* Índice de la página ------------------------------------------------------ */
-.about .indice { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: var(--about-space); }
-.about .indice a {
+.about .index { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: var(--about-space); }
+.about .index a {
   padding: 10px 16px; border-radius: var(--about-radius);
   background: var(--about-surface); border: 2px solid var(--about-border);
   color: var(--about-text); text-decoration: none;
   font-size: var(--about-small); font-weight: 700;
 }
-.about .indice a:hover, .about .indice a:focus { border-color: var(--about-focus); }
+.about .index a:hover, .about .index a:focus { border-color: var(--about-focus); }
 
 /* Secciones como cards ----------------------------------------------------- */
 .about section { padding: var(--about-space); margin-bottom: 24px; }
@@ -87,25 +87,25 @@
 }
 
 /* Listas propias de la app (Cómo se usa, Para quién es, Temas) ------------- */
-.about .pasos { margin: 0; padding-left: 24px; display: grid; gap: 12px; }
-.about .pasos h3 { font-size: inherit; margin: 0 0 4px; }
-.about .pasos p { margin: 0; }
-.about .lista { margin: 0; padding-left: 24px; display: grid; gap: 8px; }
+.about .steps { margin: 0; padding-left: 24px; display: grid; gap: 12px; }
+.about .steps h3 { font-size: inherit; margin: 0 0 4px; }
+.about .steps p { margin: 0; }
+.about .list { margin: 0; padding-left: 24px; display: grid; gap: 8px; }
 
 /* Grid de principios ------------------------------------------------------- */
-.about .principios-grid {
+.about .principles-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: var(--about-space);
 }
-.about .principio {
+.about .principle {
   border-left: 8px solid var(--acento, var(--about-accent));
   padding: var(--about-space);
   background: var(--about-surface);
   border-radius: var(--about-radius);
 }
-.about .principio h3 { color: var(--acento, var(--about-accent)); margin-bottom: 8px; }
-.about .principio p { color: var(--about-text); }
+.about .principle h3 { color: var(--acento, var(--about-accent)); margin-bottom: 8px; }
+.about .principle p { color: var(--about-text); }
 
 /* Grid de áreas de trabajo ------------------------------------------------- */
 .about .areas-grid {
@@ -125,8 +125,8 @@
 }
 .about .area h3 { color: var(--acento, var(--about-accent)); margin-bottom: 6px; font-size: 1.1em; }
 .about .area p { color: var(--about-text); margin-bottom: 4px; }
-.about .area-cifra { margin-top: 12px; font-weight: 700; color: var(--about-text-soft); }
-.about .nota-cifras {
+.about .area-count { margin-top: 12px; font-weight: 700; color: var(--about-text-soft); }
+.about .note-counts {
   margin-top: var(--about-space);
   text-align: center;
   color: var(--about-text-soft);
@@ -156,25 +156,25 @@
   border-color: var(--about-focus);
   transform: scale(1.02);
 }
-.about .sibling .picto { font-size: 36px; flex-shrink: 0; }
-.about .sibling-texto { display: flex; flex-direction: column; gap: 2px; flex: 1; }
-.about .sibling .nombre { font-weight: 800; color: var(--about-focus); }
-.about .sibling .detalle { font-size: var(--about-small); color: var(--about-text-soft); }
-.about .sibling .flecha-externa { font-size: 1.2em; color: var(--about-text-soft); flex-shrink: 0; }
+.about .sibling .pictogram { font-size: 36px; flex-shrink: 0; }
+.about .sibling-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.about .sibling .sibling-name { font-weight: 800; color: var(--about-focus); }
+.about .sibling .sibling-detail { font-size: var(--about-small); color: var(--about-text-soft); }
+.about .sibling .external-arrow { font-size: 1.2em; color: var(--about-text-soft); flex-shrink: 0; }
 
 /* Enlace a la portada de la app (arriba y abajo de la página) ------------- */
-.about .volver-portada { margin: 0; text-align: center; }
-.about .volver-portada a {
+.about .back-to-cover { margin: 0; text-align: center; }
+.about .back-to-cover a {
   display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box;
   min-height: 44px; padding: 6px 16px;
   border-radius: var(--about-radius); background: var(--about-surface);
   border: 2px solid var(--about-border); color: var(--about-text);
   font-size: var(--about-small); font-weight: 700; text-decoration: none;
 }
-.about .volver-portada a:hover, .about .volver-portada a:focus-visible { border-color: var(--about-focus); }
+.about .back-to-cover a:hover, .about .back-to-cover a:focus-visible { border-color: var(--about-focus); }
 
 /* Footer -------------------------------------------------------------------- */
-.about .pie-about {
+.about .footer-about {
   display: flex; flex-wrap: wrap; justify-content: center; gap: var(--about-space);
   padding: var(--about-space) 0 40px;
 }
@@ -183,5 +183,5 @@
 @media (max-width: 640px) {
   .about .about-intro .tagline { font-size: 1.2em; }
   .about section { padding: var(--about-space); }
-  .about .principios-grid, .about .areas-grid, .about .siblings-grid { grid-template-columns: 1fr; }
+  .about .principles-grid, .about .areas-grid, .about .siblings-grid { grid-template-columns: 1fr; }
 }

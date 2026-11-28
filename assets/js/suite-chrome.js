@@ -18,7 +18,7 @@
      </div>
      <span class="stars" data-suite-stars id="stars">0 ⭐</span> (optional)
      <div data-suite-details>                                  (optional, home pages: the
-       <p class="saludo" data-i18n="...">Hola</p>               greeting or tagline row under the brand)
+       <p class="greeting" data-i18n="...">Hola</p>               greeting or tagline row under the brand)
      </div>
      <main> ... </main>
      <footer data-suite-footer

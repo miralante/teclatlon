@@ -119,9 +119,9 @@ test('the screen explains the activity and waits for the person to start it', as
   /* The step numbers are real text. They were a CSS counter once, which
      printed a literal 0 beside every step, and which no test could read
      either: getComputedStyle answers "counter(...)", not the number. */
-  await expect(page.locator('.dictation-step-n')).toHaveText(['1', '2', '3', '4']);
+  await expect(page.locator('.dictation-step-number')).toHaveText(['1', '2', '3', '4']);
   /* And the sentences still switch with the language. */
-  await expect(page.locator('.dictation-step-t').first()).toHaveText('Oyes una letra.');
+  await expect(page.locator('.dictation-step-text').first()).toHaveText('Oyes una letra.');
 
   /* Nothing is asked for, and no key counts, until it is started. */
   expect((await spoken(page)).length).toBe(0);
