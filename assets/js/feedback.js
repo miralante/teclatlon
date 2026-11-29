@@ -491,14 +491,16 @@
   function paintReward(container, stars, summary) {
     if (!container) return;
     container.textContent = '';
-    var estrellas = document.createElement('span');
-    estrellas.className = 'reward-stars';
-    estrellas.textContent = '⭐ ' + stars;
-    var texto = document.createElement('span');
-    texto.className = 'reward-summary';
-    texto.textContent = summary || '';
-    container.appendChild(estrellas);
-    container.appendChild(texto);
+    /* The element names cannot be `stars` and `text`: they would shadow the
+       parameters of the same name and the stars count would be lost. */
+    var starsEl = document.createElement('span');
+    starsEl.className = 'reward-stars';
+    starsEl.textContent = stars + ' ⭐';
+    var summaryEl = document.createElement('span');
+    summaryEl.className = 'reward-summary';
+    summaryEl.textContent = summary || '';
+    container.appendChild(starsEl);
+    container.appendChild(summaryEl);
   }
 
   window.App.feedback.paintReward = paintReward;
