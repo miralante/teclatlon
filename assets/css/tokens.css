@@ -107,6 +107,16 @@
   --color-finger-ring-soft: #2E2418;
   --color-finger-middle-soft: #241E38;
   --color-finger-pinky-soft: #2E1E28;
+  /* The SOLID hand/finger colours fill the fingers of the hand drawing and
+     are also the title colour of the about/ cards (the cards set --acento to
+     one of them). In this theme they have to be light enough to read on the
+     dark surface: the light-theme values sat at 2.1:1 (middle) to 3.1:1
+     (right hand) there, below the 3:1 that a title needs. These are the same
+     hues, lightened; the high-contrast hand palette below still goes further. */
+  --color-hand-right: #4FA85E;
+  --color-finger-ring: #D98C4E;
+  --color-finger-middle: #9B7BE8;
+  --color-finger-pinky: #D86B95;
 }
 
 /* -------- High contrast (forced colors) -------- */
@@ -138,6 +148,12 @@
   --color-finger-ring-soft: #000000;
   --color-finger-middle-soft: #000000;
   --color-finger-pinky-soft: #000000;
+  /* Same reason as in the dark theme: these colours are the title colour of
+     the about/ cards, and the surface here is pure black. */
+  --color-hand-right: #35B96B;
+  --color-finger-ring: #E08C3C;
+  --color-finger-middle: #A98BE8;
+  --color-finger-pinky: #E0669B;
 }
 
 /* ================================================================
