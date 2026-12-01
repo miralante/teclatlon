@@ -910,7 +910,7 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
 
     // The achievement screen has to say the same number.
     await p.evaluate(() => {
-      window.App.feedback.celebrate('¡Bien hecho!', window.Teclatlon.goMenu, window.Teclatlon.starLine());
+      window.App.feedback.celebrate('¡Muy bien!', window.Teclatlon.goMenu, window.Teclatlon.starLine());
     });
     await expect(p.locator('#app-celebration')).toBeVisible();
     await expect(p.locator('#app-celebration .goal')).toContainText('12');
