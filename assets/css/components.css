@@ -654,6 +654,92 @@
 button.blocked {
   opacity: 0.6;
 }
+
+/* Blocks of an activity page: the situation (the problem, its answers, and the help and
+   response of a try) and the response (the message of the try). The help block is the
+   app's explanation zone, hidden with .hidden until a pause shows it. */
+.situation-block,
+.response-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* The help block: the hint, or the explanation after a second miss, with its «Entendido». */
+.help-block {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: var(--color-surface, var(--color-superficie, #FFFFFF));
+  border: 3px solid var(--color-border, var(--color-borde, #C9CED3));
+  border-radius: var(--radius, var(--radio, 12px));
+  font-size: var(--texto-base, 20px);
+  line-height: 1.4;
+}
+.help-block > p { margin: 0; flex: 1; }
+
+/* The answers of a round. A right answer keeps its colour (.correcta), a wrong one is marked
+   (.animo) and stays disabled while the hint shows. The names of each app's tokens come first,
+   the suite names and a literal value come last. */
+.btn-option {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: var(--button-min, var(--boton-min, 48px));
+  padding: 14px 24px;
+  border: 3px solid var(--color-border, var(--color-borde, #C9CED3));
+  border-radius: var(--radius, var(--radio, 12px));
+  background: var(--color-surface, var(--color-superficie, #FFFFFF));
+  color: var(--color-text, var(--color-texto, #1A1A2E));
+  font: inherit;
+  font-size: var(--texto-base, 20px);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.btn-option:hover { border-color: var(--accent, #005A9C); }
+.btn-option:focus-visible { outline: 3px solid var(--color-focus, #1B6CA8); outline-offset: 3px; }
+.btn-option.correct {
+  border-color: var(--color-acierto, var(--color-success, #2E7D32));
+  background: var(--color-acierto-suave, var(--color-success-soft, #E6F2E6));
+}
+.btn-option.encourage {
+  border-color: var(--color-animo, var(--accent-2, #8A5A00));
+  background: var(--color-animo-suave, var(--accent-2-soft, #F7EFDD));
+}
+.btn-option:disabled { cursor: default; }
+
+/* The message of a try, in the response zone. The class comes from App.feedback.success
+   (right) or App.feedback.encourage (wrong), in feedback.js. */
+.feedback {
+  min-height: 64px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: var(--texto-grande, 28px);
+  font-weight: 800;
+  text-align: center;
+}
+.feedback.success { color: var(--color-acierto, var(--color-success, #2E7D32)); }
+.feedback.encourage { color: var(--color-animo, var(--accent-2, #8A5A00)); }
+
+/* The phrase of encouragement and the hint of the activity are two different
+   things: the phrase is the gentle nudge, the hint is what to do next. They
+   are written on two lines, and the hint is the one that stands out. The
+   icon the hint carries in the strings is left out, so the two parts are not
+   blurred into one sentence. */
+.feedback-phrase {
+  display: block;
+  font-size: var(--texto-base, 20px);
+  font-weight: 700;
+}
+.feedback-hint {
+  display: block;
+  margin-top: 8px;
+  color: var(--color-texto, #1A1A2E);
+}
 /* suite:answer-round:end */
 
 /* suite:reward-screen:begin

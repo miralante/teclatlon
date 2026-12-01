@@ -139,6 +139,15 @@
     return msg;
   }
 
+  /* The hint is written without the icon it carries in the strings: the phrase
+     and the hint are two different things, and an icon in the middle of the
+     message would blur them. */
+  var HINT_ICON = '\uD83E\uDD14';
+  function withoutHintIcon(texto) {
+    var t = String(texto || '');
+    if (t.indexOf(HINT_ICON) === 0) t = t.slice(HINT_ICON.length);
+    return t.replace(/^\s+/, '');
+  }
   /**
    * Encouragement message after a mistake. Never punitive.
    * @param {Element} [zone]
@@ -152,8 +161,20 @@
     if (zone) {
       zone.textContent = '';
       var span = document.createElement('span');
-      span.textContent = msg + ' 👀';
-      if (hint) span.appendChild(document.createTextNode(' ' + hint));
+      /* The phrase and the hint of the activity are two different things: the
+         phrase is the gentle nudge and the hint is what to do next, so they
+         are written on two lines and the hint is the one that stands out. */
+      var phrase = document.createElement('span');
+      phrase.className = 'feedback-phrase';
+      phrase.textContent = msg + ' 👀';
+      span.appendChild(phrase);
+      var pista = withoutHintIcon(hint);
+      if (pista) {
+        var hintSpan = document.createElement('span');
+        hintSpan.className = 'feedback-hint';
+        hintSpan.textContent = pista;
+        span.appendChild(hintSpan);
+      }
       zone.appendChild(span);
       zone.classList.remove('success');
       zone.classList.add('encourage');
