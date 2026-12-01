@@ -142,14 +142,18 @@
   /**
    * Encouragement message after a mistake. Never punitive.
    * @param {Element} [zone]
+   * @param {string} [hint] - the hint of the activity, written after the phrase
+   * @param {boolean} [forceSound] - plays the error sound even if it is off
    * @returns {string} the message used
    */
-  function encourage(zone, forceSound) {
-    var msg = randomPick('feedback.encourage');
+  function encourage(zone, hint, forceSound) {
+    /* One phrase for the whole suite: the same gentle nudge every time. */
+    var msg = window.App.i18n ? App.i18n.t('feedback.encourage') : '';
     if (zone) {
       zone.textContent = '';
       var span = document.createElement('span');
       span.textContent = msg + ' 👀';
+      if (hint) span.appendChild(document.createTextNode(' ' + hint));
       zone.appendChild(span);
       zone.classList.remove('success');
       zone.classList.add('encourage');

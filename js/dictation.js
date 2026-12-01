@@ -156,7 +156,7 @@
     } else {
       S.metrics.misses += 1;
       S.game.waiting = true;
-      App.feedback.encourage($('#feedback'), true);
+      App.feedback.encourage($('#feedback'), null, true);
       S.dictationTimer = setTimeout(speakDictationLetter, 300);
     }
   }
