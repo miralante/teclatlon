@@ -56,7 +56,7 @@
         sinonimiaNombre: 'Sinonimia'
       },
       feedback: {
-        success: ['¡Muy bien!', '¡Genial!', '¡Lo has conseguido!', '¡Estupendo!', '¡Sigue así!'],
+        success: '¡Muy bien!',
         encourage: 'Casi. ¡Inténtalo otra vez!'
       }
     },
@@ -87,7 +87,7 @@
         sinonimiaNombre: 'Sinonimia'
       },
       feedback: {
-        success: ['Well done!', 'Great!', 'You got it!', 'Fantastic!', 'Keep it up!'],
+        success: 'Well done!',
         encourage: 'Almost. Try again!'
       }
     }

@@ -24,11 +24,6 @@
 
   window.App = window.App || {};
 
-  function randomPick(key) {
-    if (window.App.i18n) return window.App.i18n.pick(key);
-    return '';
-  }
-
   function readOption(key, fallback) {
     try {
       var data = window.App.storage && window.App.storage.get('keyboard');
@@ -128,7 +123,7 @@
    * @returns {string} the message used
    */
   function success(zone, detail, pan) {
-    var msg = randomPick('feedback.success');
+    var msg = window.App.i18n ? App.i18n.t('feedback.success') : '';
     if (zone) {
       zone.textContent = '';
       var span = document.createElement('span');
