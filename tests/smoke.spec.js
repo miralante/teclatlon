@@ -4,8 +4,9 @@
 // belongs to a single app: the page loads, the settings drawer opens and
 // closes, the language row lives inside it, the page does not scroll sideways
 // on a narrow screen, and the 404 page answers with the error and the way
-// back. The flows of the app itself live in the app's own spec
-// (tests/app.spec.js).
+// back. This is the standard starting point for every app. App-specific
+// regression specs are added only when an app is mature enough to maintain
+// them; the suite currently does that for Memofun, Sinonimia and Teclatlon.
 //
 // Canonical source: apptonomia/scripts/suite/smoke.spec.js. Copied byte for
 // byte to <app>/tests/smoke.spec.js by
