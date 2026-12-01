@@ -131,7 +131,7 @@
     if (zone) {
       zone.textContent = '';
       var span = document.createElement('span');
-      span.textContent = msg + ' 👏';
+      span.textContent = msg + ' 👍';
       zone.appendChild(span);
       zone.classList.remove('encourage');
       zone.classList.add('success');
