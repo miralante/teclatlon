@@ -228,7 +228,8 @@ Interactions with the engine:
   lost on reload). The menu's ⭐ marks and "done X of Y" counts read
   `doneThisSession`, so every new session starts with a clean board and
   nobody thinks an activity is already finished.
-- `feedback.success(zone, pan)` accepts an optional stereo pan. The
+- `feedback.success(zone, detail, pan)` accepts an optional explanation
+  (`detail`) and an optional stereo pan. The
   caller computes it from the column of the key
   (`App.utils.columnOf` + `App.utils.panOfColumn`, or `panOf` in
   `js/keyboard-view.js`). The tone is routed through `StereoPannerNode`

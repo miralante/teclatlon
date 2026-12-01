@@ -236,7 +236,8 @@ partida. Interacciones con el motor:
   se pierde al recargar). Son las ⭐ y los contadores «hechas X de Y»
   del menú los que leen `doneThisSession`, así que cada sesión nueva
   empieza sin marcas y nadie cree que una actividad ya está hecha.
-- `feedback.success(zone, pan)` acepta un paneo estéreo opcional. Lo
+- `feedback.success(zone, detail, pan)` acepta una explicación opcional
+  (`detail`) y un paneo estéreo opcional. Lo
   calcula el llamador desde la columna de la tecla
   (`App.utils.columnOf` + `App.utils.panOfColumn`, o `panOf` en
   `js/keyboard-view.js`). El tono pasa por `StereoPannerNode` siempre que
