@@ -18,7 +18,7 @@
      nativeName, prev)`. Se llama SIEMPRE, tenga o no `App.i18n`:
      hay páginas cuyo contenido no son tablas sino pares de bloques
      `[data-lang-block]` que se muestran u ocultan moviendo un
-     atributo en <html> (las about/ legal/ config/ de sinonimia).
+     atributo en <html> (about/, legal/ y about-app/ de Sinonimia).
 
    Accesibilidad:
    - Botón con `aria-haspopup="listbox"`, `aria-expanded`, `aria-label`
@@ -41,12 +41,12 @@
    Cabecera: el ⚙️ es el único control fijo. Abre el cajón de ajustes:
    idioma, tema, tamaño de letra, alto contraste y, si la app tiene sonido,
    sus interruptores. El idioma vive dentro del cajón, como primera fila, en
-   las siete apps que usan este componente, así que hay un solo sitio donde
+   las ocho apps que usan este componente, así que hay un solo sitio donde
    cambiar preferencias. Es el modelo de la suite y lo activa
    `languageInDrawer: true`.
 
-   Teclatlon trae su propio cajón (`settings: false`): el componente no lo
-   construye, solo monta el desplegable dentro del cajón de la app.
+   Teclatlon conserva sus propios controles de accesibilidad (`standardRows:
+   false`) y el componente mueve esos controles al cajón compartido.
 
    El cajón NO lleva enlace "Más ajustes": cada proyecto tiene su propia
    ruta de ajustes en su navegación, y un segundo acceso al mismo sitio
@@ -89,8 +89,8 @@
   var SETTINGS_KEY = cfg.settingsStorageKey || (STORAGE_KEY + ':accessibility');
   var SOUND_SETTINGS_KEY = cfg.soundStorageKey || 'apptonomia:sounds';
   var SOUND_SETTINGS_ENABLED = cfg.soundSettings !== false;
-  /* Prefijo de las claves que guarda la app. Si existe, el cajón muestra
-     «Borrar todo y empezar de cero»; si no, la fila no aparece. */
+  /* Prefijo de las claves que guarda la app (p. ej. 'calculia:'). Si existe, el
+     cajón muestra «Borrar todo y empezar de cero»; si no, la fila no aparece. */
   var RESET_PREFIX = cfg.storagePrefix || null;
   var settingsState = null;
   var soundState = null;
@@ -225,9 +225,9 @@
      The language is not repeated in here, and there is no "more
      settings" link: each project already exposes its own settings
      route from its own navigation, so a second way in was a
-     duplicated control. Teclatlon opts out of the gear entirely
-     because its richer drawer is already part of its main screen.
-     With `languageInDrawer` the drawer DOES take the language as its
+     duplicated control. Teclatlon keeps its own accessibility rows in the
+     shared drawer (`standardRows: false`). With `languageInDrawer` the drawer
+     DOES take the language as its
      first row, and the header keeps the gear alone.
      ============================================================ */
   var SETTINGS_COPY = {
@@ -353,7 +353,8 @@
     applyTheme();
   }
 
-  /* Borra solo las claves de esta app (por prefijo), nunca localStorage.clear(). */
+  /* Borra solo las claves de esta app (por prefijo), nunca todo el almacenamiento,
+     porque el navegador puede compartir origen con otras apps de la suite. */
   function clearAppStorage(prefix) {
     var keys = [];
     try {
@@ -375,25 +376,6 @@
        tiene fila de idioma y no hay nada que traducir. */
     var languageLabel = drawer.querySelector('[data-settings-language-label]');
     if (languageLabel) languageLabel.textContent = copy.language;
-    /* App-specific rows (help, reset, person data) are filled before the
-       standard-rows early return below, so a drawer with standardRows:false
-       still gets their text. */
-    var help = drawer.querySelector('[data-settings-help]');
-    if (help) help.textContent = copy.help;
-    if (RESET_PREFIX) {
-      drawer.querySelector('[data-settings-reset-label]').textContent = copy.resetLabel;
-      drawer.querySelector('[data-settings-reset]').textContent = copy.resetButton;
-      drawer.querySelector('[data-settings-reset-warn]').textContent = copy.resetWarn;
-      drawer.querySelector('[data-settings-reset-yes]').textContent = copy.resetYes;
-      drawer.querySelector('[data-settings-reset-no]').textContent = copy.resetNo;
-    }
-    if (typeof cfg.personalReset === 'function') {
-      drawer.querySelector('[data-settings-person-label]').textContent = copy.personalLabel;
-      drawer.querySelector('[data-settings-person]').textContent = copy.personalButton;
-      drawer.querySelector('[data-settings-person-warn]').textContent = copy.personalWarn;
-      drawer.querySelector('[data-settings-person-yes]').textContent = copy.personalYes;
-      drawer.querySelector('[data-settings-person-no]').textContent = copy.personalNo;
-    }
     if (!STANDARD_ROWS) return;
     drawer.querySelector('[data-settings-size-label]').textContent = copy.textSize;
     drawer.querySelector('[data-settings-theme-label]').textContent = copy.theme;
@@ -412,6 +394,21 @@
         var row = input.closest('label');
         if (row) row.remove();
       });
+    }
+    drawer.querySelector('[data-settings-help]').textContent = copy.help;
+    if (RESET_PREFIX) {
+      drawer.querySelector('[data-settings-reset-label]').textContent = copy.resetLabel;
+      drawer.querySelector('[data-settings-reset]').textContent = copy.resetButton;
+      drawer.querySelector('[data-settings-reset-warn]').textContent = copy.resetWarn;
+      drawer.querySelector('[data-settings-reset-yes]').textContent = copy.resetYes;
+      drawer.querySelector('[data-settings-reset-no]').textContent = copy.resetNo;
+    }
+    if (typeof cfg.personalReset === 'function') {
+      drawer.querySelector('[data-settings-person-label]').textContent = copy.personalLabel;
+      drawer.querySelector('[data-settings-person]').textContent = copy.personalButton;
+      drawer.querySelector('[data-settings-person-warn]').textContent = copy.personalWarn;
+      drawer.querySelector('[data-settings-person-yes]').textContent = copy.personalYes;
+      drawer.querySelector('[data-settings-person-no]').textContent = copy.personalNo;
     }
     drawer.querySelectorAll('[data-settings-size]').forEach(function (button) {
       button.setAttribute('aria-pressed', String(button.getAttribute('data-settings-size') === settingsState.textSize));
@@ -555,15 +552,6 @@
           if (el) (el.closest('.locale-settings-row') || el).remove();
         });
     }
-    /* Sound toggles off (soundSettings: false): drop their checkboxes too.
-       renderSettings() returns early without standardRows, so it never
-       removes them, and they would show up as unlabeled checkboxes. */
-    if (!SOUND_SETTINGS_ENABLED) {
-      Array.prototype.forEach.call(drawer.querySelectorAll('[data-settings-success], [data-settings-error]'), function (input) {
-        var row = input.closest('label');
-        if (row) row.remove();
-      });
-    }
     /* Move the app's own rows into the drawer body (ids and listeners survive a move). */
     if (EXTRA_ROWS_ID) {
       var extraRows = document.getElementById(EXTRA_ROWS_ID);
@@ -584,7 +572,8 @@
     }
     renderSettings(drawer);
 
-    /* Reset de datos: dos pasos. «No» es la opción por defecto y tiene el foco. */
+    /* Reset de datos: dos pasos. El botón primero muestra el aviso; «No» es la
+       opción por defecto y tiene el foco. «Sí» borra solo lo de esta app y recarga. */
     if (!RESET_PREFIX) {
       var resetRow = drawer.querySelector('[data-settings-reset-row]');
       if (resetRow) resetRow.remove();

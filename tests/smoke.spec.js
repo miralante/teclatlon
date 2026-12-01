@@ -52,6 +52,24 @@ test('the home loads, with the settings drawer and no errors', async ({ page }) 
   expect(errors).toEqual([]);
 });
 
+test('the language picker selects and remembers English', async ({ page }) => {
+  await page.goto('./');
+
+  const config = await page.evaluate(() => window.LocalePickerConfig || {});
+  if (config.languageInDrawer) await page.locator('.locale-settings-trigger').click();
+
+  const picker = page.locator('.locale-picker-btn');
+  await expect(picker).toBeVisible();
+  await picker.click();
+
+  const english = page.locator('.locale-picker-panel [data-locale="en"]');
+  await expect(english).toBeVisible();
+  await english.click();
+  await expect(english).toHaveAttribute('aria-selected', 'true');
+  await expect(picker.locator('.locale-picker-current')).toHaveText('EN');
+  expect(await page.evaluate((key) => localStorage.getItem(key), config.storageKey)).toBe('en');
+});
+
 test('no horizontal scroll at 320px', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('./');
