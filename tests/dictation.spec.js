@@ -101,6 +101,16 @@ async function pressRightKey(page) {
   return key;
 }
 
+/** Waits until the letter that was asked for has finished being read out.
+    The app holds the keyboard while the letter is being read and only
+    releases it when the reading ends, so a key pressed before that is
+    ignored on purpose. The tests wait here instead of typing straight away:
+    a key pressed too early would be dropped and the test would depend on
+    how fast the machine is. */
+async function waitUntilRead(page) {
+  await page.waitForFunction(() => window.__tts.ends >= window.__tts.calls.length);
+}
+
 test('the screen explains the activity and waits for the person to start it', async () => {
   const { page, ctx } = await openApp();
   await page.locator('[data-mode="dictation"]').click();
@@ -153,6 +163,7 @@ test('the screen explains the activity and waits for the person to start it', as
 test('the right key moves on to another letter, a wrong key asks again', async () => {
   const { page, ctx } = await openApp();
   await startDictation(page);
+  await waitUntilRead(page);
 
   await pressRightKey(page);
   await expect(page.locator('#feedback')).toHaveClass(/success/);
@@ -164,6 +175,9 @@ test('the right key moves on to another letter, a wrong key asks again', async (
   // A letter that is not the one asked for is never the right answer.
   const wrong = (second === 'q' ? 'w' : 'q');
   const beforeWrong = (await spoken(page)).length;
+  /* The next letter is being read out: the keyboard is released when the
+     reading ends, and not before. */
+  await waitUntilRead(page);
   await pressLetter(page, wrong);
   await expect(page.locator('#feedback')).toHaveClass(/encourage/);
 
