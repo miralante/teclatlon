@@ -1,6 +1,6 @@
 /* ==========================================================================
    Teclatlon — Positive reinforcement and encouragement messages
-   Exposes window.App.feedback.success(zone, pan) / .encourage(zone, forceSound) /
+   Exposes window.App.feedback.success(zone, detail, pan) / .encourage(zone, forceSound) /
    .celebrate(msg, after) / .successSound(pan, force) / .errorSound(force).
    Mistakes are never punished; feedback stays brief (<= 2 s).
    `celebrate` also carries the rest reminder: every N minutes of
@@ -123,15 +123,33 @@
   /**
    * Positive reinforcement in a feedback zone (element with aria-live).
    * @param {Element} [zone] - element to write the message into
+   * @param {string} [detail] - the explanation of the answer, when the activity gives one
    * @param {number} [pan] - spatial pan (-1..1) for the success tone
    * @returns {string} the message used
    */
-  function success(zone, pan) {
+  function success(zone, detail, pan) {
     var msg = randomPick('feedback.success');
     if (zone) {
       zone.textContent = '';
       var span = document.createElement('span');
-      span.textContent = msg + ' 👍';
+      /* The praise and the explanation of the answer are two different things:
+         the praise is the greeting and the explanation is what to take from the
+         answer, so they are written on two lines and the explanation is the one
+         that stands out. Without an explanation the praise alone keeps the big
+         line, so a right answer is never a small line. */
+      var explanation = String(detail || '').trim();
+      if (explanation) {
+        var praise = document.createElement('span');
+        praise.className = 'feedback-praise';
+        praise.textContent = msg + ' 👍';
+        span.appendChild(praise);
+        var detailSpan = document.createElement('span');
+        detailSpan.className = 'feedback-detail';
+        detailSpan.textContent = explanation;
+        span.appendChild(detailSpan);
+      } else {
+        span.textContent = msg + ' 👍';
+      }
       zone.appendChild(span);
       zone.classList.remove('encourage');
       zone.classList.add('success');

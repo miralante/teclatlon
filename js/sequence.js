@@ -314,7 +314,7 @@
        key's column (spatial-sound option). Earlier keystrokes inside
        the same step are silent in feedback.js; only the step-complete
        "ding" is panned. */
-    App.feedback.success($('#feedback'), T.panOf(lastCh));
+    App.feedback.success($('#feedback'), null, T.panOf(lastCh));
     setTimeout(function () {
       /* Only this round may move on: if the person left it and started another
          within the half second, the new round must not be advanced. */

@@ -740,6 +740,22 @@ button.blocked {
   margin-top: 8px;
   color: var(--color-texto, #1A1A2E);
 }
+
+/* The praise of a right try and the explanation of the answer are two different
+   things: the praise is the greeting and the explanation is what to take from
+   the answer. When the activity explains the answer, the two are written on two
+   lines and the explanation is the one that stands out. When there is no
+   explanation, the praise alone keeps the big line. */
+.feedback-praise {
+  display: block;
+  font-size: var(--texto-base, 20px);
+  font-weight: 700;
+}
+.feedback-detail {
+  display: block;
+  margin-top: 8px;
+  color: var(--color-texto, #1A1A2E);
+}
 /* suite:answer-round:end */
 
 /* suite:reward-screen:begin
