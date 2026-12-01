@@ -376,6 +376,25 @@
        tiene fila de idioma y no hay nada que traducir. */
     var languageLabel = drawer.querySelector('[data-settings-language-label]');
     if (languageLabel) languageLabel.textContent = copy.language;
+    /* App-specific rows (help, reset, person data) are filled before the
+       standard-rows early return below, so a drawer with standardRows:false
+       still gets their text. */
+    var help = drawer.querySelector('[data-settings-help]');
+    if (help) help.textContent = copy.help;
+    if (RESET_PREFIX) {
+      drawer.querySelector('[data-settings-reset-label]').textContent = copy.resetLabel;
+      drawer.querySelector('[data-settings-reset]').textContent = copy.resetButton;
+      drawer.querySelector('[data-settings-reset-warn]').textContent = copy.resetWarn;
+      drawer.querySelector('[data-settings-reset-yes]').textContent = copy.resetYes;
+      drawer.querySelector('[data-settings-reset-no]').textContent = copy.resetNo;
+    }
+    if (typeof cfg.personalReset === 'function') {
+      drawer.querySelector('[data-settings-person-label]').textContent = copy.personalLabel;
+      drawer.querySelector('[data-settings-person]').textContent = copy.personalButton;
+      drawer.querySelector('[data-settings-person-warn]').textContent = copy.personalWarn;
+      drawer.querySelector('[data-settings-person-yes]').textContent = copy.personalYes;
+      drawer.querySelector('[data-settings-person-no]').textContent = copy.personalNo;
+    }
     if (!STANDARD_ROWS) return;
     drawer.querySelector('[data-settings-size-label]').textContent = copy.textSize;
     drawer.querySelector('[data-settings-theme-label]').textContent = copy.theme;
@@ -394,21 +413,6 @@
         var row = input.closest('label');
         if (row) row.remove();
       });
-    }
-    drawer.querySelector('[data-settings-help]').textContent = copy.help;
-    if (RESET_PREFIX) {
-      drawer.querySelector('[data-settings-reset-label]').textContent = copy.resetLabel;
-      drawer.querySelector('[data-settings-reset]').textContent = copy.resetButton;
-      drawer.querySelector('[data-settings-reset-warn]').textContent = copy.resetWarn;
-      drawer.querySelector('[data-settings-reset-yes]').textContent = copy.resetYes;
-      drawer.querySelector('[data-settings-reset-no]').textContent = copy.resetNo;
-    }
-    if (typeof cfg.personalReset === 'function') {
-      drawer.querySelector('[data-settings-person-label]').textContent = copy.personalLabel;
-      drawer.querySelector('[data-settings-person]').textContent = copy.personalButton;
-      drawer.querySelector('[data-settings-person-warn]').textContent = copy.personalWarn;
-      drawer.querySelector('[data-settings-person-yes]').textContent = copy.personalYes;
-      drawer.querySelector('[data-settings-person-no]').textContent = copy.personalNo;
     }
     drawer.querySelectorAll('[data-settings-size]').forEach(function (button) {
       button.setAttribute('aria-pressed', String(button.getAttribute('data-settings-size') === settingsState.textSize));
