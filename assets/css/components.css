@@ -932,9 +932,11 @@ main.is-celebrating > :not(.celebration) {
    wraps inside its own space instead of dropping under the back link. */
 .suite-chrome-activity {
   display: flex;
-  /* auto, not 0: with a 0 basis the block shrinks to nothing when the row is full, and the
-     title overlaps the controls. Auto keeps its own width and wraps to its own row instead. */
-  flex: 1 1 auto;
+  /* 0 basis: the block takes the room left beside the controls, so a long title wraps on the
+     left inside its own space and the stars and the gear keep the first row. min-width keeps
+     the title from being squeezed to nothing when the row is full. */
+  flex: 1 1 0;
+  min-width: min(100%, 12rem);
   flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-start;
@@ -956,6 +958,10 @@ main.is-celebrating > :not(.celebration) {
   font-size: var(--texto-grande, 1.5rem);
   line-height: 1.2;
   color: var(--accent, inherit);
+  /* The title may start with an emoji (the activity's picto). The text font has no
+     colour emoji glyphs, so the emoji fonts are listed after it: otherwise the picto
+     can render as a blank square. */
+  font-family: var(--fuente), 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
 }
 
 /* The back link of a subpage: a bordered button, the same in every suite app.
