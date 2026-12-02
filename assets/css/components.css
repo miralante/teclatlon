@@ -756,6 +756,15 @@ button.blocked {
   margin-top: 8px;
   color: var(--color-texto, #1A1A2E);
 }
+
+/* The one line of a try that has nothing else to say: the praise of a right try
+   or the encouragement of a wrong one, with no explanation or hint. It always takes
+   the big line, whatever wraps it, so the two messages look the same size. */
+.feedback-main {
+  display: block;
+  font-size: var(--texto-grande, 28px);
+  font-weight: 800;
+}
 /* suite:answer-round:end */
 
 /* suite:reward-screen:begin
