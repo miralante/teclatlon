@@ -698,7 +698,7 @@ button.blocked {
   cursor: pointer;
 }
 .btn-option:hover { border-color: var(--accent, #005A9C); }
-.btn-option:focus-visible { outline: 3px solid var(--color-focus, #1B6CA8); outline-offset: 3px; }
+.btn-option:focus-visible { outline: 3px solid var(--color-focus, var(--color-foco, var(--accent, #1B6CA8))); outline-offset: 3px; }
 .btn-option.correct {
   border-color: var(--color-acierto, var(--color-success, #2E7D32));
   background: var(--color-acierto-suave, var(--color-success-soft, #E6F2E6));
