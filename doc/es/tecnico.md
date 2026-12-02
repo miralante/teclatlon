@@ -360,7 +360,7 @@ reutiliza como clave de finalización/progreso (`'template_' + id`).
 ### 2.4 Ancla de aprendizaje significativo: `transferMessage`
 
 La superposición de celebración es corta: cuando se gana una estrella dice
-solo «¡Has conseguido la estrella!» seguido del elogio de la app («¡Muy
+solo «¡Has ganado una estrella!» seguido del elogio de la app («¡Muy
 bien!»). La frase `transferMessage` («Esto te ayuda a escribir mensajes
 reales a la familia en el ordenador.») ya no se añade a la superposición en
 ningún modo; la clave se queda en los `strings.*.js` sin usar, hasta que se

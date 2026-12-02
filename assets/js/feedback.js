@@ -580,7 +580,7 @@
                                (counts the rounds, or the minutes, as the app decides)
        restDone()              resets the rest reminder after it was shown
      The app's own strings must carry core.moreGoal ("A por más" / "Go for more") and,
-     when the app has stars, core.starEarned ("¡Has conseguido una nueva estrella!"). */
+     when the app has stars, core.starEarned ("¡Has ganado una estrella!"). */
 
   /* The entry point of an activity is the card in its hub that started it (doc/en/
      navigation-flow.md). "A por más" goes back there: to the hub, restored where the card
@@ -634,6 +634,21 @@
   }
   function holdFalse() { return false; }
 
+  /* The suite's completion phrases: the ones that only say "the round is over"
+     ("¡Has terminado!", "¡Ronda completada!", "Tema completado"...). They are read
+     from the app's own table, so the phrase of a tool (endTitle, roundComplete...) is
+     found too, and not only the shared one (core.roundComplete). */
+  var GENERIC_KEYS = ['core.roundComplete', 'endTitle', 'roundComplete', 'roundCompletadaTitle'];
+
+  function genericPhrases() {
+    var out = [];
+    for (var i = 0; i < GENERIC_KEYS.length; i++) {
+      var value = textOf(GENERIC_KEYS[i], '');
+      if (value && out.indexOf(value) === -1) out.push(value);
+    }
+    return out;
+  }
+
   /**
    * Shows the achievement screen in the page until the person presses "A por más".
    * @param {string} message - the congratulation
@@ -643,15 +658,30 @@
    * @param {string} [goal] - the progress line, e.g. "Ya tienes 8 estrellas · A por las 15 estrellas"
    */
   function celebrate(message, after, goal) {
-    /* A new star is congratulated: "¡Has conseguido una nueva estrella!". The stars engine
-       knows when the total went up (see stars-engine.js, takeNewStar). The generic finish
-       message ("¡Has terminado!", "¡Ronda completada!") is replaced by it, because the star
-       already says the round is done; an app's own message is kept after it. */
-    if (window.ApptonomiaStars && window.ApptonomiaStars.takeNewStar && window.ApptonomiaStars.takeNewStar()) {
-      var star = textOf('core.starEarned', '');
-      if (star) {
-        var generic = [textOf('core.roundComplete', ''), textOf('endTitle', '')].filter(Boolean);
-        message = (!message || generic.indexOf(message) !== -1) ? star : (star + ' ' + message).trim();
+    /* The congratulation of the screen. In the apps with stars it is the star, with the
+       app's own words: "¡Has ganado una estrella!" (core.starEarned). The generic finish
+       message ("¡Has terminado!", "¡Ronda completada!") is replaced by it, because the
+       star already says the round is done; an app's own message ("¡Muy bien, Ana!") is
+       kept after it. The apps without stars keep their own message.
+       The stars engine is told about the celebration (takeNewStar), so its record of
+       the last celebrated total stays true; the text does not depend on it. */
+    if (window.ApptonomiaStars && window.ApptonomiaStars.takeNewStar) {
+      window.ApptonomiaStars.takeNewStar();
+    }
+    var star = textOf('core.starEarned', '');
+    if (star && message !== star) {
+      if (!message) {
+        message = star;
+      } else {
+        var phrases = genericPhrases();
+        var replaced = false;
+        for (var i = 0; i < phrases.length; i++) {
+          if (message.indexOf(phrases[i]) !== -1) {
+            message = message.split(phrases[i]).join(star);
+            replaced = true;
+          }
+        }
+        if (!replaced && message.indexOf(star) === -1) message = (star + ' ' + message).trim();
       }
     }
     if (restDue()) {

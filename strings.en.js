@@ -86,7 +86,7 @@
     "starsReached": "You already have {n} stars",
     "starsReachedOne": "You already have {n} star",
     "starsGoal": "Go for {n} stars",
-    "starEarned": "You earned a star!",
+    "starEarned": "You have earned a star!",
     "wellDoneWithName": "Well done, {name}!",
     "typeYourName": "Type your name.",
     "typeTheWord": "Type the word.",

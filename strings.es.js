@@ -86,7 +86,7 @@
     "starsReached": "Ya tienes {n} estrellas",
     "starsReachedOne": "Ya tienes {n} estrella",
     "starsGoal": "A por las {n} estrellas",
-    "starEarned": "¡Has conseguido una estrella!",
+    "starEarned": "¡Has ganado una estrella!",
     "wellDoneWithName": "¡Muy bien, {name}!",
     "typeYourName": "Escribe tu nombre.",
     "typeTheWord": "Escribe la palabra.",

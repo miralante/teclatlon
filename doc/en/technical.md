@@ -347,7 +347,7 @@ unique and stable — it's reused as the completion/progress key
 ### 2.4 Meaningful-learning anchor: `transferMessage`
 
 The celebration overlay is kept short: when a star is won it says only
-"You got the star!" followed by the app's praise ("Well done!"). The
+"You have earned a star!" followed by the app's praise ("Well done!"). The
 `transferMessage` line ("This helps you write real messages to family on the
 computer.") is no longer appended to the overlay in any mode; the key stays
 in the `strings.*.js` files, unused, until it is removed or used elsewhere.
