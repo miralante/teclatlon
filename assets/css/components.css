@@ -947,8 +947,9 @@ main.is-celebrating > :not(.celebration) {
 
 .suite-chrome-activity .back-link { flex: none; }
 
-/* An activity icon sits inside the title, before the text, so every title starts at the same x. */
-.suite-chrome-activity h1 .activity-icon { display: inline-block; width: 1.4em; height: 1.4em; vertical-align: -0.25em; margin-inline-end: 0.2em; }
+/* An activity icon floats at the start of the title; the text wraps beside it onto more
+   lines, left-aligned, inside the space the title has (it never pushes the controls). */
+.suite-chrome-activity h1 .activity-icon { display: inline-block; float: inline-start; width: 1.4em; height: 1.4em; margin-inline-end: 0.2em; }
 
 .suite-chrome-activity h1 {
   margin: 0;
