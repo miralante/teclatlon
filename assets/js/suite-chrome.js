@@ -2,7 +2,7 @@
    ONE definition for the whole suite. Canonical source:
    apptonomia/scripts/suite/suite-chrome.js. Copied byte for byte to
    assets/js/suite-chrome.js (or js/suite-chrome.js in the scaffold) by
-   apptonomia/scripts/sync-suite-chrome.js. Never edit a copy by hand.
+   apptonomia/scripts/suite/sync-suite-chrome.js. Never edit a copy by hand.
 
    USAGE (in the page, inside <body>):
 

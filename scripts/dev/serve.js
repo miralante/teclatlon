@@ -15,7 +15,7 @@
  *     look perfect here and ship broken.
  *
  * Canonical source: apptonomia/scripts/suite/serve.js. Copied byte for byte
- * to <app>/scripts/dev/serve.js by apptonomia/scripts/sync-suite-test-kit.js.
+ * to <app>/scripts/dev/serve.js by apptonomia/scripts/suite/sync-suite-test-kit.js.
  * Never edit a copy by hand.
  *
  * Exports startServer(port, root) so a test can start it in-process.

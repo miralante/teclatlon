@@ -132,9 +132,15 @@ the folder only says what kind of script it is. `scripts/ingest/` (the content
 pipeline), `scripts/download/` (caches) and `scripts/suite/` (the canonical
 kit in apptonomia) are app-specific.
 
+The root of `scripts/` is not a dumping ground: it holds only the entry
+points that run other scripts. Apptonomia keeps one there
+(`scripts/sync-graphify-skill.js`, the CLI that drives `graphify update` and
+the meta-graph builder); in every other app the root is empty. Everything
+else belongs to a folder.
+
 The canonical kit lives in `apptonomia/scripts/suite/` and is copied into the
-apps by `scripts/sync-suite-test-kit.js`, `scripts/sync-check-common.js` and
-`scripts/sync-suite-crawler.js`. Edit the canonical file and run the sync;
+apps by `scripts/suite/sync-suite-test-kit.js`, `scripts/suite/sync-check-common.js` and
+`scripts/suite/sync-suite-crawler.js`. Edit the canonical file and run the sync;
 never edit a copy by hand.
 
 #### Commands

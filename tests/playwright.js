@@ -10,7 +10,7 @@
  *
  * Canonical source: apptonomia/scripts/suite/tests-playwright.js. Copied byte
  * for byte to <app>/tests/playwright.js by
- * apptonomia/scripts/sync-suite-test-kit.js. Never edit a copy by hand.
+ * apptonomia/scripts/suite/sync-suite-test-kit.js. Never edit a copy by hand.
  */
 'use strict';
 

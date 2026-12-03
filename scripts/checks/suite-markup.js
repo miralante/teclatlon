@@ -2,7 +2,7 @@
 // suite-markup.js — checks that every HTML page of one suite app mounts the shared
 // header and footer the way the shared component expects. Canonical source:
 // apptonomia/scripts/suite/suite-markup.js. Copied byte for byte to
-// <app>/scripts/checks/suite-markup.js by apptonomia/scripts/sync-suite-chrome.js,
+// <app>/scripts/checks/suite-markup.js by apptonomia/scripts/suite/sync-suite-chrome.js,
 // so each app's CI can run it alone (`node scripts/checks/suite-markup.js`) without
 // the other repos next to it. Never edit a copy by hand.
 //

@@ -2,9 +2,9 @@
    Apptonomia stars engine. ONE definition for every suite app.
 
    Canonical source: apptonomia/scripts/suite/stars-engine.js
-   Copies: the TARGETS list of apptonomia/scripts/sync-stars-engine.js (the apps
+   Copies: the TARGETS list of apptonomia/scripts/suite/sync-stars-engine.js (the apps
            with stars, and apptonomia/doc/templates for new apps).
-   Keep every copy byte-identical: run `node apptonomia/scripts/sync-stars-engine.js --apply`
+   Keep every copy byte-identical: run `node apptonomia/scripts/suite/sync-stars-engine.js --apply`
    after editing this file. Never edit a copy by hand.
 
    Rules (suite-wide, same in every app):

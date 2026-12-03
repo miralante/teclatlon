@@ -3,8 +3,8 @@
    gives achievements ("logros").
 
    Canonical source: apptonomia/scripts/suite/achievements-engine.js
-   Copies: the TARGETS list of apptonomia/scripts/sync-achievements-engine.js.
-   Keep every copy byte-identical: run `node apptonomia/scripts/sync-achievements-engine.js --apply`
+   Copies: the TARGETS list of apptonomia/scripts/suite/sync-achievements-engine.js.
+   Keep every copy byte-identical: run `node apptonomia/scripts/suite/sync-achievements-engine.js --apply`
    after editing this file. Never edit a copy by hand.
 
    Policy: apptonomia/doc/es/spec.md §2.6 (same in every app).

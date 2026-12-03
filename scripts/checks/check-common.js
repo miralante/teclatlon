@@ -6,7 +6,7 @@
    Canonical source: apptonomia/scripts/suite/check-common.js.
    Copies: <app>/scripts/checks/check-common.js and
    apptonomia/doc/templates/scripts/checks/check-common.js, kept identical by
-   apptonomia/scripts/sync-check-common.js. Edit the canonical file, then
+   apptonomia/scripts/suite/sync-check-common.js. Edit the canonical file, then
    run the sync. Never edit a copy.
 
    The helpers encode rules the suite already enforces, so the same file
