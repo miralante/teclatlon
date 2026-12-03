@@ -1,13 +1,13 @@
 /* ==========================================================================
    Apptonomia achievements engine. ONE definition for every suite app that
-   gives achievements ("logros").
+   gives achievements.
 
    Canonical source: apptonomia/scripts/suite/achievements-engine.js
    Copies: the TARGETS list of apptonomia/scripts/suite/sync-achievements-engine.js.
    Keep every copy byte-identical: run `node apptonomia/scripts/suite/sync-achievements-engine.js --apply`
    after editing this file. Never edit a copy by hand.
 
-   Policy: apptonomia/doc/es/spec.md §2.6 (same in every app).
+   Policy: apptonomia/doc/en/spec.md §2.6 (same in every app).
      - Achievements are milestones computed from saved progress.
      - No streaks, no timers, no deadlines, no losses, no rankings.
      - A new achievement is announced once, neutrally, when the activity that
@@ -30,8 +30,7 @@
                                  saves the new ones, returns their ids (may be [])
      board.notify(el, ids)       writes one neutral line into `el` (aria-live) for
                                  the ids given, using the 'achievementNew' text with
-                                 {name} replaced. Does nothing when ids is empty.
-   ========================================================================== */
+                                 {name} replaced. Does nothing when ids is empty.   ========================================================================== */
 (function (root) {
   'use strict';
 

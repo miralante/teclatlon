@@ -5,7 +5,7 @@
    and bump VERSION so the activate step purges the old cache.
    See CI-CD.md §"Cache contract" for the full contract.
    ============================================================ */
-var VERSION = 'teclatlon-v225';
+var VERSION = 'teclatlon-v227';
 
 var FILES = [
   './',
@@ -26,7 +26,6 @@ var FILES = [
   './strings.es.js',
   './strings.en.js',
   './styles.css',
-  './assets/css/ajustes.css',
   /* legal/ and about/ are standalone PWA pages. Each one is
      a real HTML route (not a SPA fragment); they share the app
      tokens / base / components CSS and the i18n + utils helpers,

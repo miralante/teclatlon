@@ -1,4 +1,4 @@
-/* suite-chrome.js — shared header and footer of every suite app.
+/* suite-chrome.js — the shared header and footer of every suite app.
    ONE definition for the whole suite. Canonical source:
    apptonomia/scripts/suite/suite-chrome.js. Copied byte for byte to
    assets/js/suite-chrome.js (or js/suite-chrome.js in the scaffold) by
@@ -39,7 +39,7 @@
      header:
        data-suite-mark     short non-translatable glyph in the brand tile (optional)
        data-suite-logo     image URL for the brand tile (optional; wins over the glyph)
-       data-suite-byline   present: show "Una app de Apptonomia." under the name
+       data-suite-byline   present: show "An app by Apptonomia." under the name
        data-suite-portal   link target of the byline (default "https://apptonomia.uk/")
        data-suite-brand    "off": draw only the controls row (the page draws its own brand)
        data-suite-heading  present on a home page: the app's name is its h1
@@ -47,7 +47,7 @@
                            translate core.chrome.appName (optional)
 
      MENU BUTTON: every header that is not a home page (no data-suite-heading) gets
-     a "← Menú" button in the controls row, the same button as the top bar of each
+     a "← Menu" button in the controls row, the same button as the top bar of each
      teclatlon screen. It links to the app's root, which is the footer's data-suite-base
      (default "./"), so no page writes the path. A home page is the menu itself, so it
      has no button.

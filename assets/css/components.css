@@ -665,7 +665,7 @@ button.blocked {
   gap: 12px;
 }
 
-/* The help block: the hint, or the explanation after a second miss, with its «Entendido». */
+/* The help block: the hint, or the explanation after a second miss, with its acknowledgement button. */
 .help-block {
   display: flex;
   align-items: center;

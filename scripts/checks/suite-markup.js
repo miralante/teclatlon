@@ -220,18 +220,18 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
   return out.concat(mountProblems(file, appRoot, appName, html));
 }
 
-/* La identidad de la app: la declara ella misma (data-suite-name), no la carpeta
-   en la que está desplegada. El repo miralante/enroca es la app Ludia, y el CI
-   lo despliega como `enroca` mientras el espacio de trabajo lo llama `ludia`:
-   con el nombre de la carpeta, sus exenciones (legal/ y refresh.html, que son
-   stubs de redirección) no se aplicaban y el lint los daba por buenos páginas. */
+/* The identity of the app: the app declares it itself (data-suite-name), not the folder
+   it is deployed from. The miralante/enroca repo is the Ludia app, and CI deploys it as
+   `enroca` while the workspace calls it `ludia`. With the folder name, its exemptions
+   (legal/ and refresh.html, which are redirect stubs) did not apply and the lint passed
+   pages it should have flagged. */
 function appId(appRoot) {
   try {
     const html = fs.readFileSync(path.join(appRoot, 'index.html'), 'utf8');
     const declared = html.match(/data-suite-name="([^"]+)"/);
     if (declared && declared[1].trim()) return declared[1].trim().toLowerCase();
   } catch (error) {
-    /* La app no tiene index.html: se cae al nombre de la carpeta. */
+    /* No index.html: fall back to the folder name. */
   }
   return path.basename(path.resolve(appRoot));
 }

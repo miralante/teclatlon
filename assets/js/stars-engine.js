@@ -8,11 +8,11 @@
    after editing this file. Never edit a copy by hand.
 
    Rules (suite-wide, same in every app):
-     - Achievements ("logros") are multiples of 10: 10, 20, 30...
-       The text says "ya tienes XX estrellas" with the last one reached.
-     - The next goal ("a por") is the nearest multiple of 5 above the total:
+     - Achievements are multiples of 10: 10, 20, 30...
+       The text says "you already have XX stars" with the last one reached.
+     - The next goal is the nearest multiple of 5 above the total:
        with 16 stars the goal is 20; with 20 it is 25. The text says
-       "a por las XX estrellas".
+       "the goal is XX stars".
 
    API (window.ApptonomiaStars):
      goalFor(total)                  next goal above total: the next multiple of 5
@@ -20,6 +20,7 @@
      crossedMilestone(prev, next)    achievement reached going prev -> next, or 0
      line(total, strings)            one line of text, e.g.
                                      "Ya tienes 10 estrellas · A por las 15 estrellas"
+                                     (the example is the Spanish default text)
      goal(anchorEl, total, strings)  shows that line in a <span class="stars-goal">
                                      placed right after anchorEl (created once)
      takeNewStar()                   true once when the total went up since the last

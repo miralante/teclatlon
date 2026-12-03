@@ -393,10 +393,12 @@
        - Right answer: the chosen answer stays, the other answers are hidden, and
          the app says it is correct (markCorrect + the app's own success message).
        - Wrong answer: the answers are hidden while the socratic hint is shown;
-         «Entendido» brings the answers back. The wrong answer stays disabled.
+         the acknowledgement button ("Entendido") brings the answers back. The wrong
+         answer stays disabled.
        - Mistakes are never punished and retries are unlimited. */
 
-  /* The label of the acknowledgement button, in the active language. */
+  /* The label of the acknowledgement button, in the active language. The fallback is the
+     Spanish default, used only when the app has no such string. */
   function understoodLabel() {
     var value = window.App.i18n ? App.i18n.t('core.understood') : '';
     return value && value !== 'core.understood' ? value : 'Entendido';
@@ -421,21 +423,21 @@
   /**
    * Pauses the round after a wrong answer. While the hint shows, the round's
    * answers are hidden. Buttons already disabled from an earlier wrong try in
-   * this round stay disabled. Shows/reuses an «Entendido» button inside `zona`
+   * this round stay disabled. Shows or reuses the acknowledgement button inside `zone`
    * and focuses it; tapping it shows the answers again, hides the hint and
    * re-enables the buttons this call locked.
    * @param {Element|Element[]|NodeList} buttons - answers of the current round
-   * @param {Element} zona - wrap holding the hint (or explanation) text
-   * @param {function} [alConfirmar] - called after the person taps «Entendido»
-   * @param {Element} [respuesta] - the response block (the message of the try). It is
-   *   emptied when «Entendido» is tapped, before alConfirmar runs, so the message of the
-   *   try never outlives the pause that closes it.
+   * @param {Element} zone - wrap holding the hint (or explanation) text
+   * @param {function} [onConfirm] - called after the person taps the acknowledgement button
+   * @param {Element} [response] - the response block (the message of the try). It is
+   *   emptied when the acknowledgement button is tapped, before onConfirm runs, so the
+   *   message of the try never outlives the pause that closes it.
    */
   function lockUntilAck(buttons, zone, onConfirm, response) {
-    /* Without a zone there is no «Entendido» to bring the answers back, so nothing is
-       locked: locking here would leave the round with no answer to press. */
+    /* Without a zone there is no acknowledgement button to bring the answers back, so nothing
+       is locked: locking here would leave the round with no answer to press. */
     if (!zone) return;
-    /* A pause already waiting in this zone (two wrong answers before «Entendido») is
+    /* A pause already waiting in this zone (two wrong answers before the acknowledgement) is
        released first, so its buttons and listeners are not lost; the new pause then
        locks them again. */
     if (typeof zone.__suiteRelease === 'function') zone.__suiteRelease();
@@ -458,7 +460,7 @@
       b.addEventListener('keydown', blockEvent, true);
     });
     placeZoneBeforeOptions(options, zone);
-    /* The zone holds the hint: it must show, also after an earlier «Entendido» hid it. */
+    /* The zone holds the hint: it must show, also after an earlier acknowledgement hid it. */
     zone.classList.remove('hidden');
     /* The answers are hidden while the hint shows, not only disabled. */
     var hiddenItems = Array.prototype.filter.call(options, function (b) {
@@ -558,7 +560,7 @@
   /* suite:reward-screen:end */
 
   /* suite:celebrate:begin
-     Apptonomia achievement screen ("logros"). ONE definition for every suite app.
+     Apptonomia achievement screen. ONE definition for every suite app.
      Canonical source: apptonomia/scripts/suite/celebrate.js. The block between the
      begin/end markers is copied byte for byte into assets/js/feedback.js of each app
      (and into the new-app template) by apptonomia/scripts/suite/sync-suite-blocks.js.
