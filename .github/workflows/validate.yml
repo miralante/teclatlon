@@ -15,8 +15,8 @@
 # see the change. See CLAUDE.md §B.1 for the full contract.
 #
 # Job list:
-#   1. check      — runs scripts/check.js (structural + i18n).
-#   2. cache-bump — runs scripts/check-version-bump.js. Fails the
+#   1. check      — runs scripts/checks/check.js (structural + i18n).
+#   2. cache-bump — runs scripts/checks/check-version-bump.js. Fails the
 #                    PR if a sw.js-cached file changed but VERSION
 #                    was not bumped (see CLAUDE.md §B.1).
 #   3. ui         — runs the real-browser Playwright suite.
@@ -69,7 +69,7 @@ jobs:
       - name: Verify VERSION was bumped when a cached file changed
         env:
           DIFF_BASE: ${{ github.event.pull_request.base.sha || (github.event.before == '0000000000000000000000000000000000000000' && 'HEAD~1') || github.event.before }}
-        run: node scripts/check-version-bump.js
+        run: node scripts/checks/check-version-bump.js
 
   ui:
     name: Playwright UI tests

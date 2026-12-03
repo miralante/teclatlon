@@ -24,7 +24,7 @@
          false), and the .live-metrics-pills / .live-metric styles.
        - The accuracyShort and keysPerMinuteShort strings already exist in
          strings.es.js and strings.en.js.
-     The tests debug.spec.js and scripts/ui-smoke.js expect those elements
+     The tests debug.spec.js and scripts/browser/ui-smoke.js expect those elements
      and will fail until the UI is implemented. */
   function startMetrics() {
     S.metrics = { keys: 0, hits: 0, misses: 0, startMs: Date.now() };

@@ -145,7 +145,7 @@ versión corta:
 3. **Verifica la paridad entre idiomas**: si añades una lección al
    diseño en español, el diseño en inglés (u otro) necesita el
    mismo hueco estructural para mantener el progreso comparable.
-4. **Valida antes de abrir el PR**: `node scripts/check.js`.
+4. **Valida antes de abrir el PR**: `node scripts/checks/check.js`.
 
 Consulta [`tecnico.md`](tecnico.md) §"Lecciones" para la forma de
 los datos y sus restricciones.

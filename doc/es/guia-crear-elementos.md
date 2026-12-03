@@ -138,7 +138,7 @@ worker forma parte de la receta; ver [`tecnico.md`](tecnico.md)
 - [ ] Progreso por tecla sigue en `localStorage`; sin llamadas de
       red.
 - [ ] Caché del service worker: `VERSION` subida en `sw.js`.
-- [ ] `node scripts/check.js` pasa.
+- [ ] `node scripts/checks/check.js` pasa.
 
 ## 5. Ver también
 

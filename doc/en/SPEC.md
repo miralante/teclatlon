@@ -132,7 +132,7 @@ Where it applies and where it doesn't:
   the end user, and that's exactly where the product's real objective
   must be explained (see §2 and §3).
 
-This rule is checked automatically: `node scripts/check.js` fails if
+This rule is checked automatically: `node scripts/checks/check.js` fails if
 any of those terms show up in the files the end user sees.
 
 ### 4.1 Public-facing wording: "persona tipo" euphemism

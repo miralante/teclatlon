@@ -216,7 +216,7 @@ la **plantilla**; las desviaciones se indican donde apliquen.
 
 Cada carpeta standalone trae su propio par `strings.es.js` /
 `strings.en.js`. Siguen el patrón **clave plana,
-IIFE-register**; `scripts/check.js` extrae el diccionario vía
+IIFE-register**; `scripts/checks/check.js` extrae el diccionario vía
 `vm.createContext` con un stub `App.i18n.register` y verifica
 la paridad de claves entre locales.
 
@@ -347,7 +347,7 @@ Dos reglas gobiernan cambios en `FILES`:
    vieja para siempre, porque el handler `activate` solo
    purga caches con un nombre distinto.
 
-`scripts/check-version-bump.js` aplica (2): hace
+`scripts/checks/check-version-bump.js` aplica (2): hace
 `git show HEAD:sw.js` para ver qué `VERSION` había en el
 último commit, lo compara contra el `VERSION` actual, y
 verifica que `FILES` y el diff contra HEAD coincidan. Si no
@@ -379,7 +379,7 @@ esta lista estén actualizados:
    `DATA.templates.<locale>`, `DATA.numpadSteps.<locale>`).
 6. `sw.js`: añadir los nuevos `strings.<locale>.js` a
    `FILES` y bumpear `VERSION`.
-7. `scripts/check.js`: la verificación de paridad funciona
+7. `scripts/checks/check.js`: la verificación de paridad funciona
    en N locales sin cambios de código (los coge todos vía
    `fs.readdirSync`); confirmar que el script sigue pasando
    tras añadir el locale.
@@ -439,8 +439,8 @@ ficheros de superficie (`*.html`, `*.js`, `*.css`, `sw.js`,
 `manifest.json`, `data.js`):
 
 ```bash
-node scripts/check.js           # debe reportar OK (N checks, sin fallos)
-node scripts/check-version-bump.js   # debe pasar
+node scripts/checks/check.js           # debe reportar OK (N checks, sin fallos)
+node scripts/checks/check-version-bump.js   # debe pasar
 ```
 
 Después abrir las páginas afectadas en un navegador en

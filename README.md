@@ -200,7 +200,7 @@ for the recipe.
 ## ✅ Validating changes
 
 ```bash
-node scripts/check.js
+node scripts/checks/check.js
 ```
 
 No 

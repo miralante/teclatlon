@@ -1,11 +1,11 @@
 'use strict';
 /* ============================================================
-   check-common.js: shared structural helpers for scripts/check.js
+   check-common.js: shared structural helpers for scripts/checks/check.js
    in every Miralante suite app. Plain Node, no dependencies.
 
    Canonical source: apptonomia/scripts/suite/check-common.js.
-   Copies: <app>/scripts/check-common.js and
-   apptonomia/doc/templates/scripts/check-common.js, kept identical by
+   Copies: <app>/scripts/checks/check-common.js and
+   apptonomia/doc/templates/scripts/checks/check-common.js, kept identical by
    apptonomia/scripts/sync-check-common.js. Edit the canonical file, then
    run the sync. Never edit a copy.
 

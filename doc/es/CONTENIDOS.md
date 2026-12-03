@@ -112,7 +112,7 @@ app.
 - **Ninguna mención clínica o de discapacidad en ninguna
   superficie visible para el usuario** (ver [`SPEC.md`](SPEC.md)
   § "Regla obligatoria: cero menciones en el producto visible").
-  `scripts/check.js` lo aplica sobre `index.html` y
+  `scripts/checks/check.js` lo aplica sobre `index.html` y
   `strings.<locale>.js`.
 - **No teclado táctil en pantalla** — ver la nota arriba.
 - **Sin dependencias externas** — el proyecto es HTML/CSS/JS

@@ -2,13 +2,13 @@
     "name": "teclatlon-ui-smoke",
     "private": true,
     "scripts": {
-        "lint": "node scripts/checks/i18n.js && node scripts/check.js",
+        "lint": "node scripts/checks/i18n.js && node scripts/checks/check.js",
     "test:i18n": "node scripts/checks/i18n.js",
         "lint:markup": "node scripts/checks/suite-markup.js",
         "test:ui": "playwright test",
-        "test:crawl": "node scripts/ui-smoke.js",
-        "test:sw": "node scripts/smoke-sw.js",
-        "test:sw-redirects": "node scripts/check-sw-redirects.js"
+        "test:crawl": "node scripts/browser/ui-smoke.js",
+        "test:sw": "node scripts/checks/smoke-sw.js",
+        "test:sw-redirects": "node scripts/browser/check-sw-redirects.js"
     },
     "devDependencies": {
         "@playwright/test": "^1.63.0"

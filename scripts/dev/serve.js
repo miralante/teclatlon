@@ -3,7 +3,7 @@
  * suite/serve.js — the static server of the suite: the preview server and the
  * web server of the Playwright runs.
  *
- *   node scripts/serve.js [port]        (default 8080)
+ *   node scripts/dev/serve.js [port]        (default 8080)
  *
  * It mimics the Cloudflare static-assets behaviour the apps rely on:
  *   - a folder URL serves its index.html;
@@ -15,7 +15,7 @@
  *     look perfect here and ship broken.
  *
  * Canonical source: apptonomia/scripts/suite/serve.js. Copied byte for byte
- * to <app>/scripts/serve.js by apptonomia/scripts/sync-suite-test-kit.js.
+ * to <app>/scripts/dev/serve.js by apptonomia/scripts/sync-suite-test-kit.js.
  * Never edit a copy by hand.
  *
  * Exports startServer(port, root) so a test can start it in-process.
@@ -26,7 +26,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(__dirname, '..', '..');
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',

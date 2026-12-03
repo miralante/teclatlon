@@ -655,7 +655,7 @@ desde `file://`.
   corre al cargar.
 - Todo lo que llame otro módulo tiene que estar exportado en `T`. Antes de
   quitar o renombrar un export, busca `T.nombre` en `js/` y `app.js`.
-  `scripts/check.js` no lo comprueba.
+  `scripts/checks/check.js` no lo comprueba.
 - El código que corre al cargar (cablear listeners y botones) puede usar
   `App.*`, `DATA` y los módulos anteriores en el orden de `index.html`.
   `app.js` siempre es el último.
@@ -690,7 +690,7 @@ lista.
 2. Añade `<script src="js/<nombre>.js"></script>` en `index.html`, después
    de sus dependencias y antes de `app.js`.
 3. Añade la ruta a `FILES` en `sw.js` y sube `VERSION`.
-4. Ejecuta `node scripts/check.js`. Comprueba la sintaxis y que la ruta esté
+4. Ejecuta `node scripts/checks/check.js`. Comprueba la sintaxis y que la ruta esté
    en `FILES`.
 5. Actualiza la tabla de §2.2 y el árbol de §2.
 
@@ -815,7 +815,7 @@ Arquitectura multilingüe que sale al mercado con el **par base**
 `es`/`en` (español, por defecto y fuente de la verdad, e inglés). El
 núcleo i18n (`App.i18n`) está diseñado para soportar **N idiomas** —
 los puntos que cambian (`SUPPORTED`, el detector pre-paint, `lang()`,
-`scripts/check.js`, `sw.js#FILES`, los botones del selector de idioma)
+`scripts/checks/check.js`, `sw.js#FILES`, los botones del selector de idioma)
 y la receta paso a paso viven en [`I18N.md`](I18N.md), la referencia
 canónica para extender la app a idiomas adicionales. Léase junto a
 `SPEC.md` §6 (política de idioma) y esta sección.
@@ -824,7 +824,7 @@ Mismo patrón multi-archivo que Apptonomia: `strings.es.js` y
 `strings.en.js` registran cada uno un idioma con
 `App.i18n.register(dict, 'es' | 'en')`; ambos archivos se cargan siempre
 (ver `index.html`), y `App.i18n.locale()` decide cuál está activo.
-`scripts/check.js` comprueba la paridad de claves entre ambos archivos
+`scripts/checks/check.js` comprueba la paridad de claves entre ambos archivos
 (la app raíz y `legal/`). Los placeholders entre llaves (`'{n} veces'`)
 se sustituyen en el código de `js/` y `app.js` con `.replace('{n}', valor)`.
 
@@ -882,10 +882,10 @@ python -m http.server 8080     # → http://localhost:8080/index.html
 npx serve .
 
 # Comprobación estructural y de i18n (no hace falta npm install — solo stdlib)
-node scripts/check.js
+node scripts/checks/check.js
 ```
 
-`scripts/check.js` comprueba: que cada archivo `.js` sea válido, que
+`scripts/checks/check.js` comprueba: que cada archivo `.js` sea válido, que
 `strings.es.js` y `strings.en.js` tengan las mismas claves (app raíz y
 `legal/`), que cada ruta de `FILES` en `sw.js` exista en disco, que cada módulo de
 `js/` esté en `FILES` (si no, funcionaría online y fallaría sin conexión), y
@@ -950,7 +950,7 @@ Las otras apps de la suite:
 - **Sinonimia** (layout plano antiguo): PWA pre-patrón, usa
   `css/` / `js/` / `img/` planos en raíz en lugar de `assets/`, sin
   `sw.js` ni `manifest.json` (sin contrato PWA), un
-  `scripts/validar.js` distinto en lugar de `scripts/check.js`.
+  `scripts/validar.js` distinto en lugar de `scripts/checks/check.js`.
 
 ### Qué exporta de verdad cada núcleo `assets/js/*`
 
@@ -976,7 +976,7 @@ Las otras apps de la suite:
 | `assets/css/{tokens,base,components}.css` | ✅ | ✅ | ✅ | ✅ | ❌ (plano `css/styles.css`) |
 | `assets/fonts/` (Atkinson + Nunito) | ✅ | ✅ | ✅ | ✅ | ❌ |
 | `assets/img/icono.svg` | ✅ | ✅ | ✅ | ✅ | ✅ (`img/logo.svg`) |
-| `scripts/check.js` (sin deps, Node stdlib) | ✅ N-locales | ✅ N-locales | ✅ amplio (`tools/`, …) | ✅ con catalog-parity lock | ❌ `scripts/validar.js` |
+| `scripts/checks/check.js` (sin deps, Node stdlib) | ✅ N-locales | ✅ N-locales | ✅ amplio (`tools/`, …) | ✅ con catalog-parity lock | ❌ `scripts/validar.js` |
 | Idioma de identificadores en `check.js` | inglés | inglés | español (convención antigua) | inglés | español (archivo distinto) |
 | `sw.js` (PWA network-first con caché de respaldo) | ✅ | ✅ | ✅ | ✅ | ❌ |
 | `manifest.json` (un único icono SVG) | ✅ | ✅ | ✅ (también tenía PNG) | ✅ (solo SVG) | ❌ |
@@ -995,7 +995,7 @@ Las otras apps de la suite:
 | "`assets/js/` recortado a lo que esta única actividad usa" | Este archivo §2.1 "núcleo compartido" y `CLAUDE.md` |
 | "Por qué existe `wrangler.toml`, sin `_redirects`" | [`CI-CD.md`](../../CI-CD.md) "Why `wrangler.toml`?" y "Why no `_redirects`?" |
 | "Bilingüe por defecto (`es` + `en`); cómo añadir un tercer idioma" | [`I18N.md`](I18N.md) |
-| "Cero menciones de discapacidad / terapia ocupacional / menores en archivos visibles al usuario" | [`SPEC.md`](SPEC.md) §4 y `scripts/check.js` §5 |
+| "Cero menciones de discapacidad / terapia ocupacional / menores en archivos visibles al usuario" | [`SPEC.md`](SPEC.md) §4 y `scripts/checks/check.js` §5 |
 | "Patrón transversal de la suite, qué está prohibido en todas las apps" | [§8.5 más abajo](#85-lo-que-está-prohibido-en-toda-la-suite) |
 | "Cómo migrar un residuo raro de la fusión SPA si aparece" | [§8.5 más abajo](#85-lo-que-está-prohibido-en-toda-la-suite) |
 
@@ -1210,7 +1210,7 @@ la **plantilla**; las desviaciones se indican donde apliquen.
 
 Cada carpeta standalone trae su propio par `strings.es.js` /
 `strings.en.js`. Siguen el patrón **clave plana,
-IIFE-register**; `scripts/check.js` extrae el diccionario vía
+IIFE-register**; `scripts/checks/check.js` extrae el diccionario vía
 `vm.createContext` con un stub `App.i18n.register` y verifica
 la paridad de claves entre locales.
 
@@ -1341,7 +1341,7 @@ Dos reglas gobiernan cambios en `FILES`:
    vieja para siempre, porque el handler `activate` solo
    purga caches con un nombre distinto.
 
-`scripts/check-version-bump.js` aplica (2): hace
+`scripts/checks/check-version-bump.js` aplica (2): hace
 `git show HEAD:sw.js` para ver qué `VERSION` había en el
 último commit, lo compara contra el `VERSION` actual, y
 verifica que `FILES` y el diff contra HEAD coincidan. Si no
@@ -1373,7 +1373,7 @@ esta lista estén actualizados:
    `DATA.templates.<locale>`, `DATA.numpadSteps.<locale>`).
 6. `sw.js`: añadir los nuevos `strings.<locale>.js` a
    `FILES` y bumpear `VERSION`.
-7. `scripts/check.js`: la verificación de paridad funciona
+7. `scripts/checks/check.js`: la verificación de paridad funciona
    en N locales sin cambios de código (los coge todos vía
    `fs.readdirSync`); confirmar que el script sigue pasando
    tras añadir el locale.
@@ -1436,8 +1436,8 @@ ficheros de superficie (`*.html`, `*.js`, `*.css`, `sw.js`,
 npm install                         # una vez, para instalar Playwright
 npx playwright install chromium     # una vez, para instalar Chromium
 npm run test:ui                     # todos los flujos de UI deben pasar
-node scripts/check.js               # debe reportar OK (N checks, sin fallos)
-node scripts/check-version-bump.js  # debe pasar y confirmar el bump si aplica
+node scripts/checks/check.js               # debe reportar OK (N checks, sin fallos)
+node scripts/checks/check-version-bump.js  # debe pasar y confirmar el bump si aplica
 ```
 
 Estos tres checks son obligatorios antes de hacer `push`.

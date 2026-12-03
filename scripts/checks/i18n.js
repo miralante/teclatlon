@@ -12,7 +12,7 @@
  * discoverable strings.<locale>.js file. App-specific checkers remain the
  * authority for richer runtime dictionaries and keys assembled in JavaScript.
  *
- * App-specific checks remain in scripts/check.js (for dynamic JavaScript
+ * App-specific checks remain in scripts/checks/check.js (for dynamic JavaScript
  * keys, catalogues and domain data). This file is intentionally dependency
  * free so the same gate runs locally, in CI and in a new app scaffold.
  */

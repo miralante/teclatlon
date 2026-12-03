@@ -208,7 +208,7 @@ the **template**; deviations are called out where they apply.
 
 Each standalone folder ships its own `strings.es.js` /
 `strings.en.js`. They follow the **flat-key, IIFE-register**
-pattern; `scripts/check.js` extracts the dictionary via
+pattern; `scripts/checks/check.js` extracts the dictionary via
 `vm.createContext` with a stub `App.i18n.register` and enforces
 key parity between locales.
 
@@ -335,7 +335,7 @@ Two rules govern changes to `FILES`:
    because the `activate` handler only purges caches with a
    different name.
 
-`scripts/check-version-bump.js` enforces (2): it
+`scripts/checks/check-version-bump.js` enforces (2): it
 `git show HEAD:sw.js` to see what `VERSION` was at the last
 commit, compares against the current `VERSION`, and checks
 that `FILES` and the diff against HEAD agree. If they don't,
@@ -365,7 +365,7 @@ incomplete until **every** file in this list is updated:
    `DATA.templates.<locale>`, `DATA.numpadSteps.<locale>`).
 6. `sw.js`: add the new `strings.<locale>.js` files to
    `FILES` and bump `VERSION`.
-7. `scripts/check.js`: the parity check works in N locales
+7. `scripts/checks/check.js`: the parity check works in N locales
    with no code change (it picks up every
    `strings.<locale>.js` pair via `fs.readdirSync`); confirm
    the script still passes after the locale is added.
@@ -420,8 +420,8 @@ Run this on every PR that touches any of the surface files
 (`*.html`, `*.js`, `*.css`, `sw.js`, `manifest.json`, `data.js`):
 
 ```bash
-node scripts/check.js           # must report OK (N checks, no failures)
-node scripts/check-version-bump.js   # must pass
+node scripts/checks/check.js           # must report OK (N checks, no failures)
+node scripts/checks/check-version-bump.js   # must pass
 ```
 
 Then open the affected pages in a browser at

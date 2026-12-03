@@ -101,7 +101,7 @@ mirrored across the locales the app ships.
 
 - **No clinical / disability mention in any user-facing surface**
   (see [`SPEC.md`](SPEC.md) § "Mandatory rule: zero mentions in
-  the user-facing product"). `scripts/check.js` enforces this on
+  the user-facing product"). `scripts/checks/check.js` enforces this on
   `index.html` and `strings.<locale>.js`.
 - **No tappable on-screen keyboard** — see note above.
 - **No third-party dependency** — the project is vanilla

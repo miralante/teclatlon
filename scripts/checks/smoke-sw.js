@@ -5,14 +5,14 @@
      2. SW caches the navigation response under /index.html.
      3. Going offline and reloading "/" serves the cached copy
         instead of the "Sin conexión" placeholder.
-   Run with: node scripts/smoke-sw.js
+   Run with: node scripts/checks/smoke-sw.js
 */
 
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.resolve(__dirname, '..');
+const ROOT = path.resolve(__dirname, '..', '..');
 const PORT = 49216;
 
 // Minimal static server with one tweak: /index.html responds 307 -> /

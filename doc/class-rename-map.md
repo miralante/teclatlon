@@ -66,7 +66,7 @@ in use, a suffix was added and the clash is noted in the last column.
 
 ## Verification
 
-- `node scripts/check.js`, the Playwright suite (`npm run test:ui`) and the
+- `node scripts/checks/check.js`, the Playwright suite (`npm run test:ui`) and the
   smoke scripts were run after the rename; results are recorded in the commit
   message and in the report for this change.
 - Remaining Spanish class names in class contexts: none (grep check).

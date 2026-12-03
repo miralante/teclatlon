@@ -98,7 +98,7 @@ hermano coherente.
 1. Edita el `strings.<locale>.js` fuente de verdad (`es` por defecto).
 2. Refleja el cambio en todos los demás ficheros de strings
    (`en` como mínimo).
-3. Ejecuta `node scripts/check.js` para verificar la paridad de claves.
+3. Ejecuta `node scripts/checks/check.js` para verificar la paridad de claves.
 4. Abre un PR con una descripción de una línea.
 
 ### Nuevo idioma
@@ -127,8 +127,8 @@ casi nunca lo es — abre un issue antes.
 
 ## ✅ Checklist antes de abrir PR
 
-- [ ] `node scripts/check.js` pasa en local.
-- [ ] Si tocaste `sw.js`, `node scripts/check-version-bump.js` pasa y
+- [ ] `node scripts/checks/check.js` pasa en local.
+- [ ] Si tocaste `sw.js`, `node scripts/checks/check-version-bump.js` pasa y
       bumpeaste `VERSION` por cualquier cambio en un fichero cacheado.
 - [ ] Si añadiste cadenas de UI o contenido, todos los locales
       soportados están en sincronía.

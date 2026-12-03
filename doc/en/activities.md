@@ -141,7 +141,7 @@ short version:
 3. **Verify cross-locale parity**: if you add a lesson to the
    Spanish layout, the English (or other) layout needs the same
    structural slot to keep progress comparable.
-4. **Validate before opening the PR**: `node scripts/check.js`.
+4. **Validate before opening the PR**: `node scripts/checks/check.js`.
 
 See [`technical.md`](technical.md) §"Lessons" for the data shape
 and the constraints.

@@ -136,7 +136,7 @@ Dónde se aplica y dónde no:
   usa la app, y es exactamente donde debe explicarse el objetivo real
   del producto (ver §2 y §3).
 
-Esta regla se comprueba automáticamente: `node scripts/check.js`
+Esta regla se comprueba automáticamente: `node scripts/checks/check.js`
 falla si cualquiera de esos términos aparece en los archivos que ve
 quien usa la app.
 

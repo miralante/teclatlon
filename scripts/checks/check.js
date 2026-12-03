@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* ============================================================
-   Teclatlon: scripts/check.js
+   Teclatlon: scripts/checks/check.js
    Structural check with no dependencies (plain Node only).
-   Usage: node scripts/check.js
+   Usage: node scripts/checks/check.js
 
    Shared rules (Cloudflare limits, CSP quoting, inline scripts, the
-   zero-mention rule, es/en parity) come from scripts/check-common.js.
+   zero-mention rule, es/en parity) come from scripts/checks/check-common.js.
 
    Checks:
    1. Every .js file at the root, in assets/js/, js/, legal/, about/ and
@@ -37,7 +37,7 @@ const vm = require('vm');
 const { execFileSync } = require('child_process');
 const common = require('./check-common.js');
 
-const ROOT = path.join(__dirname, '..');
+const ROOT = path.join(__dirname, '..', '..');
 const report = common.newReport();
 const I18N_ATTR_RE = common.I18N_ATTRIBUTES.join('|');
 

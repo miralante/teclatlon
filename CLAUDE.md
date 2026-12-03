@@ -112,6 +112,31 @@ mobile mode was deliberately dropped here: **Teclatlon targets the
 computer keyboard only.** Do not reintroduce a tappable on-screen
 keyboard.
 
+## Scripts layout (suite-wide)
+
+Every app of the suite organises `scripts/` the same way, so a script that
+lives in one app can be found in the same place in the others:
+
+| Folder | What lives there |
+|---|---|
+| `scripts/browser/` | scripts that drive a real browser (Playwright/Chromium): the UI crawler, the SW-redirect gate, the offline smoke |
+| `scripts/build/` | generators that write into the app (head, llms.txt, dictionary data) |
+| `scripts/checks/` | gates and audits that run with plain Node, without a browser |
+| `scripts/content/` | content authoring tools (entries, pictograms, translations) |
+| `scripts/dev/` | local servers, git hooks and housekeeping |
+| `scripts/one-off/` | one-shot scripts, kept for the record |
+
+The npm script names are the contract (`npm run lint`, `npm run test:crawl`,
+`npm run test:sw`, `npm run test:sw-redirects`, `npm run test:offline`);
+the folder only says what kind of script it is. `scripts/ingest/` (the content
+pipeline), `scripts/download/` (caches) and `scripts/suite/` (the canonical
+kit in apptonomia) are app-specific.
+
+The canonical kit lives in `apptonomia/scripts/suite/` and is copied into the
+apps by `scripts/sync-suite-test-kit.js`, `scripts/sync-check-common.js` and
+`scripts/sync-suite-crawler.js`. Edit the canonical file and run the sync;
+never edit a copy by hand.
+
 #### Commands
 
 There is no app build step or runtime dependency. The root `package.json`
@@ -124,7 +149,7 @@ plain HTML/CSS/JS served as static files.
 - **Validate everything** (this repo's only "test" step, and what CI
   runs on every PR via `.github/workflows/validate.yml`):
   ```
-  node scripts/check.js
+  node scripts/checks/check.js
   ```
   It checks JS syntax, es/en key parity between `strings.es.js` and
   `strings.en.js` (root app and `legal/`), that every `sw.js` `FILES`
@@ -181,7 +206,7 @@ Run before any modification:
 ```bash
 git status --short
 git log --oneline -3
-node scripts/check.js
+node scripts/checks/check.js
 ```
 
 Keep uncommitted changes that are not yours (A.3 covers destructive
@@ -199,10 +224,10 @@ belongs to the in-flight work before adding new changes.
 
 #### A.2.3 Before finishing
 
-1. Always run `node scripts/check.js`.
+1. Always run `node scripts/checks/check.js`.
 2. If this project ships a service worker (see §B.1): bump `VERSION`
    in `sw.js` whenever a cached file changes, and add any new file to
-   `FILES`. Run `node scripts/check-version-bump.js` to verify the
+   `FILES`. Run `node scripts/checks/check-version-bump.js` to verify the
    bump is consistent.
 3. If you touched `index.html`, `styles.css`, `sw.js`, `app.js`,
    `data.js`, the `strings.*.js` or `assets/js/*` files, or added
@@ -216,8 +241,8 @@ belongs to the in-flight work before adding new changes.
    any command fails:
    ```bash
    npm run test:ui
-   node scripts/check.js
-   node scripts/check-version-bump.js
+   node scripts/checks/check.js
+   node scripts/checks/check-version-bump.js
    ```
    The Playwright suite must pass the real-browser UI flows, the
    structural checks must report `OK`, and the VERSION check must
@@ -271,7 +296,7 @@ cached):
 - Edit `sw.js` and increment the `VERSION` literal (e.g.
   `teclatlon-vN` → `teclatlon-vN+1`).
 - Add any new file to `FILES` at the same time.
-- Run `node scripts/check-version-bump.js` to verify the bump is
+- Run `node scripts/checks/check-version-bump.js` to verify the bump is
   consistent with the changes (this is the same check that runs
   as the `cache-bump` job in CI — run it locally before pushing
   so the CI gate doesn't fail later).
@@ -306,7 +331,7 @@ also the source of §A.2.3 step 2.
   parity. If a new locale is added, the same change applies there
   too. Never ship a product change that exists only in one language.
 - **Self-test**: change the `es` file, then mirror in the `en` file
-  before opening the PR. `scripts/check.js` enforces key parity but
+  before opening the PR. `scripts/checks/check.js` enforces key parity but
   not translation quality — proofread both.
 - Full reference (App.i18n core, number/time formatting, recipe to
   add a third language): [`doc/en/I18N.md`](doc/en/I18N.md) ·

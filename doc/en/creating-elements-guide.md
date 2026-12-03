@@ -123,7 +123,7 @@ before writing any code.** Bumping the service worker cache
       active layout (one passage per locale).
 - [ ] Per-key progress remains in `localStorage`; no network call.
 - [ ] Service worker cache `VERSION` bumped in `sw.js`.
-- [ ] `node scripts/check.js` passes.
+- [ ] `node scripts/checks/check.js` passes.
 
 ## 5. See also
 
