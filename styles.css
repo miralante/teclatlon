@@ -11,7 +11,8 @@
    informative content, not buttons. Reduced to the base text size so
    they don't dominate the viewport and leave room for the operative
    zone. */
-.instruction { font-weight: 700; font-size: var(--text-base); }
+/* They are always left-aligned and span their row, as in the rest of the suite. */
+.instruction { font-weight: 700; font-size: var(--text-base); text-align: left; width: 100%; max-width: none; }
 
 /* Title in the game top bar ("Place your fingers", "Step by step"...).
    It's a section heading, not a button -- kept at the base text size,
