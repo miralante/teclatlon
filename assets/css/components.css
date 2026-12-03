@@ -645,7 +645,7 @@
    Apptonomia answer round, styles. ONE definition for every suite app.
    Canonical source: apptonomia/scripts/suite/answer-round.css. The block between
    the markers is copied byte for byte into each app's shared stylesheet by
-   apptonomia/scripts/suite/sync-answer-round.js. Never edit a copy by hand. */
+   apptonomia/scripts/suite/sync-suite-blocks.js. Never edit a copy by hand. */
 .btn-got-it {
   margin-left: auto;
   white-space: nowrap;
@@ -770,7 +770,7 @@ button.blocked {
 /* suite:reward-screen:begin
    Apptonomia closing screen of an activity, styles. ONE definition for every suite app.
    Canonical source: apptonomia/scripts/suite/reward-screen.css. Copied byte for byte
-   into each app's shared stylesheet by apptonomia/scripts/suite/sync-answer-round.js.
+   into each app's shared stylesheet by apptonomia/scripts/suite/sync-suite-blocks.js.
    Never edit a copy by hand. */
 .reward-stars {
   display: inline-block;
@@ -786,7 +786,7 @@ button.blocked {
 /* suite:celebrate:begin
    Apptonomia achievement screen, styles. ONE definition for every suite app.
    Canonical source: apptonomia/scripts/suite/celebrate.css. Copied byte for byte
-   into each app's shared stylesheet by apptonomia/scripts/suite/sync-answer-round.js.
+   into each app's shared stylesheet by apptonomia/scripts/suite/sync-suite-blocks.js.
    Never edit a copy by hand. The achievement is a state of the page: while it is
    shown, <main> carries .is-celebrating and the activity's own content is hidden. */
 .celebration {
@@ -1221,7 +1221,7 @@ main.is-celebrating > :not(.celebration) {
 /* suite:screen-body:begin
    The body of a screen, styles. ONE definition for every suite app.
    Canonical source: apptonomia/scripts/suite/screen-body.css. Copied byte for byte
-   into each app's shared stylesheet by apptonomia/scripts/sync-answer-round.js.
+   into each app's shared stylesheet by apptonomia/scripts/suite/sync-suite-blocks.js.
    Never edit a copy by hand.
 
    The four zones of a screen: header (suite-chrome), instruction (.instruction),
@@ -1239,3 +1239,76 @@ main.is-celebrating > :not(.celebration) {
   min-width: 0;
 }
 /* suite:screen-body:end */
+
+/* suite:screen-menu:begin
+   The menu of a screen: one card per option. ONE definition for every suite app.
+   Canonical source: apptonomia/scripts/suite/screen-menu.css. Copied byte for byte
+   into each app's shared stylesheet by apptonomia/scripts/suite/sync-suite-blocks.js.
+   Never edit a copy by hand.
+
+   The body type of a menu screen (doc/es/diseno.md §3.6): the section is a
+   .card-menu with .screen-body, and its cards are a .menu-grid of .btn-activity
+   buttons, each with its picture (.picto), its name and its detail (.detail-card).
+   The measures are the suite's: one column of 720px, cards of at least 180px, a
+   56px picture.
+
+   Several levels: a .card-menu may hold other .card-menu sections (a group of cards
+   inside a group). data-level="1" is the top menu of the screen; each nested menu
+   is one level deeper. Its title (.card-menu-title) gets smaller with the level. */
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 16px;
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+.btn-activity {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 180px;
+  padding: 16px;
+  border: 3px solid var(--color-border, var(--color-borde, #C9CED3));
+  border-radius: var(--radius, var(--radio, 12px));
+  background: var(--color-surface, var(--color-superficie, #FFFFFF));
+  color: var(--color-text, var(--color-texto, #1A1A2E));
+  font: inherit;
+  font-size: var(--texto-grande, 1.5rem);
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn-activity:hover,
+.btn-activity:focus-visible {
+  border-color: var(--accent, #005A9C);
+}
+.btn-activity .picto {
+  font-size: 56px;
+  line-height: 1;
+}
+.btn-activity .detail-card {
+  font-weight: 400;
+  font-size: var(--texto-base, 1.25rem);
+  color: var(--color-text-soft, var(--color-texto-suave, #4A4A5A));
+}
+.card-menu { width: 100%; min-width: 0; }
+.card-menu .card-menu {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 2px solid var(--color-border, var(--color-borde, #C9CED3));
+}
+.card-menu-title {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: var(--texto-grande, 1.5rem);
+  font-weight: 800;
+}
+.card-menu[data-level="2"] > .card-menu-title { font-size: var(--texto-base, 1.25rem); }
+.card-menu[data-level="3"] > .card-menu-title,
+.card-menu[data-level="4"] > .card-menu-title,
+.card-menu[data-level="5"] > .card-menu-title { font-size: var(--texto-pequeno, 1rem); font-weight: 700; }
+/* suite:screen-menu:end */
