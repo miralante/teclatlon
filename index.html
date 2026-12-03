@@ -200,7 +200,7 @@
     <main class="suite-body">
 
     <!-- Screen: your name -->
-    <section id="screenName" class="hidden stack">
+    <section id="screenName" class="hidden stack screen-body">
       <div class="row centered-row">
         <p class="instruction" id="nameText" data-i18n="nameScreenText">¡Hola! ¿Cómo te llamas? Escribe tu nombre con el teclado.</p>      </div>
       <input id="inputName" class="input-name" type="text" maxlength="20" autocomplete="off" spellcheck="false" data-i18n-aria="nameInputAria" aria-label="Escribe tu nombre">
@@ -219,7 +219,7 @@
     </section>
 
     <!-- Screen: game menu -->
-    <section id="screenMenu" class="hidden stack">
+    <section id="screenMenu" class="hidden stack screen-body">
       <div class="row centered-row greeting-row">
         <h2 id="greeting" data-i18n="greetingHello">¡Hola! ¿Qué quieres hacer hoy?</h2>
         <button type="button" class="btn-name-edit" id="btnChangeName" data-i18n-aria="changeNameAria" aria-label="Cambiar mi nombre">
@@ -283,7 +283,7 @@
     </section>
 
     <!-- Screen: lesson list -->
-    <section id="screenLessons" class="hidden stack">
+    <section id="screenLessons" class="hidden stack screen-body">
       <div class="row game-screen-bar">
         <span data-suite-menu-slot="btnBackToMenu"></span>
         <h2 class="game-title" data-i18n="modeLessonsName">Paso a paso</h2>
@@ -293,7 +293,7 @@
     </section>
 
     <!-- Screen: template list (real texts: email, letter...) -->
-    <section id="screenTemplates" class="hidden stack">
+    <section id="screenTemplates" class="hidden stack screen-body">
       <div class="row game-screen-bar">
         <span data-suite-menu-slot="btnBackToMenuTemplates"></span>
         <h2 class="game-title" data-i18n="modeTemplatesName">Textos reales</h2>
@@ -304,7 +304,7 @@
 
     <!-- Screen: star notebook (carnet). Read-only: what is done, what is pending
          and the stars each activity has. Filled by menu.js renderCarnet. -->
-    <section id="screenCarnet" class="hidden stack">
+    <section id="screenCarnet" class="hidden stack screen-body">
       <div class="row game-screen-bar">
         <span data-suite-menu-slot="btnBackFromCarnet"></span>
         <h2 class="game-title" data-i18n="carnetTitle">Mi cuaderno de estrellas</h2>
@@ -317,7 +317,7 @@
     </section>
 
     <!-- Screen: game (position, lessons, words, challenge, numbers and dictation) -->
-    <section id="screenGame" class="hidden stack">
+    <section id="screenGame" class="hidden stack screen-body">
       <div class="row game-screen-bar">
         <span data-suite-menu-slot="btnExitGame"></span>
         <h2 class="game-title" id="gameTitle" data-i18n="gameTitleDefault">Juego</h2>      </div>
@@ -394,7 +394,7 @@
     </section>
 
     <!-- Screen: free writing -->
-    <section id="screenFree" class="hidden stack">
+    <section id="screenFree" class="hidden stack screen-body">
       <div class="row game-screen-bar">
         <span data-suite-menu-slot="btnExitFree"></span>
         <h2 class="game-title" data-i18n="modeFreeName">Escribe libre</h2>        <button type="button" class="btn btn-secondary btn-compact" id="btnClearFree" data-i18n-aria="clearTextAria" aria-label="Borrar el texto">🗑️</button>

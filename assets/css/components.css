@@ -1213,3 +1213,25 @@ main.is-celebrating > :not(.celebration) {
   height: 100%;
 }
 /* suite:suite-chrome:end */
+
+/* suite:screen-body:begin
+   The body of a screen, styles. ONE definition for every suite app.
+   Canonical source: apptonomia/scripts/suite/screen-body.css. Copied byte for byte
+   into each app's shared stylesheet by apptonomia/scripts/sync-answer-round.js.
+   Never edit a copy by hand.
+
+   The four zones of a screen: header (suite-chrome), instruction (.instruction),
+   body (this class) and footer (suite-chrome). The body is the screen's own section:
+   its cards, then its action buttons as the last row. It sits inside the page's
+   .suite-body, which sets the width and the gutters of the whole page.
+
+   This block sets the layout only (a column at full width). The gap between the
+   cards comes from the app's own .stack, which each app already defines, so the
+   class changes no spacing. */
+.screen-body {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+/* suite:screen-body:end */
