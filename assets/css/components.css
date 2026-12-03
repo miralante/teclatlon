@@ -992,7 +992,10 @@ main.is-celebrating > :not(.celebration) {
   outline-offset: 3px;
 }
 
+/* The controls come before the details row in the flex order: on a home page the stars
+   and the gear stay on the brand's row, and the greeting or tagline takes the row below. */
 .suite-chrome-controls {
+  order: 1;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -1005,6 +1008,7 @@ main.is-celebrating > :not(.celebration) {
    writes the text (in its own language); the size, weight and layout are shared.
    The colour comes from the app's tokens, with a neutral fallback. */
 .suite-chrome-details {
+  order: 2;
   flex: 1 0 100%;
   display: flex;
   flex-wrap: wrap;
