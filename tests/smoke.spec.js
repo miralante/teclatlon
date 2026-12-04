@@ -1,12 +1,17 @@
 // tests/smoke.spec.js — the shared smoke of every app of the suite.
 //
-// It checks the contract that the shared components promise, and nothing that
-// belongs to a single app: the page loads, the settings drawer opens and
-// closes, the language row lives inside it, the page does not scroll sideways
-// on a narrow screen, and the 404 page answers with the error and the way
-// back. This is the standard starting point for every app. App-specific
-// regression specs are added only when an app is mature enough to maintain
-// them; the suite currently does that for Memofun, Sinonimia and Teclatlon.
+// It checks the page structure that the shared components promise, and nothing
+// that belongs to a single app. Every page declares its kind on <body>
+// (data-suite-kind): the home, an interior page (a hub, about/, legal/), an
+// activity, or the 404 (error). The checks follow the kind, so each page is held to
+// the expectations of its own kind: every page has the three components of the page
+// (header, body, footer) and the parts of the header and the footer; an activity also
+// has the instruction and the progress bars. The home, one interior page, the language
+// picker, the page that does not scroll sideways on a narrow screen, and the 404 are
+// checked on their own; the activities the home lists are all checked, and the test
+// names the ones that fail. This is the standard starting point for every app.
+// App-specific regression specs are added only when an app is mature enough to
+// maintain them; the suite currently does that for Memofun, Sinonimia and Teclatlon.
 //
 // Canonical source: apptonomia/scripts/suite/smoke.spec.js. Copied byte for
 // byte to <app>/tests/smoke.spec.js by
@@ -29,14 +34,121 @@ function without404(errors) {
   return errors.filter((text) => !/Failed to load resource.*404/.test(text));
 }
 
-test('the home loads, with the settings drawer and no errors', async ({ page }) => {
+/* The kind of the page, declared on its <body>: home, interior, activity or error. */
+async function expectKind(page, kind) {
+  await expect(page.locator('body')).toHaveAttribute('data-suite-kind', kind);
+}
+
+/* Every page of one kind that the links of the home lead to, in the order of the links.
+   `links` is a CSS selector of the links to try. Only the first 60 are tried. */
+async function pagesOfKind(page, kind, links) {
+  await page.goto('./');
+  const home = page.url().split('#')[0];
+  const origin = new URL(home).origin;
+  const hrefs = await page.locator(links).evaluateAll((as) => as.map((a) => a.href));
+  const candidates = [...new Set(hrefs.map((href) => href.split('#')[0]))]
+    .filter((href) => href.startsWith(origin + '/') && href !== home)
+    .slice(0, 60);
+  const found = [];
+  for (const href of candidates) {
+    const response = await page.goto(href);
+    if (response && response.ok() && (await page.locator(`body[data-suite-kind="${kind}"]`).count()) > 0) found.push(href);
+  }
+  return found;
+}
+
+/* 1. The three components of the page exist, and they come in order: the header,
+   then the body (<main class="suite-body">), then the footer. */
+async function expectPageComponents(page) {
+  await expect(page.locator('.suite-chrome-header')).toBeVisible();
+  await expect(page.locator('main.suite-body')).toBeVisible();
+  await expect(page.locator('.suite-chrome-footer')).toBeVisible();
+
+  const order = await page.evaluate(() => {
+    const header = document.querySelector('.suite-chrome-header');
+    const body = document.querySelector('main.suite-body');
+    const footer = document.querySelector('.suite-chrome-footer');
+    const follows = (a, b) => Boolean(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+    return { bodyAfterHeader: follows(header, body), footerAfterBody: follows(body, footer) };
+  });
+  expect(order).toEqual({ bodyAfterHeader: true, footerAfterBody: true });
+}
+
+/* 2. The parts of the header: the brand (a logo or a mark, and the app's name, and
+   the byline when the header declares one), and the controls row with the settings
+   gear. */
+async function expectHeaderParts(page) {
+  const header = page.locator('.suite-chrome-header');
+
+  const brand = header.locator('.suite-chrome-brand');
+  await expect(brand).toBeVisible();
+  await expect(brand.locator('img.suite-chrome-logo, .suite-chrome-mark')).toHaveCount(1);
+  await expect(header.locator('.suite-chrome-name')).not.toBeEmpty();
+  if ((await header.getAttribute('data-suite-byline')) !== null) {
+    await expect(header.locator('.suite-chrome-byline')).toBeVisible();
+  }
+
+  const gear = header.locator('.suite-chrome-controls .locale-settings-trigger');
+  await expect(gear).toBeVisible();
+  await expect(gear).toHaveAttribute('aria-expanded', 'false');
+}
+
+/* 3. The parts of the footer: the links to about/ and legal/, and the contact when
+   the footer declares one (data-suite-contact). */
+async function expectFooterParts(page) {
+  const footer = page.locator('.suite-chrome-footer');
+  const links = footer.locator('.suite-chrome-links');
+  await expect(links).toBeVisible();
+  await expect(links.locator('a[href$="about/"]')).toHaveCount(1);
+  await expect(links.locator('a[href$="legal/"]')).toHaveCount(1);
+
+  const contact = await footer.getAttribute('data-suite-contact');
+  if (contact) await expect(links.locator(`a[href="mailto:${contact}"]`)).toHaveCount(1);
+}
+
+/* 4. The activity components, read from the DOM of the page: the three components of
+   the page (header, body as <main class="suite-body">, footer), the instruction
+   (.instruction) in the body, and the progress bars. The shared chrome moves each bar
+   to the top of the body, right under the header, so every bar of the page must be
+   placed there, and there must be at least one. Presence is checked, not visibility:
+   a screen that is not shown hides its bar with it. Returns the list of what is missing
+   (empty when the page conforms). */
+async function activityProblems(page) {
+  await page.waitForLoadState('load');
+  return page.evaluate(() => {
+    const missing = [];
+    if (!document.querySelector('.suite-chrome-header')) missing.push('header');
+    if (!document.querySelector('.suite-chrome-footer')) missing.push('footer');
+    if (!document.querySelector('main.suite-body')) missing.push('main.suite-body');
+    const instruction = document.querySelector('main.suite-body .instruction');
+    if (!instruction || !instruction.textContent.trim()) missing.push('instruction');
+    const all = document.querySelectorAll('[data-suite-progress]').length;
+    const placed = document.querySelectorAll('main.suite-body > .suite-chrome-progress > .progress-bar[data-suite-progress]').length;
+    // A single-screen activity (data-suite-flow="single") is one task on one screen, with
+    // no sequence for a bar to count: it needs no bar, and any bar it has must still be placed.
+    const single = document.body.getAttribute('data-suite-flow') === 'single';
+    if (placed === 0) { if (!single) missing.push('progress bar'); }
+    else if (placed !== all) missing.push('progress bar not under the header');
+    return missing;
+  });
+}
+
+test('the home is a home page, with the header, the body and the footer components', async ({ page }) => {
+  await page.goto('./');
+  await expectKind(page, 'home');
+  await expectPageComponents(page);
+});
+
+test('the header carries the brand, the name and the settings gear', async ({ page }) => {
+  await page.goto('./');
+  await expectHeaderParts(page);
+});
+
+test('the settings gear opens and closes the drawer, with no errors', async ({ page }) => {
   const errors = watchErrors(page);
   await page.goto('./');
 
-  const gear = page.locator('.locale-settings-trigger');
-  await expect(gear).toBeVisible();
-  await expect(gear).toHaveAttribute('aria-expanded', 'false');
-
+  const gear = page.locator('.suite-chrome-controls .locale-settings-trigger');
   const drawer = page.locator('#accessibility-settings');
   await expect(drawer).toBeHidden();
 
@@ -50,6 +162,34 @@ test('the home loads, with the settings drawer and no errors', async ({ page }) 
   await drawer.locator('[data-settings-close]').click();
   await expect(drawer).toBeHidden();
   expect(errors).toEqual([]);
+});
+
+test('the footer carries the links to about and legal, and the contact when declared', async ({ page }) => {
+  await page.goto('./');
+  await expectFooterParts(page);
+});
+
+test('an interior page has the header, the body and the footer components', async ({ page }) => {
+  // The interior pages the footer links to: about/ and legal/, in every app.
+  const [url] = await pagesOfKind(page, 'interior', '.suite-chrome-footer a[href]');
+  test.skip(url === undefined, 'the footer lists no interior page');
+  await page.goto(url);
+  await expectKind(page, 'interior');
+  await expectPageComponents(page);
+  await expectHeaderParts(page);
+  await expectFooterParts(page);
+});
+
+test('every activity the home lists has the instruction and the progress bar components', async ({ page }) => {
+  const urls = await pagesOfKind(page, 'activity', 'main a[href]');
+  test.skip(urls.length === 0, 'the home lists no activity page');
+  const failing = [];
+  for (const url of urls) {
+    await page.goto(url);
+    const missing = await activityProblems(page);
+    if (missing.length) failing.push(`${url}: ${missing.join(', ')}`);
+  }
+  expect(failing, `${failing.length} of ${urls.length} activities lack a component`).toEqual([]);
 });
 
 test('the language picker selects and remembers English', async ({ page }) => {
@@ -77,15 +217,17 @@ test('no horizontal scroll at 320px', async ({ page }) => {
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
-test('the 404 page shows the error, with the shared chrome and the way back', async ({ page }) => {
+test('the 404 page is an error page, with the components, the error and the way back', async ({ page }) => {
   const errors = watchErrors(page);
   /* A path that does not exist, the way a reader reaches the 404 page: the
      server answers with the 404 page and the 404 status. */
   const response = await page.goto('/esta-pagina-no-existe/');
   expect(response.status()).toBe(404);
 
-  await expect(page.locator('.suite-chrome-header')).toBeVisible();
-  await expect(page.locator('.suite-chrome-footer')).toBeVisible();
+  await expectKind(page, 'error');
+  await expectPageComponents(page);
+  await expectHeaderParts(page);
+  await expectFooterParts(page);
   await expect(page.locator('main h1')).toHaveText('Página no encontrada');
   // The way back is root-absolute: Cloudflare serves this page at the URL
   // that was asked for, so a relative link would resolve to another 404.

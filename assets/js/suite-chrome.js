@@ -401,4 +401,14 @@
       attributeFilter: ['lang', 'data-lang']
     });
   }
+
+  /* A progress bar that an app's own script adds after boot (an activity screen built at
+     run time) is placed too, the same way as the ones of the page. placeProgress marks
+     each bar it moves, so the observer finds nothing new after its own moves and does
+     not loop. */
+  if (window.MutationObserver) {
+    new MutationObserver(function () {
+      if (document.querySelector('[data-suite-progress]:not([data-suite-placed])')) placeProgress();
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
 })();
