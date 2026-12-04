@@ -361,6 +361,8 @@ html[data-app-blocked="mobile"] .container { display: none !important; }
 /* Greeting with the name-edit pencil. The glyph is small, but the button
    keeps the 64 x 64 px target the SPEC asks for on every button. */
 .greeting-row { gap: 4px; }
+/* The menu instruction shares its row with the "change my name" button. */
+.greeting-row .instruction { width: auto; margin: 0; }
 .btn-name-edit {
   display: inline-flex;
   align-items: center;

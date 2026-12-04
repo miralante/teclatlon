@@ -78,6 +78,7 @@
     "listenTextButton": "🔊 Escuchar mi texto",
     "listenTextAria": "Escuchar mi texto",
     "clearTextAria": "Borrar el texto",
+    "freeInstruction": "Escribe lo que quieras y escucha tu texto.",
     "freeAreaAria": "Escribe aquí lo que quieras",
     "freeAreaPlaceholder": "Escribe aquí...",
     "wellDone": "¡Muy bien!",
