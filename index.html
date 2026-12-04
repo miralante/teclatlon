@@ -284,32 +284,32 @@
 
     <!-- Screen: lesson list -->
     <section id="screenLessons" class="hidden stack screen-body">
+      <p class="instruction" data-i18n="lessonsInstruction">Termina una lección para abrir la siguiente.</p>
       <div class="row game-screen-bar">
         <span data-suite-menu-slot="btnBackToMenu"></span>
         <h2 class="game-title" data-i18n="modeLessonsName">Paso a paso</h2>
       </div>
-      <p class="instruction" data-i18n="lessonsInstruction">Termina una lección para abrir la siguiente.</p>
       <div id="lessonsList"></div>
     </section>
 
     <!-- Screen: template list (real texts: email, letter...) -->
     <section id="screenTemplates" class="hidden stack screen-body">
+      <p class="instruction" data-i18n="templatesInstruction">Elige un texto para practicar.</p>
       <div class="row game-screen-bar">
         <span data-suite-menu-slot="btnBackToMenuTemplates"></span>
         <h2 class="game-title" data-i18n="modeTemplatesName">Textos reales</h2>
       </div>
-      <p class="instruction" data-i18n="templatesInstruction">Elige un texto para practicar.</p>
       <div class="grid-lessons" id="templatesList"></div>
     </section>
 
     <!-- Screen: star notebook (carnet). Read-only: what is done, what is pending
          and the stars each activity has. Filled by menu.js renderCarnet. -->
     <section id="screenCarnet" class="hidden stack screen-body">
+      <p class="instruction" id="carnetSummary" aria-live="polite"></p>
       <div class="row game-screen-bar">
         <span data-suite-menu-slot="btnBackFromCarnet"></span>
         <h2 class="game-title" data-i18n="carnetTitle">Mi cuaderno de estrellas</h2>
       </div>
-      <p class="instruction" id="carnetSummary" aria-live="polite"></p>
       <div id="carnetList"></div>
       <div class="row">
         <span data-suite-menu-slot="btnBackFromCarnetBottom"></span>
@@ -318,10 +318,10 @@
 
     <!-- Screen: game (position, lessons, words, challenge, numbers and dictation) -->
     <section id="screenGame" class="hidden stack screen-body">
+      <p class="instruction" id="gameInstruction"></p>
       <div class="row game-screen-bar">
         <span data-suite-menu-slot="btnExitGame"></span>
         <h2 class="game-title" id="gameTitle" data-i18n="gameTitleDefault">Juego</h2>      </div>
-      <p class="instruction" id="gameInstruction"></p>
       <!-- Between blocks of a long round (words game): the round waits for "Seguir". -->
       <div class="row hidden" id="blockPause">
         <button type="button" class="btn" id="btnBlockContinue" data-i18n="wordsBlockContinue">Seguir</button>
