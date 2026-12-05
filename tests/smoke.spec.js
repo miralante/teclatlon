@@ -2,11 +2,12 @@
 //
 // It checks the page structure that the shared components promise, and nothing
 // that belongs to a single app. Every page declares its kind on <body>
-// (data-suite-kind): the home, an interior page (a hub, about/, legal/), an
-// activity, or the 404 (error). The checks follow the kind, so each page is held to
-// the expectations of its own kind: every page has the three components of the page
-// (header, body, footer) and the parts of the header and the footer; an activity also
-// has the instruction and the progress bars. The home, one interior page, the language
+// (data-suite-kind): the home, an info page (about/, legal/), a hub (a menu of
+// activities), an activity, or the 404 (error). The checks follow the kind, so each page
+// is held to the expectations of its own kind: every page has the three components of the
+// page (header, body, footer) and the parts of the header and the footer; an activity also
+// has the instruction and the progress bars; a hub has the instruction and no progress
+// bar. The home, one info page, the language
 // picker, the page that does not scroll sideways on a narrow screen, and the 404 are
 // checked on their own; the activities the home lists are all checked, and the test
 // names the ones that fail. This is the standard starting point for every app.
@@ -34,7 +35,7 @@ function without404(errors) {
   return errors.filter((text) => !/Failed to load resource.*404/.test(text));
 }
 
-/* The kind of the page, declared on its <body>: home, interior, activity or error. */
+/* The kind of the page, declared on its <body>: home, info, hub, activity or error. */
 async function expectKind(page, kind) {
   await expect(page.locator('body')).toHaveAttribute('data-suite-kind', kind);
 }
@@ -133,6 +134,24 @@ async function activityProblems(page) {
   });
 }
 
+/* 5. The hub components: the three components of the page (header, body, footer), and the
+   instruction (.instruction) in the body, the prompt that tells the reader what to choose.
+   A hub is a menu of activities, not a sequence, so it has no progress bar at all. Returns
+   the list of what is missing (empty when the page conforms). */
+async function hubProblems(page) {
+  await page.waitForLoadState('load');
+  return page.evaluate(() => {
+    const missing = [];
+    if (!document.querySelector('.suite-chrome-header')) missing.push('header');
+    if (!document.querySelector('.suite-chrome-footer')) missing.push('footer');
+    if (!document.querySelector('main.suite-body')) missing.push('main.suite-body');
+    const instruction = document.querySelector('main.suite-body .instruction');
+    if (!instruction || !instruction.textContent.trim()) missing.push('instruction');
+    if (document.querySelector('[data-suite-progress]')) missing.push('progress bar (a hub has none)');
+    return missing;
+  });
+}
+
 test('the home is a home page, with the header, the body and the footer components', async ({ page }) => {
   await page.goto('./');
   await expectKind(page, 'home');
@@ -169,12 +188,12 @@ test('the footer carries the links to about and legal, and the contact when decl
   await expectFooterParts(page);
 });
 
-test('an interior page has the header, the body and the footer components', async ({ page }) => {
-  // The interior pages the footer links to: about/ and legal/, in every app.
-  const [url] = await pagesOfKind(page, 'interior', '.suite-chrome-footer a[href]');
-  test.skip(url === undefined, 'the footer lists no interior page');
+test('an info page has the header, the body and the footer components', async ({ page }) => {
+  // The info pages the footer links to: about/ and legal/, in every app.
+  const [url] = await pagesOfKind(page, 'info', '.suite-chrome-footer a[href]');
+  test.skip(url === undefined, 'the footer lists no info page');
   await page.goto(url);
-  await expectKind(page, 'interior');
+  await expectKind(page, 'info');
   await expectPageComponents(page);
   await expectHeaderParts(page);
   await expectFooterParts(page);
@@ -190,6 +209,18 @@ test('every activity the home lists has the instruction and the progress bar com
     if (missing.length) failing.push(`${url}: ${missing.join(', ')}`);
   }
   expect(failing, `${failing.length} of ${urls.length} activities lack a component`).toEqual([]);
+});
+
+test('every hub the home lists has the instruction and no progress bar', async ({ page }) => {
+  const urls = await pagesOfKind(page, 'hub', 'main a[href]');
+  test.skip(urls.length === 0, 'the home lists no hub page');
+  const failing = [];
+  for (const url of urls) {
+    await page.goto(url);
+    const missing = await hubProblems(page);
+    if (missing.length) failing.push(`${url}: ${missing.join(', ')}`);
+  }
+  expect(failing, `${failing.length} of ${urls.length} hubs do not conform`).toEqual([]);
 });
 
 test('the language picker selects and remembers English', async ({ page }) => {
