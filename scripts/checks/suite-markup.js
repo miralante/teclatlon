@@ -142,6 +142,9 @@ function mountProblems(file, appRoot, appName, html) {
       if (attrOf(header, 'data-suite-byline') === null && appName !== 'apptonomia') {
         out.push('header has no data-suite-byline');
       }
+      if (attrOf(header, 'data-suite-portal') === null && appName !== 'apptonomia' && SHELL_KINDS.includes(bodyKind(html))) {
+        out.push('header has no data-suite-portal (the link of the byline)');
+      }
       if (logo) {
         const clean = logo.split('?')[0];
         const target = clean.startsWith('/') ? path.join(appRoot, clean) : path.join(dir, clean);
@@ -152,6 +155,9 @@ function mountProblems(file, appRoot, appName, html) {
 
   const footer = mountTag(html, 'data-suite-footer');
   if (footer !== null) {
+    if (attrOf(footer, 'data-suite-contact') === null && appName !== 'apptonomia' && SHELL_KINDS.includes(bodyKind(html))) {
+      out.push('footer has no data-suite-contact (the support address)');
+    }
     const base = attrOf(footer, 'data-suite-base') || './';
     const expected = depth === 0 ? './' : '../'.repeat(depth);
     const absoluteOk = rel === '404.html' && base === '/';
@@ -202,6 +208,8 @@ function chromeOrderProblem(html, file, appRoot) {
    progress bar), an activity (a page with the activity components) and the 404. Every page
    declares its kind on <body data-suite-kind="...">, so the tests and the checks know which
    expectations apply to it. */
+/* The pages that share the full shell (header with portal, footer with contact). */
+const SHELL_KINDS = ['home', 'info', 'hub', 'error'];
 const KINDS = ['home', 'info', 'hub', 'activity', 'error'];
 
 /* The kind declared on <body>: null when the attribute is absent, the value otherwise. */
@@ -246,6 +254,10 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
      not a sequence). The runtime check of the smoke reads the same two facts. */
   if (kind === 'hub' && !/class="instruction"/.test(html)) out.push('a hub has no instruction (class="instruction") in its body');
   if (kind === 'hub' && /data-suite-progress/.test(html)) out.push('a hub has a progress bar (data-suite-progress); a hub has none');
+  /* A home shows the greeting (data-suite-details) above its content, on every app. */
+  if (kind === 'home' && appName !== 'apptonomia' && !/\bdata-suite-details\b/.test(html)) {
+    out.push('a home has no details row (data-suite-details: the greeting)');
+  }
   if (backLinkOutsideActivity(html)) out.push('back link outside its data-suite-activity block');
   const order = chromeOrderProblem(html, file, appRoot);
   if (order) out.push(order);

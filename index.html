@@ -189,7 +189,7 @@
   </div>
   <div class="container suite-home">
     <header>
-      <div data-suite-header data-suite-logo="assets/img/icono.svg" data-suite-name="Teclatlon" data-suite-heading data-suite-byline></div>
+      <div data-suite-header data-suite-logo="assets/img/icono.svg" data-suite-name="Teclatlon" data-suite-heading data-suite-byline data-suite-portal="https://apptonomia.uk/"></div>
       <!-- The stars and the practice clock move into the shared controls row
            (suite-chrome.js moves the stars; app.js moves the clock right before
            them). The clock is role="timer" with aria-live="off" on purpose: a number
@@ -221,7 +221,9 @@
     <!-- Screen: game menu -->
     <section id="screenMenu" class="hidden stack screen-body">
       <div class="row greeting-row">
-        <p class="instruction" id="greeting" data-i18n="greetingHello">¡Hola! ¿Qué quieres hacer hoy?</p>
+        <div data-suite-details>
+          <p class="instruction" id="greeting" data-i18n="greetingHello">¡Hola! ¿Qué quieres hacer hoy?</p>
+        </div>
         <button type="button" class="btn-name-edit" id="btnChangeName" data-i18n-aria="changeNameAria" aria-label="Cambiar mi nombre">
           <svg class="icon-pencil" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
             <path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
@@ -417,7 +419,7 @@
     </section>
     </main>
     <footer>
-      <div data-suite-footer data-suite-base="./" data-suite-portal="https://apptonomia.uk/"></div>
+      <footer data-suite-footer data-suite-base="./" data-suite-portal="https://apptonomia.uk/" data-suite-contact="hello@apptonomia.uk"></footer>
     </footer>
   </div>
 
