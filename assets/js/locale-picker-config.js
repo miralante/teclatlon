@@ -6,12 +6,13 @@
    component. standardRows:false keeps the shared size, theme and contrast rows
    out, because Teclatlon has its own (four text sizes, theme buttons).
 
-   Must load BEFORE assets/js/locale-picker.js. Teclatlon stores strings next to
-   index.html, so path: 'strings'. storageKey matches assets/js/i18n.js. */
+   Must load BEFORE assets/js/locale-picker.js. Teclatlon stores its strings at the
+   site root, so path is absolute: a relative 'strings' resolves against the page
+   and 404s on nested pages such as /celebration/. storageKey matches assets/js/i18n.js. */
 window.LocalePickerConfig = {
   storageKey: 'teclatlon:locale',
   storagePrefix: 'teclatlon:',
-  path: 'strings',
+  path: '/strings',
   defaultLocale: 'en',
   languageInDrawer: true,
   standardRows: false,

@@ -19,7 +19,9 @@
 //     file exists;
 //   - brand="off" is not allowed: every page draws the shared brand;
 //   - the footer's data-suite-base is the path back to the app root (404.html may
-//     use the site root).
+//     use the site root);
+//   - a page that opts into the body blocks (data-suite-blocks on <body>) has exactly
+//     the blocks its kind lists in BODY_BLOCKS, in order (see the BODY_BLOCKS comment).
 //
 // Usage: node suite-markup.js [appRoot]   (default: the current directory)
 // Exit code 1 when any page fails. No dependencies.
@@ -199,7 +201,8 @@ function chromeOrderProblem(html, file, appRoot) {
 
 /* The kinds of page: the home (the app's first page), an info page (about/, legal/ and the
    other pages that only inform), a hub (a menu of activities: it has the instruction and no
-   progress bar), an activity (a page with the activity components) and the 404. Every page
+   progress bar), an activity (a page with the activity components), the 404 (error) and the
+   celebration page (the achievement screen as a page of its own, celebration/). Every page
    declares its kind on <body data-suite-kind="...">, so the tests and the checks know which
    expectations apply to it. */
 /* THE SHELL. Every home, info, hub and error page of the suite has the same components in
@@ -207,7 +210,7 @@ function chromeOrderProblem(html, file, appRoot) {
    on top of the common ones. Each rule names the part it misses, so a failure says what to fix.
    Apptonomia (the landing), ludia and sinonimia are not part of this alignment
    (SHELL_EXEMPT_APPS). Apps with no star counter are listed in STARS_EXEMPT_APPS. */
-const SHELL_KINDS = ['home', 'info', 'hub', 'error'];
+const SHELL_KINDS = ['home', 'info', 'hub', 'error', 'celebration'];
 const SHELL_EXEMPT_APPS = ['apptonomia', 'ludia', 'sinonimia'];
 const STARS_EXEMPT_APPS = ['apptonomia', 'ludia', 'sinonimia'];
 const SHELL_HEADER_ATTRS = ['data-suite-logo', 'data-suite-byline', 'data-suite-portal'];
@@ -235,10 +238,77 @@ function shellProblems(html, kind, appName) {
   if ((kind === 'info' || kind === 'hub') && !/\bdata-suite-activity\b/.test(html)) {
     out.push('shell: ' + kind + ' has no activity block (data-suite-activity: the back link and the title)');
   }
+  if (kind === 'celebration' && !CELEBRATION_SCREEN.test(html)) {
+    out.push('shell: celebration page has no achievement screen (#app-celebration in <main>)');
+  }
   return out;
 }
 
-const KINDS = ['home', 'info', 'hub', 'activity', 'error'];
+const KINDS = ['home', 'info', 'hub', 'activity', 'error', 'celebration'];
+
+/* The achievement screen: the element the shared celebrate block shows (#app-celebration),
+   inside the body. A celebration page is that screen as a page; a celebration activity is
+   an activity whose page is that screen. */
+const CELEBRATION_SCREEN = /<main\b[^>]*\bsuite-body\b[\s\S]*?<[a-z]+\b[^>]*\bid="app-celebration"/;
+
+/* THE BODY BLOCKS. The body of a page is made of named blocks, in a fixed order per kind of
+   page: each block is a direct child of <main class="suite-body"> marked
+   data-suite-block="<name>". The flag data-suite-blocks on <body> opts a page in. A page
+   without the flag is not checked yet, so each app adopts the structure page by page; once a
+   page has the flag, its blocks must be exactly the ones listed here. The hub is not listed:
+   its structure is still being defined. */
+const BODY_BLOCKS = {
+  home: ['catalogue'],
+  info: ['content'],
+  error: ['message', 'way-out'],
+  celebration: ['achievement'],
+};
+
+/* Elements that take no closing tag, so they do not open a level of nesting. */
+const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+
+/* The names of the blocks that are direct children of <main class="suite-body">, in order.
+   Returns null when the page has no such <main>. Comments are skipped, so a commented-out tag
+   does not count. */
+function mainBlocks(html) {
+  const clean = html.replace(/<!--[\s\S]*?-->/g, '');
+  const open = clean.match(/<main\b[^>]*\bclass="[^"]*\bsuite-body\b[^"]*"[^>]*>/);
+  if (!open) return null;
+  const tags = /<(\/?)([a-zA-Z][\w-]*)\b([^>]*)>/g;
+  tags.lastIndex = open.index + open[0].length;
+  const names = [];
+  let depth = 1;
+  let m;
+  while ((m = tags.exec(clean)) !== null) {
+    if (m[1] === '/') {
+      depth -= 1;
+      if (depth === 0) break;
+      continue;
+    }
+    if (VOID_TAGS.has(m[2].toLowerCase()) || /\/\s*$/.test(m[3])) continue;
+    if (depth === 1) {
+      const block = m[3].match(/\bdata-suite-block="([^"]+)"/);
+      if (block) names.push(block[1]);
+    }
+    depth += 1;
+  }
+  return names;
+}
+
+/* The body-block problems of one page: none when the page has not opted in or conforms. */
+function bodyBlocksProblems(html, kind) {
+  const tag = html.match(/<body\b([^>]*)>/);
+  if (!tag || attrOf(tag[1], 'data-suite-blocks') === null) return [];
+  const required = BODY_BLOCKS[kind];
+  if (!required) return ['body blocks: kind "' + kind + '" has no body blocks defined (data-suite-blocks)'];
+  const found = mainBlocks(html);
+  if (found === null) return ['body blocks: no <main class="suite-body"> to hold them'];
+  if (found.join(' ') !== required.join(' ')) {
+    return ['body blocks: <main> holds [' + found.join(', ') + '], expected [' + required.join(', ') +
+      '] as direct children, in order'];
+  }
+  return [];
+}
 
 /* The kind declared on <body>: null when the attribute is absent, the value otherwise. */
 function bodyKind(html) {
@@ -246,10 +316,13 @@ function bodyKind(html) {
   return tag ? attrOf(tag[1], 'data-suite-kind') : null;
 }
 
-/* The flow of an activity, declared on <body data-suite-flow="...">. Only "single" is
-   declared: a single-screen activity (one task on one screen, no sequence of items), which
-   needs no progress bar. Every other activity is a sequence and keeps the bar. */
-const FLOWS = ['single'];
+/* The flow of an activity, declared on <body data-suite-flow="...">, is its type:
+   - "single": a single-screen activity (one task on one screen, no sequence of items),
+     which needs no progress bar. Every other activity is a sequence and keeps the bar.
+   - "celebration": an activity whose page is the achievement screen (#app-celebration).
+     It has no sequence either, so it has no progress bar. */
+const FLOWS = ['single', 'celebration'];
+const NO_BAR_FLOWS = ['single', 'celebration'];
 
 /* The flow declared on <body>: null when absent, the value otherwise. */
 function bodyFlow(html) {
@@ -278,11 +351,18 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
   const flow = bodyFlow(html);
   if (flow !== null && !FLOWS.includes(flow)) out.push('body data-suite-flow "' + flow + '" is not one of ' + FLOWS.join(', '));
   if (flow !== null && kind !== 'activity') out.push('body data-suite-flow applies only to an activity');
+  if (flow === 'celebration' && !CELEBRATION_SCREEN.test(html)) {
+    out.push('an activity with the celebration flow has no achievement screen (#app-celebration in <main>)');
+  }
+  if (flow === 'celebration' && /data-suite-progress/.test(html)) {
+    out.push('an activity with the celebration flow has a progress bar (data-suite-progress); it has none');
+  }
   /* A hub is a menu: its instruction is in the body, and it has no progress bar (a menu is
      not a sequence). The runtime check of the smoke reads the same two facts. */
   if (kind === 'hub' && !/class="instruction"/.test(html)) out.push('a hub has no instruction (class="instruction") in its body');
   if (kind === 'hub' && /data-suite-progress/.test(html)) out.push('a hub has a progress bar (data-suite-progress); a hub has none');
   out.push(...shellProblems(html, kind, appName));
+  out.push(...bodyBlocksProblems(html, kind));
   if (backLinkOutsideActivity(html)) out.push('back link outside its data-suite-activity block');
   const order = chromeOrderProblem(html, file, appRoot);
   if (order) out.push(order);

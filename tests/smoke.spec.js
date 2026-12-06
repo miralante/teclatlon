@@ -3,14 +3,16 @@
 // It checks the page structure that the shared components promise, and nothing
 // that belongs to a single app. Every page declares its kind on <body>
 // (data-suite-kind): the home, an info page (about/, legal/), a hub (a menu of
-// activities), an activity, or the 404 (error). The checks follow the kind, so each page
+// activities), an activity, the 404 (error), or the celebration page (celebration/, the
+// achievement screen as a page). The checks follow the kind, so each page
 // is held to the expectations of its own kind: every page has the three components of the
 // page (header, body, footer) and the parts of the header and the footer; an activity also
-// has the instruction and the progress bars; a hub has the instruction and no progress
+// has the instruction and the progress bars, unless its flow is single or celebration (no
+// sequence, so no bar); a hub has the instruction and no progress
 // bar. The home, one info page, the language
-// picker, the page that does not scroll sideways on a narrow screen, and the 404 are
-// checked on their own; the activities the home lists are all checked, and the test
-// names the ones that fail. This is the standard starting point for every app.
+// picker, the page that does not scroll sideways on a narrow screen, the 404 and the
+// celebration page are checked on their own; the activities the home lists are all checked,
+// and the test names the ones that fail. This is the standard starting point for every app.
 // App-specific regression specs are added only when an app is mature enough to
 // maintain them; the suite currently does that for Memofun, Sinonimia and Teclatlon.
 //
@@ -35,7 +37,7 @@ function without404(errors) {
   return errors.filter((text) => !/Failed to load resource.*404/.test(text));
 }
 
-/* The kind of the page, declared on its <body>: home, info, hub, activity or error. */
+/* The kind of the page, declared on its <body>: home, info, hub, activity, error or celebration. */
 async function expectKind(page, kind) {
   await expect(page.locator('body')).toHaveAttribute('data-suite-kind', kind);
 }
@@ -125,10 +127,12 @@ async function activityProblems(page) {
     if (!instruction || !instruction.textContent.trim()) missing.push('instruction');
     const all = document.querySelectorAll('[data-suite-progress]').length;
     const placed = document.querySelectorAll('main.suite-body > .suite-chrome-progress > .progress-bar[data-suite-progress]').length;
-    // A single-screen activity (data-suite-flow="single") is one task on one screen, with
-    // no sequence for a bar to count: it needs no bar, and any bar it has must still be placed.
-    const single = document.body.getAttribute('data-suite-flow') === 'single';
-    if (placed === 0) { if (!single) missing.push('progress bar'); }
+    // A single-screen activity (data-suite-flow="single") is one task on one screen, and a
+    // celebration activity (data-suite-flow="celebration") is the achievement screen: neither
+    // is a sequence for a bar to count, so they need no bar, and any bar they have must still be placed.
+    const flow = document.body.getAttribute('data-suite-flow');
+    const noBar = flow === 'single' || flow === 'celebration';
+    if (placed === 0) { if (!noBar) missing.push('progress bar'); }
     else if (placed !== all) missing.push('progress bar not under the header');
     return missing;
   });
@@ -230,6 +234,24 @@ test('every activity the home lists has the instruction and the progress bar com
   expect(failing, `${failing.length} of ${urls.length} activities lack a component`).toEqual([]);
 });
 
+/* A celebration activity (data-suite-flow="celebration") is an activity whose page is the
+   achievement screen: each one the home lists must show it. Apps with none skip this test. */
+test('every celebration activity the home lists shows the achievement screen', async ({ page }) => {
+  const urls = await pagesOfKind(page, 'activity', 'main a[href]');
+  const celebrations = [];
+  for (const url of urls) {
+    await page.goto(url);
+    if ((await page.locator('body[data-suite-flow="celebration"]').count()) > 0) celebrations.push(url);
+  }
+  test.skip(celebrations.length === 0, 'the home lists no celebration activity');
+  const failing = [];
+  for (const url of celebrations) {
+    await page.goto(url);
+    if ((await page.locator('main.suite-body #app-celebration').count()) === 0) failing.push(url);
+  }
+  expect(failing, `${failing.length} celebration activities without the achievement screen`).toEqual([]);
+});
+
 test('every hub the home lists has the instruction and no progress bar', async ({ page }) => {
   const urls = await pagesOfKind(page, 'hub', 'main a[href]');
   test.skip(urls.length === 0, 'the home lists no hub page');
@@ -265,6 +287,26 @@ test('no horizontal scroll at 320px', async ({ page }) => {
   await page.goto('./');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+/* The celebration page: the achievement screen as a page of its own, at celebration/ in every
+   app (as the 404 is at its URL). It has the three components, the parts of the header and the
+   footer, the achievement screen (#app-celebration) with its message, and the button that
+   leads on to the app's home. */
+test('the celebration page is a celebration page, with the components and the achievement screen', async ({ page }) => {
+  const errors = watchErrors(page);
+  const response = await page.goto('./celebration/');
+  expect(response.status()).toBe(200);
+
+  await expectKind(page, 'celebration');
+  await expectPageComponents(page);
+  await expectHeaderParts(page);
+  await expectFooterParts(page);
+  const screen = page.locator('main.suite-body #app-celebration');
+  await expect(screen).toBeVisible();
+  await expect(screen.locator('.message')).not.toBeEmpty();
+  await expect(screen.locator('.celebration-more')).toHaveCount(1);
+  expect(errors).toEqual([]);
 });
 
 test('the 404 page is an error page, with the components, the error and the way back', async ({ page }) => {

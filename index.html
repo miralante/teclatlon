@@ -170,7 +170,7 @@
   <script src="assets/js/gate.js"></script>
   <link rel="manifest" href="./manifest.json">
 </head>
-<body data-suite-kind="home">
+<body data-suite-kind="home" data-suite-blocks>
   <!-- Overlay: "computer only" gate. Rendered inline (no JS dep, no
        extra HTTP request) so it appears before the first paint on
        phones/tablets. On desktop the <html> attribute is not set and
@@ -198,6 +198,7 @@
       <span class="session-timer hidden" id="sessionTimer" role="timer" aria-live="off"></span>
     </header>
     <main class="suite-body">
+    <div data-suite-block="catalogue">
 
     <!-- Screen: your name -->
     <section id="screenName" class="hidden stack screen-body">
@@ -417,7 +418,8 @@
         <p class="keyboard-legend"></p>
       </div>
     </section>
-    </main>
+        </div>
+  </main>
     <footer>
       <footer data-suite-footer data-suite-base="./" data-suite-portal="https://apptonomia.uk/" data-suite-contact="hello@apptonomia.uk"></footer>
     </footer>

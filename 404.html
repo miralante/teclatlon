@@ -8,13 +8,17 @@
   <link rel="stylesheet" href="/assets/css/components.css">
   <link rel="stylesheet" href="/assets/css/locale-picker.css">
 </head>
-<body data-suite-kind="error">
-  <div data-suite-header data-suite-logo="/assets/img/icono.svg" data-suite-byline data-suite-portal="https://apptonomia.uk/"></div>
+<body data-suite-kind="error" data-suite-blocks>
+  <header data-suite-header data-suite-logo="/assets/img/icono.svg" data-suite-byline data-suite-portal="https://apptonomia.uk/"></header>
 
   <main id="contenido" class="suite-body">
-    <h1>Página no encontrada</h1>
-    <p>La dirección que has abierto no existe o ya no está disponible.</p>
-    <p><a href="/">Volver a Teclatlon</a></p>
+    <div data-suite-block="message">
+      <h1>Página no encontrada</h1>
+      <p>La dirección que has abierto no existe o ya no está disponible.</p>
+    </div>
+    <div data-suite-block="way-out">
+      <p><a href="/">Volver a Teclatlon</a></p>
+    </div>
   </main>
 
   <footer data-suite-footer data-suite-base="/" data-suite-portal="https://apptonomia.uk/" data-suite-contact="hello@apptonomia.uk"></footer>
