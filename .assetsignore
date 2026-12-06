@@ -16,3 +16,4 @@ package-lock.json
 playwright.config.js
 diag-test.js
 test_output.txt
+app.config.json
