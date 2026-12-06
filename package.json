@@ -2,7 +2,7 @@
     "name": "teclatlon-ui-smoke",
     "private": true,
     "scripts": {
-        "lint": "node scripts/checks/i18n.js && node scripts/checks/check.js",
+        "lint": "node scripts/checks/i18n.js && node scripts/checks/check.js && npm run lint:markup",
     "test:i18n": "node scripts/checks/i18n.js",
         "lint:markup": "node scripts/checks/suite-markup.js",
         "test:ui": "playwright test",

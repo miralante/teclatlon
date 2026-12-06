@@ -142,9 +142,6 @@ function mountProblems(file, appRoot, appName, html) {
       if (attrOf(header, 'data-suite-byline') === null && appName !== 'apptonomia') {
         out.push('header has no data-suite-byline');
       }
-      if (attrOf(header, 'data-suite-portal') === null && appName !== 'apptonomia' && SHELL_KINDS.includes(bodyKind(html))) {
-        out.push('header has no data-suite-portal (the link of the byline)');
-      }
       if (logo) {
         const clean = logo.split('?')[0];
         const target = clean.startsWith('/') ? path.join(appRoot, clean) : path.join(dir, clean);
@@ -155,9 +152,6 @@ function mountProblems(file, appRoot, appName, html) {
 
   const footer = mountTag(html, 'data-suite-footer');
   if (footer !== null) {
-    if (attrOf(footer, 'data-suite-contact') === null && appName !== 'apptonomia' && SHELL_KINDS.includes(bodyKind(html))) {
-      out.push('footer has no data-suite-contact (the support address)');
-    }
     const base = attrOf(footer, 'data-suite-base') || './';
     const expected = depth === 0 ? './' : '../'.repeat(depth);
     const absoluteOk = rel === '404.html' && base === '/';
@@ -208,8 +202,42 @@ function chromeOrderProblem(html, file, appRoot) {
    progress bar), an activity (a page with the activity components) and the 404. Every page
    declares its kind on <body data-suite-kind="...">, so the tests and the checks know which
    expectations apply to it. */
-/* The pages that share the full shell (header with portal, footer with contact). */
+/* THE SHELL. Every home, info, hub and error page of the suite has the same components in
+   every app, as the template (apptonomia/doc/templates) has them. Each kind adds its own parts
+   on top of the common ones. Each rule names the part it misses, so a failure says what to fix.
+   Apptonomia (the landing), ludia and sinonimia are not part of this alignment
+   (SHELL_EXEMPT_APPS). Apps with no star counter are listed in STARS_EXEMPT_APPS. */
 const SHELL_KINDS = ['home', 'info', 'hub', 'error'];
+const SHELL_EXEMPT_APPS = ['apptonomia', 'ludia', 'sinonimia'];
+const STARS_EXEMPT_APPS = ['apptonomia', 'ludia', 'sinonimia'];
+const SHELL_HEADER_ATTRS = ['data-suite-logo', 'data-suite-byline', 'data-suite-portal'];
+const SHELL_FOOTER_ATTRS = ['data-suite-base', 'data-suite-contact'];
+
+/* The parts of one page that the shell requires. Returns the missing ones (empty when it conforms). */
+function shellProblems(html, kind, appName) {
+  if (!SHELL_KINDS.includes(kind) || SHELL_EXEMPT_APPS.includes(appName)) return [];
+  const out = [];
+  const header = mountTag(html, 'data-suite-header');
+  if (header === null) {
+    out.push('shell: no header mount (data-suite-header)');
+  } else {
+    for (const a of SHELL_HEADER_ATTRS) if (attrOf(header, a) === null) out.push('shell: header lacks ' + a);
+    if (kind === 'home' && attrOf(header, 'data-suite-heading') === null) out.push('shell: home header lacks data-suite-heading');
+  }
+  if (!/<footer\b[^>]*\bdata-suite-footer\b/.test(html)) out.push('shell: the footer is not a <footer data-suite-footer> element');
+  const footer = mountTag(html, 'data-suite-footer');
+  if (footer !== null) for (const a of SHELL_FOOTER_ATTRS) if (attrOf(footer, a) === null) out.push('shell: footer lacks ' + a);
+  if (!/<main\b[^>]*\bclass="[^"]*\bsuite-body\b/.test(html)) out.push('shell: no <main class="suite-body"> (the body)');
+  if (kind === 'home') {
+    if (!/\bdata-suite-details\b/.test(html)) out.push('shell: home has no details row (data-suite-details: the greeting)');
+    if (!STARS_EXEMPT_APPS.includes(appName) && !/\bdata-suite-stars\b/.test(html)) out.push('shell: home has no star counter (data-suite-stars)');
+  }
+  if ((kind === 'info' || kind === 'hub') && !/\bdata-suite-activity\b/.test(html)) {
+    out.push('shell: ' + kind + ' has no activity block (data-suite-activity: the back link and the title)');
+  }
+  return out;
+}
+
 const KINDS = ['home', 'info', 'hub', 'activity', 'error'];
 
 /* The kind declared on <body>: null when the attribute is absent, the value otherwise. */
@@ -254,10 +282,7 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
      not a sequence). The runtime check of the smoke reads the same two facts. */
   if (kind === 'hub' && !/class="instruction"/.test(html)) out.push('a hub has no instruction (class="instruction") in its body');
   if (kind === 'hub' && /data-suite-progress/.test(html)) out.push('a hub has a progress bar (data-suite-progress); a hub has none');
-  /* A home shows the greeting (data-suite-details) above its content, on every app. */
-  if (kind === 'home' && appName !== 'apptonomia' && !/\bdata-suite-details\b/.test(html)) {
-    out.push('a home has no details row (data-suite-details: the greeting)');
-  }
+  out.push(...shellProblems(html, kind, appName));
   if (backLinkOutsideActivity(html)) out.push('back link outside its data-suite-activity block');
   const order = chromeOrderProblem(html, file, appRoot);
   if (order) out.push(order);

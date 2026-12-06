@@ -188,6 +188,25 @@ test('the footer carries the links to about and legal, and the contact when decl
   await expectFooterParts(page);
 });
 
+/* 3b. The shell of the home, read from the rendered page: the portal link sits in the byline
+   of the header (when the header declares a byline), the details row (the greeting) is visible
+   when the home has one, and the stars counter, when the home has one, sits in the controls
+   row beside the gear, not in the body. */
+test('the home shows the portal link in the byline, the details row and the stars in the controls row', async ({ page }) => {
+  await page.goto('./');
+  const header = page.locator('.suite-chrome-header');
+  const portal = await header.getAttribute('data-suite-portal');
+  if ((await header.getAttribute('data-suite-byline')) !== null) {
+    await expect(header.locator(`.suite-chrome-byline a[href="${portal || 'https://apptonomia.uk/'}"]`)).toHaveCount(1);
+  }
+  if ((await page.locator('[data-suite-details]').count()) > 0) {
+    await expect(page.locator('.suite-chrome-details')).toBeVisible();
+  }
+  if ((await page.locator('[data-suite-stars]').count()) > 0) {
+    await expect(page.locator('.suite-chrome-controls [data-suite-stars]')).toHaveCount(1);
+  }
+});
+
 test('an info page has the header, the body and the footer components', async ({ page }) => {
   // The info pages the footer links to: about/ and legal/, in every app.
   const [url] = await pagesOfKind(page, 'info', '.suite-chrome-footer a[href]');
