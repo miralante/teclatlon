@@ -44,7 +44,7 @@ test.describe('teclado US según el idioma del navegador', () => {
 
   test('en Ajustes se puede volver al teclado español y la Ñ reaparece', async ({ page }) => {
     await openPlacement(page);
-    await page.locator('#btnExitGame').click();
+    await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenMenu')).toBeVisible();
 
     await page.locator('.locale-settings-trigger').click();

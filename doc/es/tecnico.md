@@ -585,10 +585,14 @@ ronda. Una ronda sin inicio de bloque oculta la fila. Las estrellas se calculan
 solo a partir del índice del paso, así que no pueden desincronizarse de la
 barra. `tests/words-block-stars.spec.js` las comprueba.
 
-**Sin `data-suite-progress`.** Ese atributo es la señal que usa el cromo
-compartido (`assets/js/suite-chrome.js`) para **mover** una barra de nivel
-de página a su propia fila, bajo la cabecera. La barra de la pantalla de
-juego no es de nivel de página: vive dentro de `#screenGame`.
+**`data-suite-progress`, para que la barra quede bajo la cabecera.** Ese
+atributo es la señal que usa el cromo compartido (`assets/js/suite-chrome.js`)
+para **mover** una barra de nivel de página a su propia fila, justo debajo de
+la cabecera, y para que esa fila siga a la pantalla a la que pertenece la
+barra (oculta con ella, visible con ella). La barra de la pantalla de juego es
+de la app y la app conserva su id y sus actualizaciones, pero su sitio es el
+compartido: la fila de una barra de nivel de página, bajo la cabecera, como en
+toda actividad de la suite. El nodo se mueve, no se copia.
 
 ### 2.8 Texto del dedo: se escribe siempre, se oculta la caja
 
@@ -808,6 +812,57 @@ la misma página y con el reloj sigue contando.
 La celebración **no tiene temporizador**: se queda hasta que la persona
 pulsa el botón. Los tests lo pulsan como lo hace una persona
 (`dismissCelebration()` en `tests/app.spec.js`).
+
+### 2.12 La actividad en la cabecera: un título, un botón
+
+El bloque compartido de la cabecera (`assets/js/suite-chrome.js`) dibuja un
+**bloque de actividad** en el centro de la fila de la cabecera —el enlace de
+volver y el título de la actividad que está en marcha— y el resto de apps de
+la suite lo usan en sus páginas de actividad (calculia: «🧮 Los Números»).
+Esta app es una sola página con varias actividades, así que el bloque está
+siempre en la cabecera y su contenido cambia con la pantalla.
+
+`index.html` declara el bloque fuera del montaje de la cabecera (el bloque
+compartido lo **mueve**, nunca lo copia):
+
+```html
+<div class="suite-chrome-activity" data-suite-activity id="suiteActivity" hidden>
+  <span data-suite-menu-slot="btnBackToMenu"></span>
+  <h2 class="activity-title" id="activityTitle"></h2>
+</div>
+```
+
+Dos reglas:
+
+- **El título se escribe al cambiar de pantalla.** `showScreen()`
+  (`js/core.js`) llama a `showActivity(id)`, que escribe el título de esa
+  pantalla (`modeLessonsName`, `modeTemplatesName`, `carnetTitle`,
+  `modeFreeName`) y muestra el bloque. La pantalla de juego escribe su
+  propio título —el modo que se está practicando, con
+  `T.setActivityTitle()`, llamado por `js/sequence.js`, `js/challenge.js` y
+  `js/dictation.js`—, así que la cabecera dice «Lección: F y J» mientras esa
+  lección está en marcha. El menú y la pantalla del nombre no son una
+  actividad: el bloque se queda oculto.
+- **Hay un solo botón de navegación.** Es el propio «← Menú» del bloque
+  compartido (`data-suite-menu-slot`), colocado en el bloque de actividad
+  junto al título. Sube un nivel a través de `App.backStep()` (`app.js`): de
+  un juego a la lista de la que salió, y de cualquier otra pantalla al menú.
+  Las pantallas ya no llevan su propia barra superior.
+- **La instrucción de la pantalla que está en marcha está en la cabecera.**
+  Cada pantalla tiene una instrucción (el texto que dice qué hay que hacer:
+  «Mira la tecla F…»). La fila de detalle de la cabecera —la que el bloque
+  compartido dibuja bajo la marca, donde vive el saludo de la página
+  principal— la lleva: el elemento se **mueve** allí, no se copia, así que
+  en pantalla hay un solo texto y se lee siempre en el mismo sitio. El
+  saludo (el de la página principal) se queda en la fila pero fuera de la
+  vista mientras haya otra pantalla en marcha, de modo que la cabecera de
+  una actividad nunca enseña lo que es del menú.
+
+El título es un **h2**, porque el nombre de la app ya es el **h1** de la
+página (el montaje de la cabecera tiene `data-suite-heading`): un h1 por
+página. El bloque compartido da su aspecto al h1 de una subpágina, así que
+`styles.css` declara ese mismo aspecto para este h2 (y el `display:none`
+del bloque oculto, al que el `display:flex` compartido ganaría).
 
 ## 3. Internacionalización
 

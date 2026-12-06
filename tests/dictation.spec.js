@@ -117,7 +117,7 @@ test('the screen explains the activity and waits for the person to start it', as
   await expect(page.locator('#screenGame')).toBeVisible();
   await expect(page.locator('#dictationPanel')).toBeVisible();
 
-  await expect(page.locator('#gameTitle')).toHaveText('Dictado');
+  await expect(page.locator('#activityTitle')).toHaveText('Dictado');
   /* The card that holds the target is not used by this mode, and must
      not be left behind as an empty box. */
   await expect(page.locator('#gameCard')).toBeHidden();
@@ -289,7 +289,7 @@ test('the app says the letter and nothing around it', async () => {
 test('leaving dictation takes its panel with it', async () => {
   const { page, ctx } = await openApp();
   await startDictation(page);
-  await page.locator('#btnExitGame').click();
+  await page.locator('#btnBackToMenu').click();
   await expect(page.locator('#screenMenu')).toBeVisible();
   await expect(page.locator('#dictationPanel')).toBeHidden();
 

@@ -10,7 +10,7 @@
 
   // The one shared mutable store. Every module reads and writes these
   // through S, so a reassignment (state = {...}) is seen everywhere.
-  var S = T.store = { state: null, game: null, doneThisSession: {}, dictationTimer: null, dictationUnlock: null, lastHand: null, metrics: null };
+  var S = T.store = { state: null, game: null, doneThisSession: {}, dictationTimer: null, dictationUnlock: null, lastHand: null, metrics: null, screen: null };
   var $ = App.utils.$;
   var $$ = App.utils.$$;
 
@@ -268,6 +268,113 @@
       el.classList.toggle('hidden', p !== id);
       el.setAttribute('aria-hidden', p !== id ? 'true' : 'false');
     });
+    /* The screen that is on: the "← Menú" button of the header goes up one level
+       from here, and the header shows the title of the activity that is on. */
+    S.screen = id;
+    showActivity(id);
+    showInstruction(id);
+  }
+
+  /* ---------- The instruction in the header ---------- */
+  /* Every screen has an instruction: the prompt that says what to do ("Mira la
+     tecla F..."). The header's details row (the row the shared chrome draws under
+     the brand, where the home page's greeting lives) carries the instruction of the
+     screen that is on. It is MOVED there, not copied: there is one text on the
+     screen, and the person reads it in the same place on every screen. The
+     greeting (the home page's) stays in the row but out of sight while another
+     screen is on. */
+  var detailsRow = null;
+  var instructions = {};
+  var instructionOn = null;
+
+  function setupInstructions() {
+    if (detailsRow) return;
+    detailsRow = document.querySelector('[data-suite-details]');
+    if (!detailsRow) return;
+    SCREENS.forEach(function (id) {
+      var screen = document.getElementById(id);
+      if (!screen) return;
+      var el = screen.querySelector('.instruction');
+      if (!el) return;
+      instructions[id] = { el: el, parent: el.parentNode, next: el.nextSibling };
+    });
+    /* The menu's greeting is not inside its section any more: the shared chrome
+       moved the details row (with the greeting) into the header. */
+    if (!instructions.screenMenu) {
+      var greeting = detailsRow.querySelector('.instruction');
+      if (greeting) instructions.screenMenu = { el: greeting, parent: detailsRow, next: null };
+    }
+  }
+
+  /* Puts an instruction back where its own screen keeps it. */
+  function putInstructionBack(id) {
+    var rec = instructions[id];
+    if (!rec) return;
+    var next = rec.next;
+    if (next && next.parentNode === rec.parent) rec.parent.insertBefore(rec.el, next);
+    else rec.parent.appendChild(rec.el);
+  }
+
+  function showInstruction(id) {
+    setupInstructions();
+    if (!detailsRow) return;
+    if (instructionOn && instructionOn !== id) putInstructionBack(instructionOn);
+    var rec = instructions[id];
+    var greeting = instructions.screenMenu ? instructions.screenMenu.el : null;
+    /* The greeting belongs to the home page: while another screen is on, it is
+       out of sight and the instruction of that screen takes its place. */
+    if (greeting && (!rec || rec.el !== greeting)) greeting.hidden = true;
+    if (!rec) { instructionOn = null; return; }
+    rec.el.hidden = false;
+    detailsRow.appendChild(rec.el);
+    instructionOn = id;
+  }
+
+  /* ---------- The activity in the header ---------- */
+  /* The shared header draws the activity block (the "← Menú" button and the title of
+     the activity that is on) in the middle of the header row, the same block every other
+     app of the suite uses. This app is a single page with several activities, so the
+     title is written when the screen changes: a screen that is not an activity (the menu
+     and the name screen) leaves the block empty and it stays hidden. The game screen
+     writes its own title (the mode that is being practised), so it is not in the table. */
+  var SCREEN_TITLES = {
+    screenLessons: 'modeLessonsName',
+    screenTemplates: 'modeTemplatesName',
+    screenCarnet: 'carnetTitle',
+    screenFree: 'modeFreeName'
+  };
+
+  function activityBlock() { return document.getElementById('suiteActivity'); }
+
+  /* Writes the title of the activity that is on. The block appears with it: a title
+     outside the block would be a title nobody sees. */
+  function setActivityTitle(text) {
+    var title = document.getElementById('activityTitle');
+    if (!title) return;
+    title.textContent = text || '';
+    var block = activityBlock();
+    if (block) block.hidden = false;
+  }
+
+  function showActivity(id) {
+    var block = activityBlock();
+    if (!block) return;
+    /* The menu and the name screen are not an activity: there is nothing above them,
+       so the block (the button and the title) stays hidden. */
+    if (id === 'screenMenu' || id === 'screenName') {
+      block.hidden = true;
+      return;
+    }
+    block.hidden = false;
+    var title = document.getElementById('activityTitle');
+    var key = SCREEN_TITLES[id];
+    if (key) {
+      setActivityTitle(App.i18n.t(key));
+    } else if (id === 'screenGame' && title && !title.textContent) {
+      /* The game screen writes its own title (the mode that is being practised). If no
+         mode has written one yet, the generic name of the screen stands. */
+      setActivityTitle(App.i18n.t('gameTitleDefault'));
+    }
   }
 
   function lessons() { return DATA.lessons[App.i18n.locale()] || DATA.lessons.es; }
@@ -283,6 +390,7 @@
   T.physical = physical;
   T.physicalRows = physicalRows;
   T.save = save;
+  T.setActivityTitle = setActivityTitle;
   T.showScreen = showScreen;
   T.starLine = starLine;
   T.stripAccents = stripAccents;

@@ -239,9 +239,13 @@
   function goCarnet() {
     renderCarnet();
     T.showScreen('screenCarnet');
-    var title = $('#screenCarnet .game-title');
-    title.setAttribute('tabindex', '-1');
-    title.focus();
+    /* The title of the activity is in the header now, so that is what takes the focus:
+       the reader lands on the name of the screen that has just opened. */
+    var title = $('#activityTitle');
+    if (title) {
+      title.setAttribute('tabindex', '-1');
+      title.focus();
+    }
   }
 
   T.goCarnet = goCarnet;

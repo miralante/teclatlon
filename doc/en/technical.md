@@ -568,10 +568,13 @@ typed, and lights the last one when the round ends. A round with no block
 start hides the row. Stars are drawn from the step index only, so they
 cannot drift from the bar. `tests/words-block-stars.spec.js` checks them.
 
-**No `data-suite-progress`.** That attribute is the signal the shared chrome
-(`assets/js/suite-chrome.js`) uses to **move** a page-level bar into its own
-row under the header. The game-screen bar is not a page-level bar: it lives
-inside `#screenGame`.
+**`data-suite-progress`, so the bar sits under the header.** That attribute
+is the signal the shared chrome (`assets/js/suite-chrome.js`) uses to **move**
+a page-level bar into its own row right under the header, and to make that
+row follow the screen the bar belongs to (hidden with it, shown with it).
+The game-screen bar is the app's bar and the app keeps its id and its
+updates, but its place is the shared one: the row of a page-level bar, under
+the header, in every activity of the suite. The node is moved, not copied.
 
 ### 2.8 Finger text: always written, the box is what hides
 
@@ -778,6 +781,56 @@ in the page, with the clock still counting.
 The celebration has **no timer**: it stays until the person presses the
 button. The tests press it the way a person does
 (`dismissCelebration()` in `tests/app.spec.js`).
+
+### 2.12 The activity in the header: one title, one button
+
+The shared header (`assets/js/suite-chrome.js`) draws an **activity
+block** in the middle of the header row — the back link and the title of
+the activity that is on — and the other apps of the suite use it on
+their activity pages (calculia: "🧮 Los Números"). This app is a single
+page with several activities, so the block is always in the header and
+its content changes with the screen.
+
+`index.html` declares the block outside the header mount (the shared
+block **moves** it, it never copies it):
+
+```html
+<div class="suite-chrome-activity" data-suite-activity id="suiteActivity" hidden>
+  <span data-suite-menu-slot="btnBackToMenu"></span>
+  <h2 class="activity-title" id="activityTitle"></h2>
+</div>
+```
+
+Two rules:
+
+- **The title is written when the screen changes.** `showScreen()`
+  (`js/core.js`) calls `showActivity(id)`, which writes the title of that
+  screen (`modeLessonsName`, `modeTemplatesName`, `carnetTitle`,
+  `modeFreeName`) and shows the block. The game screen writes its own
+  title — the mode being practised, through `T.setActivityTitle()`,
+  called by `js/sequence.js`, `js/challenge.js` and `js/dictation.js` —
+  so the header says "Lección: F y J" while that lesson is on. The menu
+  and the name screen are not an activity: the block stays hidden.
+- **There is one navigation button.** It is the shared block's own
+  "← Menú" (`data-suite-menu-slot`), placed in the activity block next to
+  the title. It goes up one level through `App.backStep()` (`app.js`): out
+  of a game to the list it came from, and out of any other screen to the
+  menu. The screens no longer carry a top bar of their own.
+- **The instruction of the screen that is on is in the header.** Every
+  screen has an instruction (the prompt that says what to do: "Mira la
+  tecla F…"). The header's details row — the row the shared chrome draws
+  under the brand, where the home page's greeting lives — carries it: the
+  element is **moved** there, not copied, so there is one text on the
+  screen and the person reads it in the same place every time. The
+  greeting (the home page's) stays in the row but out of sight while
+  another screen is on, so the header of an activity never shows what
+  belongs to the menu.
+
+The title is an **h2**, because the app's name is already the page's
+**h1** (the header mount has `data-suite-heading`): one h1 per page. The
+shared block styles the h1 of a subpage, so `styles.css` states the same
+look for this h2 (and the `display:none` of the hidden block, which the
+shared `display:flex` would otherwise beat).
 
 ## 3. Internationalization
 

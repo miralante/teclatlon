@@ -83,13 +83,16 @@
 
 
   $('#btnChangeName').addEventListener('click', T.goName);
-  $('#btnBackToMenu').addEventListener('click', T.goMenu);
-  $('#btnBackToMenuTemplates').addEventListener('click', T.goMenu);
   $('#btnCarnet').addEventListener('click', T.goCarnet);
-  $('#btnBackFromCarnet').addEventListener('click', T.goMenu);
-  $('#btnBackFromCarnetBottom').addEventListener('click', T.goMenu);
 
-  $('#btnExitGame').addEventListener('click', function () {
+  /* ---------- The one "← Menú" button ---------- */
+  /* Every screen used to carry a "← Menú" button in its own top bar. The header now
+     carries the one button of the app, in the shared activity block, next to the title
+     of the activity that is on (see index.html and core.js showActivity). It goes up
+     one level: out of a game to the list it came from, and out of any other screen to
+     the menu. App.backStep is the suite's name for that step: the shared chrome asks it
+     before it follows a link of its own. */
+  function exitGame() {
     var mode = S.game && S.game.cfg ? S.game.cfg.mode : null;
     if (S.dictationTimer) clearTimeout(S.dictationTimer);
     if (S.dictationUnlock) clearTimeout(S.dictationUnlock);
@@ -100,7 +103,21 @@
     if (mode === 'lesson') T.goLessons();
     else if (mode === 'template') T.goTemplates();
     else T.goMenu();
-  });
+  }
+
+  function backStep() {
+    if (S.screen === 'screenGame') {
+      exitGame();
+      return true;
+    }
+    /* The free screen reads the text out loud: leaving it stops the voice. */
+    if (App.tts) App.tts.stop();
+    T.goMenu();
+    return true;
+  }
+
+  App.backStep = backStep;
+  $('#btnBackToMenu').addEventListener('click', backStep);
 
   /* Start the activity: the panel has been read, so the first letter is
      asked for now. Deliberately explicit — the person decides when the
@@ -121,10 +138,6 @@
 
 
   /* ---------- Free writing ---------- */
-  $('#btnExitFree').addEventListener('click', function () {
-    if (App.tts) App.tts.stop();
-    T.goMenu();
-  });
   var freeArea = $('#freeArea');
   var listenFree = $('#btnListenFree');
   function updateListenFree() {

@@ -76,7 +76,9 @@
        step, and an empty list would fail as soon as the screen opens. */
     if (!cfg.steps || !cfg.steps.length) return;
     S.game = { type: 'seq', cfg: cfg, idx: 0, pos: 0, waiting: false, stepMisses: [] };
-    $('#gameTitle').textContent = cfg.title;
+    /* The title of the activity that is on goes in the header, next to the "← Menú"
+       button: it is the name of the mode being practised. */
+    T.setActivityTitle(cfg.title);
     var inNumpad = cfg.mode === 'numbers';
     showGameCard();
     $('#keyboardPanel').classList.toggle('hidden', inNumpad);

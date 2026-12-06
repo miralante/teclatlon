@@ -11,6 +11,10 @@
 //   - the shared script suite-chrome.js and the locale picker are loaded;
 //   - no data-pie-app (the old footer component);
 //   - a subpage's back link sits inside its data-suite-activity block;
+//   - an activity page carries that block (the back link and the title the shared
+//     header draws in the middle of its row), and the block carries a title;
+//   - the details row (the greeting or tagline under the brand) belongs to the
+//     home page, so no other page carries one;
 //   - a subpage's back link leads to the level above it: the target page exists
 //     and lists this page's folder (a group hub or the app home), so the button
 //     never skips a level when the reader arrives without a history to return to;
@@ -21,7 +25,9 @@
 //   - the footer's data-suite-base is the path back to the app root (404.html may
 //     use the site root);
 //   - a page that opts into the body blocks (data-suite-blocks on <body>) has exactly
-//     the blocks its kind lists in BODY_BLOCKS, in order (see the BODY_BLOCKS comment).
+//     the blocks its kind lists in BODY_BLOCKS, in order (see the BODY_BLOCKS comment);
+//   - a development copy of the landing page (dev/index.html) is a page of the app
+//     too: it is published, so it carries the same shell as the home it mirrors.
 //
 // Usage: node suite-markup.js [appRoot]   (default: the current directory)
 // Exit code 1 when any page fails. No dependencies.
@@ -56,6 +62,43 @@ function appFiles(dir, keep, out = []) {
 
 function htmlPages(dir) {
   return appFiles(dir, (name) => name.endsWith('.html'));
+}
+
+/* The HTML without its comments: a page's own comments talk about the blocks
+   (the template's home says "the back link inside its data-suite-activity
+   block"), and a comment is not a block. Every test that looks for a mount or
+   a block reads the page without them. */
+function stripComments(html) {
+  return html.replace(/<!--[\s\S]*?-->/g, '');
+}
+
+/* The content of the activity block (the one that carries data-suite-activity),
+   with its nested tags counted, so a block that holds a div of its own is read
+   whole. Returns null when the page has no activity block. */
+function activityBlock(html) {
+  const open = html.search(/<div\b[^>]*\bdata-suite-activity\b[^>]*>/);
+  if (open === -1) return null;
+  const tags = /<(\/?)div\b[^>]*>/g;
+  tags.lastIndex = open;
+  let depth = 0;
+  let m;
+  while ((m = tags.exec(html)) !== null) {
+    depth += m[1] ? -1 : 1;
+    if (depth === 0) return html.slice(open, m.index + m[0].length);
+  }
+  return html.slice(open);
+}
+
+/* The heading of the activity block: the title the header shows (an h1 in a
+   subpage, an h2 in an app whose name is already the h1 of the page). The text
+   may be empty: an app that writes the title at runtime (a single-page app with
+   several activities) leaves the element there and fills it later. Returns null
+   when the block has no heading at all. */
+function activityHeading(html) {
+  const block = activityBlock(html);
+  if (!block) return null;
+  const m = block.match(/<h[12]\b/);
+  return m ? m[0] : null;
 }
 
 /* A subpage's back link belongs inside its [data-suite-activity] block: the shared
@@ -361,14 +404,34 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
      not a sequence). The runtime check of the smoke reads the same two facts. */
   if (kind === 'hub' && !/class="instruction"/.test(html)) out.push('a hub has no instruction (class="instruction") in its body');
   if (kind === 'hub' && /data-suite-progress/.test(html)) out.push('a hub has a progress bar (data-suite-progress); a hub has none');
-  out.push(...shellProblems(html, kind, appName));
+  /* From here on the page is read without its comments: a comment that talks about
+     a block is not a block. */
+  const clean = stripComments(html);
+  /* An activity page needs the activity block: the shared header draws the activity
+     of the page in the middle of its row, and without the block the header shows
+     the brand and nothing else — the activity a reader came for is nowhere on the
+     page. The block needs its title with it: a block with a back link and no
+     heading draws a button and no activity. */
+  if (kind === 'activity' && !/\bdata-suite-activity\b/.test(clean)) {
+    out.push('an activity has no activity block (data-suite-activity: the back link and the title)');
+  }
+  if (/\bdata-suite-activity\b/.test(clean) && !activityHeading(clean)) {
+    out.push('the activity block has no title (an h1 or an h2): the header shows no activity');
+  }
+  /* The details row is the home page's greeting or tagline, and the shared chrome
+     draws it under the brand on every page that has it. On any other page it shows
+     what belongs to the home page, in the middle of the header. */
+  if (kind !== 'home' && /\bdata-suite-details\b/.test(clean)) {
+    out.push('the details row (the greeting or tagline) belongs to the home page');
+  }
+  out.push(...shellProblems(clean, kind, appName));
   out.push(...bodyBlocksProblems(html, kind));
-  if (backLinkOutsideActivity(html)) out.push('back link outside its data-suite-activity block');
+  if (backLinkOutsideActivity(clean)) out.push('back link outside its data-suite-activity block');
   const order = chromeOrderProblem(html, file, appRoot);
   if (order) out.push(order);
-  const back = backLinkProblem(file, html, isActivity);
+  const back = backLinkProblem(file, clean, isActivity);
   if (back) out.push(back);
-  return out.concat(mountProblems(file, appRoot, appName, html));
+  return out.concat(mountProblems(file, appRoot, appName, clean));
 }
 
 /* The identity of the app: the app declares it itself (data-suite-name), not the folder

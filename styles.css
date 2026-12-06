@@ -14,15 +14,46 @@
 /* They are always left-aligned and span their row, as in the rest of the suite. */
 .instruction { font-weight: 700; font-size: var(--text-base); text-align: left; width: 100%; max-width: none; }
 
-/* Title in the game top bar ("Place your fingers", "Step by step"...).
-   It's a section heading, not a button -- kept at the base text size,
-   inherits h2's weight via base.css. */
-.game-title { font-size: var(--text-base); }
+/* ---- The activity in the header ---- */
+/* The shared header draws the activity block (the "← Menú" button and the title of
+   the activity that is on) in the middle of the header row, as in the other apps of
+   the suite. Two rules of this app:
 
-/* Top bar of every game / lessons / templates / free screen --
-   the row that contains "← Menu" + title + audio button. Tight so the
-   operative zone (target + on-screen keyboard) keeps vertical room. */
-.game-screen-bar { gap: 8px; margin-bottom: 4px; }
+   - The block is hidden on the screens that are not an activity (the menu and the
+     name screen). The shared block gives it display:flex, which beats the browser's
+     [hidden] rule, so the app states it here.
+   - The title is an h2, because the app's name is already the h1 of this page. The
+     shared block styles the h1 of a subpage (font size and colour), so the same
+     look is stated here for the h2. */
+.suite-chrome-activity[hidden] { display: none; }
+
+/* The instruction of the screen that is on is moved into the header's details row
+   (the row where the home page's greeting lives). The shared row paints its
+   paragraphs as a tagline (small, soft ink); this one is the instruction of the
+   activity, so it keeps the app's own instruction look. The greeting is the
+   exception: it is a tagline, and it stays that way. */
+.suite-chrome-details > .instruction:not(#greeting) {
+  font-weight: 700;
+  font-size: var(--text-base);
+  color: var(--color-text);
+}
+
+.suite-chrome-activity .activity-title {
+  margin: 0;
+  flex: 1 1 0;
+  min-width: 0;
+  text-align: start;
+  /* The same proportion as the shared block (1.5rem on a desktop, 1.25rem on a
+     phone), but on the app's own scale, so the title grows with the text size the
+     person has chosen. */
+  font-size: calc(var(--text-base) * 1.2);
+  line-height: 1.2;
+  color: var(--accent, inherit);
+}
+
+@media (max-width: 480px) {
+  .suite-chrome-activity .activity-title { font-size: var(--text-base); }
+}
 
 /* ---- Name ---- */
 .input-name {
@@ -69,7 +100,6 @@
 .btn-lesson:not(.locked):hover { border-color: var(--accent); }
 
 /* ---- Game target zone ---- */
-.game-title { flex: 1; }
 .target-zone { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 44px; }
 .letter {
   width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;

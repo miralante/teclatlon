@@ -66,6 +66,6 @@ test('posición de los dedos: la guía marca la Ñ, no la N', async ({ context }
   await page.waitForTimeout(700);
   expect(await targetKey(page)).not.toBe('ñ');
 
-  await page.locator('#btnExitGame').click();
+  await page.locator('#btnBackToMenu').click();
   await expect(page.locator('#screenMenu')).toBeVisible();
 });

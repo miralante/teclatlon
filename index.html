@@ -190,6 +190,18 @@
   <div class="container suite-home">
     <header>
       <div data-suite-header data-suite-logo="assets/img/icono.svg" data-suite-name="Teclatlon" data-suite-heading data-suite-byline data-suite-portal="https://apptonomia.uk/"></div>
+      <!-- The activity block: the shared header moves it to the middle of the header row,
+           between the brand and the controls, exactly as it does in the other apps of the
+           suite (calculia, okeymoney, routime). It holds two things: the title of the
+           activity that is on, and the one "← Menú" button that every screen used to
+           carry in its own top bar (the app writes the title when the screen changes,
+           see core.js showScreen). On the screens that are not an activity (the menu and
+           the name screen) the block stays hidden: there is nothing above them.
+           The title is an h2 because the app's name is already the h1 of this page. -->
+      <div class="suite-chrome-activity" data-suite-activity id="suiteActivity" hidden>
+        <span data-suite-menu-slot="btnBackToMenu"></span>
+        <h2 class="activity-title" id="activityTitle"></h2>
+      </div>
       <!-- The stars and the practice clock move into the shared controls row
            (suite-chrome.js moves the stars; app.js moves the clock right before
            them). The clock is role="timer" with aria-live="off" on purpose: a number
@@ -287,20 +299,12 @@
     <!-- Screen: lesson list -->
     <section id="screenLessons" class="hidden stack screen-body">
       <p class="instruction" data-i18n="lessonsInstruction">Termina una lección para abrir la siguiente.</p>
-      <div class="row game-screen-bar">
-        <span data-suite-menu-slot="btnBackToMenu"></span>
-        <h2 class="game-title" data-i18n="modeLessonsName">Paso a paso</h2>
-      </div>
       <div id="lessonsList"></div>
     </section>
 
     <!-- Screen: template list (real texts: email, letter...) -->
     <section id="screenTemplates" class="hidden stack screen-body">
       <p class="instruction" data-i18n="templatesInstruction">Elige un texto para practicar.</p>
-      <div class="row game-screen-bar">
-        <span data-suite-menu-slot="btnBackToMenuTemplates"></span>
-        <h2 class="game-title" data-i18n="modeTemplatesName">Textos reales</h2>
-      </div>
       <div class="grid-lessons" id="templatesList"></div>
     </section>
 
@@ -308,30 +312,25 @@
          and the stars each activity has. Filled by menu.js renderCarnet. -->
     <section id="screenCarnet" class="hidden stack screen-body">
       <p class="instruction" id="carnetSummary" aria-live="polite"></p>
-      <div class="row game-screen-bar">
-        <span data-suite-menu-slot="btnBackFromCarnet"></span>
-        <h2 class="game-title" data-i18n="carnetTitle">Mi cuaderno de estrellas</h2>
-      </div>
       <div id="carnetList"></div>
-      <div class="row">
-        <span data-suite-menu-slot="btnBackFromCarnetBottom"></span>
-      </div>
     </section>
 
     <!-- Screen: game (position, lessons, words, challenge, numbers and dictation) -->
     <section id="screenGame" class="hidden stack screen-body">
       <p class="instruction" id="gameInstruction"></p>
-      <div class="row game-screen-bar">
-        <span data-suite-menu-slot="btnExitGame"></span>
-        <h2 class="game-title" id="gameTitle" data-i18n="gameTitleDefault">Juego</h2>      </div>
       <!-- Between blocks of a long round (words game): the round waits for "Seguir". -->
       <div class="row hidden" id="blockPause">
         <button type="button" class="btn" id="btnBlockContinue" data-i18n="wordsBlockContinue">Seguir</button>
       </div>
       <!-- Shared progress bar component (assets/css/components.css). Shown
            by the words and real-text modes (sequence.js), the all-keys
-           challenge and the letter dictation (dictation.js). -->
-      <div class="progress-bar hidden" id="gameProgress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+           challenge and the letter dictation (dictation.js).
+           data-suite-progress tells the shared chrome (suite-chrome.js) that
+           this is a page-level bar: it moves it into its own row right under
+           the header and makes it follow the game screen (hidden when that
+           screen is hidden). The node is moved, not copied, so the ids and
+           the updates of the app keep working. -->
+      <div class="progress-bar hidden" id="gameProgress" data-suite-progress role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <div class="progress-fill" id="gameProgressFill"></div>
       </div>
       <!-- Dictation only. This mode asks for a letter through sound, so
@@ -398,13 +397,13 @@
     <!-- Screen: free writing -->
     <section id="screenFree" class="hidden stack screen-body">
       <p class="instruction" data-i18n="freeInstruction">Escribe lo que quieras y escucha tu texto.</p>
-      <div class="row game-screen-bar">
-        <span data-suite-menu-slot="btnExitFree"></span>
-        <h2 class="game-title" data-i18n="modeFreeName">Escribe libre</h2>        <button type="button" class="btn btn-secondary btn-compact" id="btnClearFree" data-i18n-aria="clearTextAria" aria-label="Borrar el texto">🗑️</button>
-      </div>
       <textarea id="freeArea" class="free-area" rows="4" spellcheck="false" data-i18n-aria="freeAreaAria" aria-label="Escribe aquí lo que quieras" placeholder="Escribe aquí..."></textarea>
       <div class="dictation-actions free-actions">
         <button type="button" class="btn btn-secondary" id="btnListenFree" data-i18n="listenTextButton" data-i18n-aria="listenTextAria" aria-label="Escuchar mi texto" disabled>🔊 Escuchar mi texto</button>
+        <!-- The button that erases the text: it lived in the top bar of this screen,
+             next to the title. The title is in the header now, so the button sits with
+             the other action of the text, under it. -->
+        <button type="button" class="btn btn-secondary btn-compact" id="btnClearFree" data-i18n-aria="clearTextAria" aria-label="Borrar el texto">🗑️</button>
       </div>
       <div class="row guide">
         <div class="hands" id="handsSvgFree" aria-hidden="true"></div>

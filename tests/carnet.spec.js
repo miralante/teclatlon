@@ -51,6 +51,6 @@ test('the back button returns to the menu', async ({ page }) => {
   await openWith(page, { stars: 0, completed: {}, starsBy: {}, achievements: {}, options: {}, goal: {}, name: '' });
   await page.locator('#btnCarnet').click();
   await expect(page.locator('#screenCarnet')).toBeVisible();
-  await page.locator('#btnBackFromCarnet').click();
+  await page.locator('#btnBackToMenu').click();
   await expect(page.locator('#screenMenu')).toBeVisible();
 });

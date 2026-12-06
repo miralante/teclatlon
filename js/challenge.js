@@ -45,7 +45,7 @@
     /* 'order' is the key sequence for the current phase, built on demand
        by challengeSequence() (see nextPendingKey). */
     S.game = { type: 'challenge', set: {}, phase: 0, stars: 0, order: null };
-    $('#gameTitle').textContent = App.i18n.t('allKeysTitle');
+    T.setActivityTitle(App.i18n.t('allKeysTitle'));
     $('#gameInstruction').textContent = App.i18n.t('allKeysInstruction');
     T.showGameCard();
     $('#keyboardPanel').classList.remove('hidden');

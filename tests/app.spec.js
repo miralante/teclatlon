@@ -498,11 +498,11 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
   test('3.1 — cada modo lleva a su pantalla correcta y vuelve al menú', async ({ page }) => {
     page = await skipToMenu();
 
-    // Game modes (screenGame) — exit with #btnExitGame
+    // Game modes (screenGame) — exit with #btnBackToMenu
     for (const mode of ['allKeys', 'placement', 'words', 'numbers']) {
       await page.locator(`[data-mode="${mode}"]`).click();
       await expect(page.locator('#screenGame')).toBeVisible();
-      await page.locator('#btnExitGame').click();
+      await page.locator('#btnBackToMenu').click();
       await expect(page.locator('#screenMenu')).toBeVisible({ timeout: 3000 });
     }
 
@@ -511,23 +511,23 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
     await expect(page.locator('#screenLessons')).toBeVisible();
     await page.locator('#lessonsList .btn-lesson:not(.locked)').first().click();
     await expect(page.locator('#screenGame')).toBeVisible();
-    await page.locator('#btnExitGame').click();
+    await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenLessons')).toBeVisible();
     await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenMenu')).toBeVisible({ timeout: 3000 });
 
-    // Templates — exit with #btnBackToMenuTemplates
+    // Templates — exit with #btnBackToMenu
     // (mode cards are only in #screenMenu, not in #screenLessons)
     await page.locator('[data-mode="templates"]').click();
     await expect(page.locator('#screenTemplates')).toBeVisible();
-    await page.locator('#btnBackToMenuTemplates').click();
+    await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenMenu')).toBeVisible({ timeout: 3000 });
 
-    // Free writing — exit with #btnExitFree
+    // Free writing — exit with #btnBackToMenu
     // (mode cards are only in #screenMenu)
     await page.locator('[data-mode="free"]').click();
     await expect(page.locator('#screenFree')).toBeVisible();
-    await page.locator('#btnExitFree').click();
+    await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenMenu')).toBeVisible({ timeout: 3000 });
   });
 
@@ -569,7 +569,7 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
     await page.locator('[data-mode="templates"]').click();
     await page.locator('#templatesList .btn-lesson').first().click();
     await expect(page.locator('#screenGame')).toBeVisible();
-    await page.locator('#btnExitGame').click();
+    await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenTemplates')).toBeVisible();
   });
 
@@ -588,7 +588,7 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
     await page.locator('#btnClearFree').click();
     await expect(freeArea).toHaveValue('');
 
-    await page.locator('#btnExitFree').click();
+    await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenMenu')).toBeVisible();
   });
 
@@ -606,7 +606,7 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
     await page.keyboard.press(firstKey === ' ' ? 'Space' : firstKey);
     await page.waitForTimeout(200);
 
-    await page.locator('#btnExitGame').click();
+    await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenMenu')).toBeVisible();
   });
 
@@ -706,14 +706,14 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
     await page.locator('[data-mode="lessons"]').click();
     await page.locator('#lessonsList .btn-lesson:not(.locked)').first().click();
     await expect(page.locator('#screenGame')).toBeVisible();
-    await page.locator('#btnExitGame').click();
+    await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenLessons')).toBeVisible({ timeout: 5000 });
     await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenMenu')).toBeVisible({ timeout: 5000 });
     await page.locator('[data-mode="free"]').click();
     await expect(page.locator('#screenFree')).toBeVisible({ timeout: 5000 });
     await page.locator('#freeArea').fill('Prueba');
-    await page.locator('#btnExitFree').click();
+    await page.locator('#btnBackToMenu').click();
     await page.locator('.locale-settings-trigger').click();
     await page.locator('#accessibility-settings [data-settings-close]').click();
 
@@ -737,12 +737,12 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
     await expect(page.locator('#greeting')).toContainText('Hi Test, what do you want to do today?');
     await page.locator('[data-mode="lessons"]').click();
     await page.locator('#lessonsList .btn-lesson:not(.locked)').first().click();
-    await page.locator('#btnExitGame').click();
+    await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenLessons')).toBeVisible({ timeout: 5000 });
     await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenMenu')).toBeVisible({ timeout: 5000 });
     await page.locator('[data-mode="words"]').click();
-    await page.locator('#btnExitGame').click();
+    await page.locator('#btnBackToMenu').click();
 
     await waitForAsyncErrors(page);
     expect(errors.pageErrors).toEqual([]);
@@ -1138,7 +1138,7 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
     await page.keyboard.type('hola mundo');
     await expect(page.locator('#freeArea')).toHaveValue('hola mundo');
 
-    await page.locator('#btnExitFree').click();
+    await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenMenu')).toBeVisible();
   });
 
@@ -1228,9 +1228,9 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
   });
 
   // -----------------------------------------------------------------
-  // 20. NAVIGATION — btnExitGame routes correctly per mode
+  // 20. NAVIGATION — the "← Menú" button of the header routes correctly per mode
   // -----------------------------------------------------------------
-  test('20 — btnExitGame lleva a pantalla correcta según modo', async ({ page }) => {
+  test('20 — el botón «← Menú» lleva a la pantalla correcta según el modo', async ({ page }) => {
     // skipToMenu re-initialises storage to defaults (all lessons unlocked), so we start fresh.
     page = await skipToMenu();
 
@@ -1238,7 +1238,7 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
     await page.locator('[data-mode="lessons"]').click();
     await page.locator('#lessonsList .btn-lesson:not(.locked)').first().click();
     await expect(page.locator('#screenGame')).toBeVisible();
-    await page.locator('#btnExitGame').click();
+    await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenLessons')).toBeVisible({ timeout: 3000 });
     await page.waitForLoadState('domcontentloaded');
 
@@ -1248,27 +1248,27 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
     await page.locator('[data-mode="templates"]').click();
     await page.locator('#templatesList .btn-lesson').first().click();
     await expect(page.locator('#screenGame')).toBeVisible();
-    await page.locator('#btnExitGame').click();
+    await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenTemplates')).toBeVisible({ timeout: 3000 });
 
     // words → screenMenu (back to menu first, then mode card)
-    await page.locator('#btnBackToMenuTemplates').click();
+    await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenMenu')).toBeVisible({ timeout: 3000 });
     await page.locator('[data-mode="words"]').click();
     await expect(page.locator('#screenGame')).toBeVisible();
-    await page.locator('#btnExitGame').click();
+    await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenMenu')).toBeVisible({ timeout: 3000 });
 
     // allKeys → screenMenu
     await page.locator('#screenMenu [data-mode="allKeys"]').click();
     await expect(page.locator('#screenGame')).toBeVisible();
-    await page.locator('#btnExitGame').click();
+    await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenMenu')).toBeVisible({ timeout: 3000 });
 
     // numbers → screenMenu
     await page.locator('#screenMenu [data-mode="numbers"]').click();
     await expect(page.locator('#screenGame')).toBeVisible();
-    await page.locator('#btnExitGame').click();
+    await page.locator('#btnBackToMenu').click();
     await expect(page.locator('#screenMenu')).toBeVisible({ timeout: 3000 });
   });
 
