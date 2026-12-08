@@ -52,13 +52,7 @@
      has no button.
      footer:
        data-suite-base     relative path from the page to the app root (default "./")
-       data-suite-contact  e-mail address shown as a mailto: link
-
-     The footer is the same block in every page of every app: it links to
-     about/, to legal/ and to the contact. A page's own footer content (the
-     link back to the app, the ARASAAC credits) lives NEXT TO the mount, inside
-     a plain <div>: the block only fills an empty mount, and the page's one
-     <footer> is the shared one.
+       data-suite-contact  e-mail address shown as a mailto: link (optional)
 
    STRINGS
      core.chrome.appName   the app's name, shown in the header: each app
