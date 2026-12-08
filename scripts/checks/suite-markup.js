@@ -490,6 +490,43 @@ function bodyFlow(html) {
   return tag ? attrOf(tag[1], 'data-suite-flow') : null;
 }
 
+/* THE MAIN OF A HOME, A HUB AND AN ACTIVITY. Those three kinds name their <main> the same way:
+   id="content", and the page's own skip link leads to it. The other kinds are not read here. */
+const MAIN_ID_KINDS = ['home', 'hub', 'activity'];
+const MAIN_ID = 'content';
+
+/* Pages whose <main> keeps its id because a script of the page reads it by that id. Each one
+   names the reader, so a change of id always starts from the script. Paths relative to the app root. */
+const MAIN_ID_EXEMPT = {
+  calculia: { 'tools/riddles/index.html': 'the activity flow reads its screen by id (#screenTest)' },
+  routime: {
+    'tools/comedy-club/index.html': 'utils.js reads the screen by id (#gameScreen)',
+    'tools/idioms/index.html': 'utils.js reads the screen by id (#gameScreen)',
+    'tools/riddles/index.html': 'utils.js reads the screen by id (#gameScreen)',
+  },
+  ludia: { 'index.html': 'app.js reads the main by id (#main)' },
+  sinonimia: { 'index.html': 'js/app.js reads the main by id (#contenido)' },
+};
+
+function mainIdProblems(html, kind, rel, appName) {
+  if (!MAIN_ID_KINDS.includes(kind)) return [];
+  if ((MAIN_ID_EXEMPT[appName] || {})[rel]) return [];
+  const main = html.match(/<main\b([^>]*)>/);
+  if (!main) return [];
+  const out = [];
+  const id = attrOf(main[1], 'id');
+  if (id !== MAIN_ID) {
+    out.push('main id is "' + (id === null ? '' : id) + '", expected "' + MAIN_ID +
+      '" (a home, a hub and an activity name their main the same way)');
+  }
+  const own = html.match(/<a\b[^>]*\bclass="[^"]*\bskip-link\b[^"]*"[^>]*>/);
+  if (own) {
+    const href = attrOf(own[0], 'href') || '';
+    if (href !== '#' + MAIN_ID) out.push('skip link leads to "' + href + '", expected "#' + MAIN_ID + '"');
+  }
+  return out;
+}
+
 /* The skip link. The shared header adds one to every page that has a <main>, so a page
    needs the <main>; a page that writes its own (.skip-link) gets no other, so that one
    must be alone and lead to an id of the page. The smoke checks the link as it runs. */
@@ -590,6 +627,7 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
     out.push('the details row (the greeting or tagline) belongs to the home page');
   }
   out.push(...skipLinkProblems(clean));
+  out.push(...mainIdProblems(clean, kind, path.relative(appRoot, file).split(path.sep).join('/'), appName));
   out.push(...instructionProblems(clean, kind));
   out.push(...shellProblems(clean, kind, appName));
   out.push(...headerElementProblems(clean));
