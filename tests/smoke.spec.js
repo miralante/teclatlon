@@ -61,15 +61,15 @@ async function pagesOfKind(page, kind, links) {
 }
 
 /* 1. The three components of the page exist, and they come in order: the header,
-   then the body (<main class="suite-body">), then the footer. */
+   then the body (<main class="suite-main">), then the footer. */
 async function expectPageComponents(page) {
   await expect(page.locator('.suite-chrome-header')).toBeVisible();
-  await expect(page.locator('main.suite-body')).toBeVisible();
+  await expect(page.locator('main.suite-main')).toBeVisible();
   await expect(page.locator('.suite-chrome-footer')).toBeVisible();
 
   const order = await page.evaluate(() => {
     const header = document.querySelector('.suite-chrome-header');
-    const body = document.querySelector('main.suite-body');
+    const body = document.querySelector('main.suite-main');
     const footer = document.querySelector('.suite-chrome-footer');
     const follows = (a, b) => Boolean(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
     return { bodyAfterHeader: follows(header, body), footerAfterBody: follows(body, footer) };
@@ -110,10 +110,10 @@ async function expectFooterParts(page) {
 }
 
 /* 4. The activity components, read from the DOM of the page: the three components of
-   the page (header, body as <main class="suite-body">, footer), the instruction
-   (.instruction) in the body, and the progress bar. The shared chrome moves the bar
-   to the top of the body, right under the header, so the bar of the page must be
-   placed there, and there must be at least one. Presence is checked, not visibility:
+   the page (header, body as <main class="suite-main">, footer), the instruction
+   (.instruction) and the progress bar. The shared chrome moves the bar and the page's
+   instruction out of the body, between the header and the body, so the bar of the page
+   must be placed there, and there must be at least one. Presence is checked, not visibility:
    a screen that is not shown hides its bar with it. A page has ONE bar, and it is the
    suite's bar, #progressBar: two bars in a page show two bars under the header, one on
    top of the other. Returns the list of what is missing (empty when the page
@@ -124,11 +124,13 @@ async function activityProblems(page) {
     const missing = [];
     if (!document.querySelector('.suite-chrome-header')) missing.push('header');
     if (!document.querySelector('.suite-chrome-footer')) missing.push('footer');
-    if (!document.querySelector('main.suite-body')) missing.push('main.suite-body');
-    const instruction = document.querySelector('main.suite-body .instruction');
-    if (!instruction || !instruction.textContent.trim()) missing.push('instruction');
+    if (!document.querySelector('main.suite-main')) missing.push('main.suite-main');
+    const instructions = [...document.querySelectorAll('.suite-chrome-instruction .instruction, main.suite-main .instruction')];
+    if (!instructions.some((el) => el.textContent.trim())) missing.push('instruction');
+    if (document.querySelector('main > .instruction, main [data-suite-instruction]')) missing.push('instruction inside the body');
     const all = document.querySelectorAll('[data-suite-progress]');
-    const placed = document.querySelectorAll('main.suite-body > .suite-chrome-progress > .progress-bar[data-suite-progress]');
+    const placed = [...document.querySelectorAll('.suite-chrome-progress > .progress-bar[data-suite-progress]')]
+      .filter((bar) => !bar.closest('main'));
     // A single-screen activity (data-suite-flow="single") is one task on one screen, and a
     // celebration activity (data-suite-flow="celebration") is the achievement screen: neither
     // is a sequence for a bar to count, so they need no bar, and any bar they have must still be placed.
@@ -136,14 +138,14 @@ async function activityProblems(page) {
     const noBar = flow === 'single' || flow === 'celebration';
     if (all.length > 1) missing.push(`${all.length} progress bars (a page has one)`);
     if (placed.length === 0) { if (!noBar) missing.push('progress bar'); }
-    else if (placed.length !== all.length) missing.push('progress bar not under the header');
+    else if (placed.length !== all.length) missing.push('progress bar not between the header and the body');
     else if (placed[0].id !== 'progressBar') missing.push(`the progress bar is #${placed[0].id || '(no id)'}, not #progressBar`);
     return missing;
   });
 }
 
 /* 5. The hub components: the three components of the page (header, body, footer), and the
-   instruction (.instruction) in the body, the prompt that tells the reader what to choose.
+   instruction (.instruction) before the body, the prompt that tells the reader what to choose.
    A hub is a menu of activities, not a sequence, so it has no progress bar at all. Returns
    the list of what is missing (empty when the page conforms). */
 async function hubProblems(page) {
@@ -152,13 +154,80 @@ async function hubProblems(page) {
     const missing = [];
     if (!document.querySelector('.suite-chrome-header')) missing.push('header');
     if (!document.querySelector('.suite-chrome-footer')) missing.push('footer');
-    if (!document.querySelector('main.suite-body')) missing.push('main.suite-body');
-    const instruction = document.querySelector('main.suite-body .instruction');
-    if (!instruction || !instruction.textContent.trim()) missing.push('instruction');
+    if (!document.querySelector('main.suite-main')) missing.push('main.suite-main');
+    const instructions = [...document.querySelectorAll('.suite-chrome-instruction .instruction, main.suite-main .instruction')];
+    if (!instructions.some((el) => el.textContent.trim())) missing.push('instruction');
+    if (document.querySelector('main > .instruction, main [data-suite-instruction]')) missing.push('instruction inside the body');
     if (document.querySelector('[data-suite-progress]')) missing.push('progress bar (a hub has none)');
     return missing;
   });
 }
+
+/* 6. The header of what is on screen: an activity page (or an in-page mode) names its activity
+   in the title, the title has an icon, and a subtitle, when there is one, has an icon and
+   sits on one line (icon and name side by side). Read from the rendered page, because the
+   scripts and the translations write these texts. `needsTitle` is false for a home page
+   with no mode on screen. */
+async function headerProblems(page) {
+  await page.waitForLoadState('load');
+  return page.evaluate(() => {
+    const missing = [];
+    const header = document.querySelector('.suite-chrome-header');
+    if (!header) return ['header'];
+    const shown = (el) => Boolean(el && el.getClientRects().length);
+    const ownIcon = (el) => Boolean(el.querySelector('img, svg, .activity-icon')) || /^\s*(\p{Extended_Pictographic}|[0-9#*]\uFE0F?\u20E3)/u.test(el.textContent);
+    const block = header.querySelector('[data-suite-activity]');
+    const needsTitle = !header.hasAttribute('data-suite-heading') ? Boolean(block) : shown(block);
+    const activity = document.body.getAttribute('data-suite-kind') === 'activity';
+    if (activity && !block) missing.push('activity block in the header');
+    if (needsTitle) {
+      const title = block.querySelector('h1, h2');
+      if (!shown(title) || !title.textContent.trim()) missing.push('activity title in the header');
+      else if (title.textContent.trim() === header.querySelector('.suite-chrome-name').textContent.trim()) missing.push('activity title (it repeats the app name)');
+      else if (!shown(block.querySelector('.suite-chrome-title-icon')) && !ownIcon(title)) missing.push('icon in the title');
+    }
+    const subtitle = document.querySelector('[data-suite-subtitle]');
+    if (shown(subtitle)) {
+      const icon = subtitle.querySelector('.suite-chrome-icon');
+      const text = subtitle.querySelector('.suite-chrome-subtitle-text');
+      if (!shown(icon)) missing.push('icon in the subtitle');
+      else if (!text) missing.push('name in the subtitle');
+      else {
+        const a = icon.getBoundingClientRect();
+        const b = text.getBoundingClientRect();
+        if (b.left < a.right - 1 || b.top >= a.bottom || a.top >= b.bottom) missing.push('subtitle on one line (icon beside the name)');
+      }
+    }
+    return missing;
+  });
+}
+
+test('every page the home leads to names its activity in the header, with icons', async ({ page }) => {
+  test.setTimeout(240000);
+  const errors = [];
+  const home = (await page.goto('./')).url().split('#')[0];
+  const hrefs = await page.locator('main a[href], .suite-chrome-footer a[href]').evaluateAll((as) => as.map((a) => a.href));
+  const origin = new URL(home).origin;
+  const urls = [...new Set([home, ...hrefs.map((href) => href.split('#')[0])])].filter((href) => href.startsWith(origin + '/'));
+  /* The modes of a page that stays on its own URL: the buttons of its menu. */
+  const modes = 'main button.btn-activity, main button.mode-card';
+  for (const url of urls) {
+    const response = await page.goto(url);
+    if (!response || !response.ok()) continue;
+    const first = await headerProblems(page);
+    if (first.length) errors.push(`${url}: ${first.join(', ')}`);
+    const count = await page.locator(modes).count();
+    for (let i = 0; i < count; i += 1) {
+      await page.goto(url);
+      const button = page.locator(modes).nth(i);
+      if (!(await button.isVisible())) continue;
+      await button.click();
+      const problems = await headerProblems(page);
+      if (problems.length) errors.push(`${url} (mode ${i + 1}): ${problems.join(', ')}`);
+    }
+  }
+  expect(errors, `${errors.length} headers do not conform`).toEqual([]);
+});
 
 test('the home is a home page, with the header, the body and the footer components', async ({ page }) => {
   await page.goto('./');
@@ -194,6 +263,21 @@ test('the settings gear opens and closes the drawer, with no errors', async ({ p
 test('the footer carries the links to about and legal, and the contact when declared', async ({ page }) => {
   await page.goto('./');
   await expectFooterParts(page);
+});
+
+/* The skip link, drawn by the shared header or written by the page: one per page, it leads
+   to an element of the page and it comes into view when the keyboard focuses it. */
+test('the home and the pages the footer links to have one working skip link', async ({ page }) => {
+  await page.goto('./');
+  const hrefs = await page.locator('.suite-chrome-footer a[href$="/"]').evaluateAll((as) => as.map((a) => a.href));
+  for (const url of [page.url(), ...hrefs.filter((href) => href.startsWith(new URL(page.url()).origin + '/'))]) {
+    await page.goto(url);
+    const link = page.locator('.skip-link, .suite-chrome-skip');
+    await expect(link, url).toHaveCount(1);
+    expect(await link.evaluate((a) => Boolean(document.getElementById(a.hash.slice(1)))), url).toBe(true);
+    await link.focus();
+    await expect(link, url).toBeInViewport();
+  }
 });
 
 /* 3b. The shell of the home, read from the rendered page: the portal link sits in the byline
@@ -251,7 +335,7 @@ test('every celebration activity the home lists shows the achievement screen', a
   const failing = [];
   for (const url of celebrations) {
     await page.goto(url);
-    if ((await page.locator('main.suite-body #app-celebration').count()) === 0) failing.push(url);
+    if ((await page.locator('main.suite-main #app-celebration').count()) === 0) failing.push(url);
   }
   expect(failing, `${failing.length} celebration activities without the achievement screen`).toEqual([]);
 });
@@ -306,7 +390,7 @@ test('the celebration page is a celebration page, with the components and the ac
   await expectPageComponents(page);
   await expectHeaderParts(page);
   await expectFooterParts(page);
-  const screen = page.locator('main.suite-body #app-celebration');
+  const screen = page.locator('main.suite-main #app-celebration');
   await expect(screen).toBeVisible();
   await expect(screen.locator('.message')).not.toBeEmpty();
   await expect(screen.locator('.celebration-more')).toHaveCount(1);

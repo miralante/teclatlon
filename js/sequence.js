@@ -78,7 +78,10 @@
     S.game = { type: 'seq', cfg: cfg, idx: 0, pos: 0, waiting: false, stepMisses: [] };
     /* The title of the activity that is on goes in the header, next to the "← Menú"
        button: it is the name of the mode being practised. */
-    T.setActivityTitle(cfg.title);
+    var card = { placement: 'placement', lesson: 'lessons', words: 'words', template: 'templates', numbers: 'numbers' }[cfg.mode];
+    var inside = cfg.mode === 'lesson' || cfg.mode === 'template';
+    var modeName = inside ? App.i18n.t(cfg.mode === 'lesson' ? 'modeLessonsName' : 'modeTemplatesName') : cfg.title;
+    T.setActivityTitle(modeName, card, inside ? cfg.title : '');
     var inNumpad = cfg.mode === 'numbers';
     showGameCard();
     $('#keyboardPanel').classList.toggle('hidden', inNumpad);

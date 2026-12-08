@@ -197,8 +197,9 @@
            the subtitle of the header (App.suiteChrome, core.js setActivityTitle). On the
            screens that are not an activity (the menu and the name screen) the block stays
            hidden: there is nothing above them. -->
-      <div class="suite-chrome-activity" data-suite-activity id="suiteActivity" hidden>
+      <div class="suite-chrome-activity" data-suite-activity data-suite-icon="⌨️" id="suiteActivity" hidden>
         <span data-suite-menu-slot="btnBackToMenu"></span>
+        <h2 id="activityTitle"></h2>
       </div>
       <!-- The stars and the practice clock move into the shared controls row
            (suite-chrome.js moves the stars; app.js moves the clock right before
@@ -207,7 +208,7 @@
       <span class="stars" data-suite-stars id="stars"><span id="starsCount">⭐ 0</span><button type="button" class="btn-notebook" id="btnCarnet" data-i18n-aria="carnetOpenAria" aria-label="Mi cuaderno de estrellas"><span aria-hidden="true">📓</span></button></span>
       <span class="session-timer hidden" id="sessionTimer" role="timer" aria-live="off"></span>
     </header>
-    <main class="suite-body">
+    <main class="suite-main">
     <div data-suite-block="catalogue">
 
     <!-- Screen: your name -->

@@ -112,7 +112,7 @@
     var letters = dictationLetters();
     S.game = { type: 'dictation', letters: letters, queue: shuffled(letters), letter: null, waiting: true, phase: 'ready' };
     paintDictationProgress();
-    T.setActivityTitle(App.i18n.t('modeDictationName'));
+    T.setActivityTitle(App.i18n.t('modeDictationName'), 'dictation');
     $('#gameInstruction').textContent = App.i18n.t('dictationInstruction');
     /* The card only ever holds the target and the challenge progress,
        both of which this mode does without, and the panel below replaces

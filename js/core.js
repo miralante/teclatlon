@@ -346,13 +346,23 @@
 
   function activityBlock() { return document.getElementById('suiteActivity'); }
 
-  /* The name of the mode that is on. It goes to the SUBTITLE of the header (App.suiteChrome),
-     under the brand: the activity block keeps only the "← Menú" button. The block appears with
-     the mode, so the button is there while a mode is on screen. */
+  /* The mode that is on goes in the TITLE of the header, with the icon of its menu card.
+     The lesson or the text picked inside a mode goes in the subtitle, with the same icon. */
+  var SCREEN_MODES = { screenLessons: 'lessons', screenTemplates: 'templates', screenFree: 'free' };
+
+  function modeIcon(mode) {
+    var card = document.querySelector('.mode-card[data-mode="' + mode + '"] .pictogram');
+    return card ? card.textContent.trim() : '📓';
+  }
+
   var activityName = '';
-  function setActivityTitle(text) {
+  function setActivityTitle(text, mode, detail) {
     activityName = text || '';
-    if (App.suiteChrome) App.suiteChrome.setSubtitle(activityName);
+    if (App.suiteChrome) {
+      var icon = modeIcon(mode);
+      App.suiteChrome.setTitle(activityName, icon);
+      App.suiteChrome.setSubtitle(detail || '', detail ? icon : '');
+    }
     var block = activityBlock();
     if (block) block.hidden = false;
   }
@@ -364,12 +374,13 @@
        so the block (the button and the title) stays hidden. */
     if (id === 'screenMenu' || id === 'screenName') {
       block.hidden = true;
+      if (App.suiteChrome) App.suiteChrome.setSubtitle('');
       return;
     }
     block.hidden = false;
     var key = SCREEN_TITLES[id];
     if (key) {
-      setActivityTitle(App.i18n.t(key));
+      setActivityTitle(App.i18n.t(key), SCREEN_MODES[id]);
     } else if (id === 'screenGame' && !activityName) {
       /* The game screen writes its own title (the mode that is being practised). If no
          mode has written one yet, the generic name of the screen stands. */

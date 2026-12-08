@@ -10,9 +10,16 @@
 //   - a header mount (data-suite-header) and a footer mount (data-suite-footer);
 //   - the shared script suite-chrome.js and the locale picker are loaded;
 //   - no data-pie-app (the old footer component);
+//   - in an activity or a hub, an .instruction inside a screen carries
+//     data-suite-instruction, so the header moves it out of the body;
+//   - a <main>, which the skip link leads to; a skip link of the page's own is the
+//     only one and its target exists;
 //   - a subpage's back link sits inside its data-suite-activity block;
 //   - an activity page carries that block (the back link and the title the shared
 //     header draws in the middle of its row), and the block carries a title;
+//   - every activity block declares its icon (data-suite-icon), so no title is drawn
+//     without one, whatever the translation writes in the heading;
+//   - the heading of the activity block is not the app's name: it names the activity;
 //   - the details row (the greeting or tagline under the brand) belongs to the
 //     home page, so no other page carries one;
 //   - a subpage's back link leads to the level above it: the target page exists
@@ -341,7 +348,7 @@ function shellProblems(html, kind, appName) {
     for (const a of SHELL_HEADER_ATTRS) if (attrOf(header, a) === null) out.push('shell: header lacks ' + a);
     if (kind === 'home' && attrOf(header, 'data-suite-heading') === null) out.push('shell: home header lacks data-suite-heading');
   }
-  if (!/<main\b[^>]*\bclass="[^"]*\bsuite-body\b/.test(html)) out.push('shell: no <main class="suite-body"> (the body)');
+  if (!/<main\b[^>]*\bclass="[^"]*\bsuite-main\b/.test(html)) out.push('shell: no <main class="suite-main"> (the body)');
   if (kind === 'home') {
     if (!/\bdata-suite-details\b/.test(html)) out.push('shell: home has no details row (data-suite-details: the greeting)');
     if (!STARS_EXEMPT_APPS.includes(appName) && !/\bdata-suite-stars\b/.test(html)) out.push('shell: home has no star counter (data-suite-stars)');
@@ -360,10 +367,10 @@ const KINDS = ['home', 'info', 'hub', 'activity', 'error', 'celebration'];
 /* The achievement screen: the element the shared celebrate block shows (#app-celebration),
    inside the body. A celebration page is that screen as a page; a celebration activity is
    an activity whose page is that screen. */
-const CELEBRATION_SCREEN = /<main\b[^>]*\bsuite-body\b[\s\S]*?<[a-z]+\b[^>]*\bid="app-celebration"/;
+const CELEBRATION_SCREEN = /<main\b[^>]*\bsuite-main\b[\s\S]*?<[a-z]+\b[^>]*\bid="app-celebration"/;
 
 /* THE BODY BLOCKS. The body of a page is made of named blocks, in a fixed order per kind of
-   page: each block is a direct child of <main class="suite-body"> marked
+   page: each block is a direct child of <main class="suite-main"> marked
    data-suite-block="<name>". The flag data-suite-blocks on <body> opts a page in. A page
    without the flag is not checked yet, so each app adopts the structure page by page; once a
    page has the flag, its blocks must be exactly the ones listed here. The hub is not listed:
@@ -378,12 +385,12 @@ const BODY_BLOCKS = {
 /* Elements that take no closing tag, so they do not open a level of nesting. */
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 
-/* The names of the blocks that are direct children of <main class="suite-body">, in order.
+/* The names of the blocks that are direct children of <main class="suite-main">, in order.
    Returns null when the page has no such <main>. Comments are skipped, so a commented-out tag
    does not count. */
 function mainBlocks(html) {
   const clean = html.replace(/<!--[\s\S]*?-->/g, '');
-  const open = clean.match(/<main\b[^>]*\bclass="[^"]*\bsuite-body\b[^"]*"[^>]*>/);
+  const open = clean.match(/<main\b[^>]*\bclass="[^"]*\bsuite-main\b[^"]*"[^>]*>/);
   if (!open) return null;
   const tags = /<(\/?)([a-zA-Z][\w-]*)\b([^>]*)>/g;
   tags.lastIndex = open.index + open[0].length;
@@ -413,7 +420,7 @@ function bodyBlocksProblems(html, kind) {
   const required = BODY_BLOCKS[kind];
   if (!required) return ['body blocks: kind "' + kind + '" has no body blocks defined (data-suite-blocks)'];
   const found = mainBlocks(html);
-  if (found === null) return ['body blocks: no <main class="suite-body"> to hold them'];
+  if (found === null) return ['body blocks: no <main class="suite-main"> to hold them'];
   if (found.join(' ') !== required.join(' ')) {
     return ['body blocks: <main> holds [' + found.join(', ') + '], expected [' + required.join(', ') +
       '] as direct children, in order'];
@@ -439,6 +446,46 @@ const NO_BAR_FLOWS = ['single', 'celebration'];
 function bodyFlow(html) {
   const tag = html.match(/<body\b([^>]*)>/);
   return tag ? attrOf(tag[1], 'data-suite-flow') : null;
+}
+
+/* The skip link. The shared header adds one to every page that has a <main>, so a page
+   needs the <main>; a page that writes its own (.skip-link) gets no other, so that one
+   must be alone and lead to an id of the page. The smoke checks the link as it runs. */
+function skipLinkProblems(html) {
+  const out = [];
+  if (!/<main\b/.test(html)) out.push('no <main>: the page gets no skip link');
+  const own = html.match(/<a\b[^>]*\bclass="[^"]*\bskip-link\b[^"]*"[^>]*>/g) || [];
+  if (own.length > 1) out.push('the page has ' + own.length + ' skip links: one is enough');
+  for (const tag of own) {
+    const href = attrOf(tag, 'href') || '';
+    if (!href.startsWith('#') || !new RegExp('\\sid="' + reEscape(href.slice(1)) + '"').test(html)) {
+      out.push('the skip link "' + href + '" leads to no id of the page');
+    }
+  }
+  return out;
+}
+
+/* In an activity or a hub the instruction sits outside the body. The shared header moves
+   the one written as a direct child of <main> and the ones marked data-suite-instruction,
+   so an .instruction deeper in <main> without the mark stays inside the body. Pages of
+   other kinds are not read: an app of one page may place its instructions itself. */
+function instructionProblems(html, kind) {
+  if (kind !== 'activity' && kind !== 'hub') return [];
+  const markup = html.replace(/<script\b[\s\S]*?<\/script>|<svg\b[\s\S]*?<\/svg>/g, '');
+  const stack = [];
+  let unmarked = 0;
+  for (const m of markup.matchAll(/<(\/?)([a-zA-Z][\w-]*)\b([^>]*)>/g)) {
+    const tag = m[2].toLowerCase();
+    if (m[1]) {
+      const open = stack.lastIndexOf(tag);
+      if (open !== -1) stack.length = open;
+      continue;
+    }
+    if (/\bclass="(?:[^"]*\s)?instruction(?:\s[^"]*)?"/.test(m[3]) && stack.includes('main') &&
+        stack[stack.length - 1] !== 'main' && !/\bdata-suite-instruction\b/.test(m[3])) unmarked += 1;
+    if (!VOID_TAGS.has(tag) && !/\/\s*$/.test(m[3])) stack.push(tag);
+  }
+  return unmarked ? [unmarked + ' instruction(s) inside a screen without data-suite-instruction: they stay in the body'] : [];
 }
 
 /* Returns the list of problems of one page, empty when it conforms. `isActivity(slug, folder)`
@@ -500,8 +547,18 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
   if (kind !== 'home' && /\bdata-suite-details\b/.test(clean)) {
     out.push('the details row (the greeting or tagline) belongs to the home page');
   }
+  out.push(...skipLinkProblems(clean));
+  out.push(...instructionProblems(clean, kind));
   out.push(...shellProblems(clean, kind, appName));
   out.push(...bodyBlocksProblems(html, kind));
+  const block = mountTag(clean, 'data-suite-activity');
+  if (block !== null && !attrOf(block, 'data-suite-icon')) {
+    out.push('the activity block has no data-suite-icon: the header title is drawn without an icon');
+  }
+  const own = (activityBlock(clean) || '').match(/<h[12]\b[^>]*>([^<]*)<\/h[12]>/);
+  if (own && own[1].trim().toLowerCase() === String(appName).split('/')[0].toLowerCase()) {
+    out.push('the title of the activity block is the app name: it must name the activity');
+  }
   if (backLinkOutsideActivity(clean)) out.push('back link outside its data-suite-activity block');
   const order = chromeOrderProblem(html, file, appRoot);
   if (order) out.push(order);

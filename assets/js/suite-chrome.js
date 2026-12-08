@@ -10,7 +10,8 @@
      <div class="progress-bar" data-suite-progress>             (optional: moved under the header)
        <div class="progress-fill" id="..."></div>
      </div>
-     <div class="suite-chrome-activity" data-suite-activity>   (optional, subpages)
+     <div class="suite-chrome-activity" data-suite-activity data-suite-icon="⚖️">   (subpages;
+                                       the icon of the activity, the same as its menu card)
        <a class="back-link" href="../">← Volver</a>   (href: the parent level. The
                                                         link always goes there; it does
                                                         not use the browser history)
@@ -88,13 +89,15 @@
       'core.chrome.about': 'Sobre la app',
       'core.chrome.legal': 'Protección de datos',
       'core.chrome.byline': 'Una app de',
-      'core.chrome.menu': '← Menú'
+      'core.chrome.menu': '← Menú',
+      'core.chrome.skip': 'Ir al contenido'
     },
     en: {
       'core.chrome.about': 'About the app',
       'core.chrome.legal': 'Data protection',
       'core.chrome.byline': 'An app by',
-      'core.chrome.menu': '← Menu'
+      'core.chrome.menu': '← Menu',
+      'core.chrome.skip': 'Skip to content'
     }
   };
 
@@ -229,20 +232,73 @@
     controls.appendChild(make('div', null, { id: 'locale-picker' }));
     mount.appendChild(controls);
 
+    watchTitle();
     applySubtitle();
   }
 
-  /* The subtitle of the header: the name of the SUBACTIVITY on screen (such as "Factorial"
-     inside a tool). It sits under the title row, on its own line, and it is hidden while it is
-     empty, so a page with no subactivity shows none. The app sets it with
-     App.suiteChrome.setSubtitle(name), or with '' at the top level. The call may come before
-     the header is drawn: the text is kept and drawn with the header. A page may also write its
-     own node (data-suite-subtitle); the block then fills that node instead of making one. */
-  var subtitleText;
-  var subtitleHtml = false;
+  /* TITLE AND SUBTITLE OF THE HEADER. One template for both: an icon, then the name.
+     Both always carry an icon, and the icon lives in its own node, outside the text, so a
+     translation that rewrites the name cannot remove it.
+
+     Title: the activity block (data-suite-activity) holds the heading (h1 or h2) and declares
+     the icon in data-suite-icon. A single-page app writes both with
+     App.suiteChrome.setTitle(name, icon). A heading that already draws its own icon keeps it,
+     and the block adds no second one.
+
+     Subtitle: the name of the SUBACTIVITY on screen (such as "Factorial" inside a tool), under
+     the title row, on one line: icon and name side by side. It is hidden while it is empty.
+     The app sets it with App.suiteChrome.setSubtitle(name, icon), or with '' at the top level.
+     A name that starts with an emoji gives that emoji as its icon.
+
+     An icon is a short text (an emoji or a symbol) or the app's own trusted markup, which
+     starts with "<" (a tile or an SVG drawn by the app's code). A name is always text. */
+  var LEADING_ICON = /^\s*((?:\p{Extended_Pictographic}|[0-9#*]\uFE0F?\u20E3)(?:\uFE0F|\u20E3|\p{Emoji_Modifier}|\u200D\p{Extended_Pictographic}|\p{Extended_Pictographic})*)\s*/u;
+
+  function fillIcon(node, icon) {
+    var value = String(icon || '');
+    if (value.charAt(0) === '<') node.innerHTML = value;
+    else node.textContent = value;
+  }
+
+  function hasOwnIcon(heading) {
+    return !!heading.querySelector('img, svg, .activity-icon') || LEADING_ICON.test(heading.textContent || '');
+  }
+
+  var titleIcon;
+  function applyTitleIcon() {
+    var activity = document.querySelector('[data-suite-activity]');
+    var heading = activity && activity.querySelector('h1, h2');
+    if (!heading) return;
+    var icon = titleIcon !== undefined ? titleIcon : activity.getAttribute('data-suite-icon');
+    var slot = activity.querySelector('.suite-chrome-title-icon');
+    if (!icon || hasOwnIcon(heading) || !(heading.textContent || '').trim()) {
+      if (slot) slot.parentNode.removeChild(slot);
+      return;
+    }
+    if (!slot) {
+      slot = make('span', 'suite-chrome-title-icon', { 'aria-hidden': 'true' });
+      heading.parentNode.insertBefore(slot, heading);
+    }
+    if (slot.getAttribute('data-icon') !== icon) {
+      slot.setAttribute('data-icon', icon);
+      fillIcon(slot, icon);
+    }
+  }
+
+  /* The app and the translations write the heading after the header is drawn. */
+  function watchTitle() {
+    var heading = document.querySelector('[data-suite-activity] h1, [data-suite-activity] h2');
+    if (heading && window.MutationObserver) {
+      new MutationObserver(applyTitleIcon).observe(heading, { childList: true, characterData: true, subtree: true });
+    }
+    applyTitleIcon();
+  }
+
+  var subtitleName;
+  var subtitleIcon = '';
 
   function applySubtitle() {
-    if (subtitleText === undefined) return;
+    if (subtitleName === undefined) return;
     var mount = document.querySelector('[data-suite-header]');
     if (!mount || mount.childNodes.length === 0) return;
     var node = document.querySelector('[data-suite-subtitle]');
@@ -250,19 +306,39 @@
       node = make('p', 'suite-chrome-subtitle', { 'data-suite-subtitle': '' });
       mount.appendChild(node);
     }
-    /* The markup form is for an app's own trusted icon (a tile drawn by the app's code);
-       a name is always text. */
-    if (subtitleHtml) node.innerHTML = subtitleText || '';
-    else node.textContent = subtitleText || '';
-    node.hidden = !subtitleText;
+    node.textContent = '';
+    if (subtitleName) {
+      if (subtitleIcon) {
+        var icon = make('span', 'suite-chrome-icon', { 'aria-hidden': 'true' });
+        fillIcon(icon, subtitleIcon);
+        node.appendChild(icon);
+      }
+      var text = make('span', 'suite-chrome-subtitle-text');
+      text.textContent = subtitleName;
+      node.appendChild(text);
+    }
+    node.hidden = !subtitleName;
   }
 
   window.App.suiteChrome = window.App.suiteChrome || {};
-  /* setSubtitle(name): the name as text. setSubtitle(markup, true): the app's own markup
-     (an icon followed by its name, escaped by the app). An empty value hides the line. */
-  window.App.suiteChrome.setSubtitle = function (text, isMarkup) {
-    subtitleText = text ? String(text) : '';
-    subtitleHtml = !!isMarkup;
+  window.App.suiteChrome.setTitle = function (name, icon) {
+    var activity = document.querySelector('[data-suite-activity]');
+    var heading = activity && activity.querySelector('h1, h2');
+    if (!heading) return;
+    titleIcon = icon || undefined;
+    heading.textContent = name ? String(name) : '';
+    applyTitleIcon();
+  };
+  window.App.suiteChrome.setSubtitle = function (name, icon) {
+    var text = name ? String(name) : '';
+    var mark = icon ? String(icon) : '';
+    var lead = text.match(LEADING_ICON);
+    if (lead) {
+      if (!mark) mark = lead[1];
+      text = text.slice(lead[0].length);
+    }
+    subtitleName = text;
+    subtitleIcon = mark;
     applySubtitle();
   };
 
@@ -302,10 +378,9 @@
   }
 
   /* A page's progress bar is a component of its own, and there is only ONE per page:
-     the suite's bar, #progressBar. It is moved to the top of the page body (its
-     <main>), right under the header. Inside the body it keeps the body's width and
-     gutters, the same width as the content below it. A page with no <main> gets it
-     right after the header. The node is moved, not copied, so the app keeps its ids
+     the suite's bar, #progressBar. It is moved OUT of the body (<main>), between the
+     header and the body, with the body's width and gutters. A page with no <main> gets
+     it right after the header. The node is moved, not copied, so the app keeps its ids
      and its own updates.
 
      The row of the bar follows the screen that is on: the visible screen that says
@@ -354,18 +429,81 @@
       var body = bar.parentNode;
       while (body && body.nodeName !== 'MAIN') body = body.parentNode;
       bar.setAttribute('data-suite-placed', '');
-      /* The bar goes into its own row, the progress component: the row sits right under
-         the header and takes the body's width. A page with no <main> gets a row that
-         takes the body's own width, so the bar still lines up with the content. */
+      /* The bar goes into its own row, the progress component: the row sits before the
+         body (and before the instruction) and takes the body's width and gutters. */
       var row = document.createElement('div');
-      row.className = 'suite-chrome-progress' + (body ? '' : ' suite-body');
+      row.className = 'suite-chrome-progress';
       row.appendChild(bar);
-      if (body) body.insertBefore(row, body.firstChild);
+      var before = document.querySelector('.suite-chrome-instruction') || body;
+      if (before) before.parentNode.insertBefore(row, before);
       else header.parentNode.insertBefore(row, header.nextSibling);
       row._suiteScreen = screen || null;
     }
     syncRows();
   }
+  /* The instruction also sits outside the body, after the progress bar: the body holds
+     the activity alone. Moved out are the .instruction written as a direct child of
+     <main> (the page's) and every element marked data-suite-instruction (a screen's).
+     Any other .instruction in the body is content and stays where it is.
+
+     A moved instruction follows the place it came from: it is hidden while that place or
+     anything around it is hidden, and it goes when the app removes that place. The node
+     is moved, not copied, so the app keeps its ids and its own updates. */
+  function placeInstruction() {
+    var body = document.querySelector('main');
+    if (!body || !document.querySelector('[data-suite-header]')) return;
+    var nodes = [];
+    for (var el = body.firstElementChild; el; el = el.nextElementSibling) {
+      if (el.classList.contains('instruction') && !el.hasAttribute('data-suite-instruction')) nodes.push(el);
+    }
+    var marked = document.querySelectorAll('main [data-suite-instruction]');
+    for (var m = 0; m < marked.length; m++) nodes.push(marked[m]);
+    if (!nodes.length) return;
+    var row = document.querySelector('.suite-chrome-instruction');
+    if (!row) {
+      row = document.createElement('div');
+      row.className = 'suite-chrome-instruction';
+      body.parentNode.insertBefore(row, body);
+    }
+    var old = Array.prototype.slice.call(row.childNodes);
+    for (var n = 0; n < nodes.length; n++) {
+      var origin = nodes[n].parentNode;
+      /* An app that draws a screen again writes a new instruction in the same place:
+         the one moved from there before is the old drawing. */
+      for (var o = 0; o < old.length; o++) {
+        if (origin !== body && old[o]._suiteOrigin === origin && old[o].parentNode === row) row.removeChild(old[o]);
+      }
+      var item = document.createElement('div');
+      item.className = 'suite-chrome-instruction-item';
+      item._suiteOrigin = origin;
+      item.appendChild(nodes[n]);
+      row.appendChild(item);
+    }
+    syncInstructions();
+  }
+
+  /* Written only on a change, so the observer that calls this does not call itself again. */
+  function syncInstructions() {
+    var items = document.querySelectorAll('.suite-chrome-instruction-item');
+    for (var i = 0; i < items.length; i++) {
+      var origin = items[i]._suiteOrigin;
+      if (!document.body.contains(origin)) {
+        items[i].parentNode.removeChild(items[i]);
+        continue;
+      }
+      var shown = true;
+      for (var node = origin; node && node !== document.body; node = node.parentNode) {
+        if (node.hidden || node.classList.contains('hidden')) { shown = false; break; }
+      }
+      if (items[i].classList.contains('hidden') === shown) items[i].classList.toggle('hidden', !shown);
+      /* A wrapper left with nothing in it takes no room. */
+      if (origin.nodeName === 'DIV') {
+        var empty = !origin.firstElementChild && !origin.textContent.trim();
+        if (origin.classList.contains('suite-chrome-emptied') !== empty) origin.classList.toggle('suite-chrome-emptied', empty);
+      }
+    }
+  }
+
   /* The one "← Menú" button of the suite, drawn here for every app. With an href it is a link
      (a page's way up to the level above). Without one it is a button: the app attaches its own
      handler to its id (a screen's step inside a single-page app). Its label, look and
@@ -390,6 +528,33 @@
     return node;
   }
 
+  /* The skip link: the first stop of the Tab key, hidden until it has the focus, that jumps
+     over the header to the page's <main>. A page that writes its own (.skip-link) keeps it,
+     and a page with no <main> gets none. It moves the focus and leaves the URL alone, since
+     some apps route on the hash. */
+  function placeSkipLink() {
+    var main = document.querySelector('main');
+    if (!main || !document.querySelector('[data-suite-header]')) return;
+    if (document.querySelector('.skip-link, .suite-chrome-skip')) return;
+    if (!main.id) main.id = 'suite-content';
+    var link = make('a', 'suite-chrome-skip', { href: '#' + main.id, 'data-suite-label': 'core.chrome.skip' });
+    link.textContent = translate('core.chrome.skip');
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      var mains = document.querySelectorAll('main');
+      var target = main;
+      for (var i = 0; i < mains.length; i++) {
+        if (mains[i].getClientRects().length) { target = mains[i]; break; }
+      }
+      if (!target.hasAttribute('tabindex')) {
+        target.setAttribute('tabindex', '-1');
+        target.addEventListener('blur', function () { target.removeAttribute('tabindex'); }, { once: true });
+      }
+      target.focus();
+    });
+    document.body.insertBefore(link, document.body.firstChild);
+  }
+
   /* Fills every empty [data-suite-header], [data-suite-footer] and [data-suite-menu-slot] mount.
      A slot names its button's id: <span data-suite-menu-slot="btnBackToMenu"></span>. */
   function render() {
@@ -411,6 +576,8 @@
       slots[s].appendChild(menuButton(slots[s].getAttribute('data-suite-menu-slot')));
     }
     placeProgress();
+    placeInstruction();
+    placeSkipLink();
   }
 
   /* Draws a star counter in the one format of the suite: the number, then the star
@@ -470,7 +637,9 @@
   if (window.MutationObserver) {
     new MutationObserver(function () {
       if (document.querySelector('[data-suite-progress]:not([data-suite-placed])')) placeProgress();
+      if (document.querySelector('main [data-suite-instruction]')) placeInstruction();
       syncRows();
-    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      syncInstructions();
+    }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
   }
 })();

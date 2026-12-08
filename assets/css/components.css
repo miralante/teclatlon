@@ -947,6 +947,19 @@ main.is-celebrating > :not(.celebration) {
 
 .suite-chrome-activity .back-link { flex: none; }
 
+/* The title's icon (data-suite-icon): one size in every app, beside the heading. */
+.suite-chrome-title-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--texto-grande, 1.5rem);
+  line-height: 1.2;
+  white-space: nowrap;
+  font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+}
+
+.suite-chrome-title-icon > * { width: 1.4em; height: 1.4em; }
+
 /* An activity icon floats at the start of the title; the text wraps beside it onto more
    lines, left-aligned, inside the space the title has (it never pushes the controls). */
 .suite-chrome-activity h1 .activity-icon { display: inline-block; float: inline-start; width: 1.4em; height: 1.4em; margin-inline-end: 0.2em; }
@@ -1033,6 +1046,10 @@ main.is-celebrating > :not(.celebration) {
 .suite-chrome-subtitle {
   order: 3;
   flex: 1 0 100%;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
   margin: 0;
   font-weight: 600;
   font-size: var(--suite-subtitle-size, 1.1rem);
@@ -1043,6 +1060,12 @@ main.is-celebrating > :not(.celebration) {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* One line: the icon keeps its size and the name sits beside it. A name longer than the
+   screen wraps beside the icon, never under it, so it is not cut. */
+.suite-chrome-subtitle > .suite-chrome-icon { flex: none; display: inline-flex; white-space: nowrap; }
+.suite-chrome-subtitle > .suite-chrome-icon > * { width: 1.6em; height: 1.6em; }
+.suite-chrome-subtitle > .suite-chrome-subtitle-text { min-width: 0; }
 
 .suite-chrome-subtitle[hidden],
 .suite-chrome-subtitle:empty { display: none; }
@@ -1179,7 +1202,8 @@ main.is-celebrating > :not(.celebration) {
   .suite-chrome-header { padding-block: 2px; }
   .suite-chrome-details > p { font-size: var(--suite-tagline-size-phone, 16px); }
   .suite-chrome-name { font-size: 1rem; }
-  .suite-chrome-activity h1 { font-size: 1.25rem; }
+  .suite-chrome-activity h1,
+  .suite-chrome-title-icon { font-size: 1.25rem; }
   /* Phones: the brand gives up width (its byline wraps) so the stars and the gear keep
      the first row. The activity block takes the row below: the back link keeps its
      size and the title text wraps inside the space that is left beside it. */
@@ -1191,33 +1215,45 @@ main.is-celebrating > :not(.celebration) {
 }
 
 /* The body: the page's content region, between the header and the footer.
-   Every suite page marks it with class="suite-body" on its <main>. The class
+   Every suite page marks it with class="suite-main" on its <main>. The class
    is generic on purpose: it sets the width, the side gutters and min-width:0
    (so nothing pushes the page sideways). It never sets a grid, a flex or a
    vertical rhythm: each app keeps its own inner layout (stack, pila, modulos,
-   cards, decks). An app sets its width with --suite-body-max in its tokens.
+   cards, decks). An app sets its width with --suite-main-max in its tokens.
    A body placed directly inside a .container takes no gutters of its own, since
    the container already provides them for the header, the body and the footer. */
-.suite-body {
+.suite-main,
+.suite-chrome-instruction,
+.suite-chrome-progress {
   box-sizing: border-box;
   width: 100%;
-  max-width: var(--suite-body-max, 100%);
+  max-width: var(--suite-main-max, 100%);
   margin-inline: auto;
-  padding-inline: var(--suite-body-gutter, clamp(12px, 3vw, 24px));
-  padding-block: var(--suite-body-pad-block, 0);
+  padding-inline: var(--suite-main-gutter, clamp(12px, 3vw, 24px));
+  padding-block: var(--suite-main-pad-block, 0);
   min-width: 0;
 }
 
-:where(.container) > .suite-body {
+:where(.container) > .suite-main,
+:where(.container) > .suite-chrome-instruction,
+:where(.container) > .suite-chrome-progress {
   padding-inline: 0;
 }
 
-/* The page progress bar, a component of its own like the header and the footer.
-   The script moves each page bar into a row (.suite-chrome-progress) right under
-   the header, at the top of the page body: the row takes the body's width, so the
-   bar lines up with the content below it. The bar keeps its id and its updates.
-   Only the layout and the size are shared; the colours are the app's own, from
-   its tokens, so each app keeps its branding. */
+/* The page progress bar and the instruction, components of their own like the header
+   and the footer. The script moves them out of the body, between the header and the
+   body, each in a row with the body's width and gutters. The nodes keep their ids and
+   their updates. Only the layout and the size are shared; the colours are the app's
+   own, from its tokens, so each app keeps its branding. */
+.suite-chrome-instruction,
+.suite-chrome-progress {
+  padding-block: 0;
+}
+
+.suite-chrome-instruction-item.hidden,
+.suite-chrome-emptied {
+  display: none !important;
+}
 .suite-chrome-progress {
   box-sizing: border-box;
   width: 100%;
@@ -1236,6 +1272,30 @@ main.is-celebrating > :not(.celebration) {
 .suite-chrome-progress > .progress-bar .progress-fill {
   height: 100%;
 }
+
+/* The skip link: out of sight above the page until the keyboard reaches it. */
+.suite-chrome-skip {
+  position: fixed;
+  z-index: 1000;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 16px;
+  border-radius: var(--radius, var(--radio, 12px));
+  background: var(--accent, #1a1a1a);
+  color: var(--color-on-accent, #fff);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.suite-chrome-skip:focus {
+  transform: none;
+  outline: 3px solid var(--accent, #1a1a1a);
+  outline-offset: 2px;
+}
 /* suite:suite-chrome:end */
 
 /* suite:screen-body:begin
@@ -1247,7 +1307,7 @@ main.is-celebrating > :not(.celebration) {
    The four zones of a screen: header (suite-chrome), instruction (.instruction),
    body (this class) and footer (suite-chrome). The body is the screen's own section:
    its cards, then its action buttons as the last row. It sits inside the page's
-   .suite-body, which sets the width and the gutters of the whole page.
+   .suite-main, which sets the width and the gutters of the whole page.
 
    This block sets the layout only (a column at full width). The gap between the
    cards comes from the app's own .stack, which each app already defines, so the
