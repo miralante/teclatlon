@@ -828,7 +828,6 @@ compartido lo **mueve**, nunca lo copia):
 ```html
 <div class="suite-chrome-activity" data-suite-activity id="suiteActivity" hidden>
   <span data-suite-menu-slot="btnBackToMenu"></span>
-  <h2 class="activity-title" id="activityTitle"></h2>
 </div>
 ```
 
@@ -841,7 +840,8 @@ Dos reglas:
   propio título —el modo que se está practicando, con
   `T.setActivityTitle()`, llamado por `js/sequence.js`, `js/challenge.js` y
   `js/dictation.js`—, así que la cabecera dice «Lección: F y J» mientras esa
-  lección está en marcha. El menú y la pantalla del nombre no son una
+  lección está en marcha (en el subtítulo bajo la marca, vía
+  `App.suiteChrome.setSubtitle` desde `setActivityTitle`). El menú y la pantalla del nombre no son una
   actividad: el bloque se queda oculto.
 - **Hay un solo botón de navegación.** Es el propio «← Menú» del bloque
   compartido (`data-suite-menu-slot`), colocado en el bloque de actividad

@@ -1027,6 +1027,26 @@ main.is-celebrating > :not(.celebration) {
   color: var(--suite-tagline-color, var(--color-text-soft, var(--color-texto-suave, var(--texto-secundario, inherit))));
 }
 
+/* The subtitle of the header (data-suite-subtitle): the name of a subactivity, on its own line
+   under the title row. Empty (no text, or hidden) it takes no room. The text is the app's; the
+   size, colour and line are the block's. Same colour as the tagline, a step below the title. */
+.suite-chrome-subtitle {
+  order: 3;
+  flex: 1 0 100%;
+  margin: 0;
+  font-weight: 600;
+  font-size: var(--suite-subtitle-size, 1.1rem);
+  line-height: 1.3;
+  text-align: start;
+  color: var(--suite-subtitle-color, var(--color-text-soft, var(--color-texto-suave, var(--texto-secundario, inherit))));
+  font-family: var(--fuente), 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.suite-chrome-subtitle[hidden],
+.suite-chrome-subtitle:empty { display: none; }
+
 /* The navigation row of the header (data-suite-nav): the links to the app's main sections.
    The links are the app's; the row, its spacing and the current-page mark are the block's. */
 .suite-chrome-nav {

@@ -20,6 +20,9 @@
      <div data-suite-details>                                  (optional, home pages: the
        <p class="greeting" data-i18n="...">Hola</p>               greeting or tagline row under the brand)
      </div>
+     <p class="suite-chrome-subtitle" data-suite-subtitle hidden></p>   (optional, subactivities:
+                                       the subactivity's name under the title row. Hidden while empty;
+                                       the app fills it and unhides it. Pages with no subactivity omit it.)
      <main> ... </main>
      <footer data-suite-footer
              data-suite-base="./"
@@ -225,7 +228,43 @@
     if (stars) controls.appendChild(stars);
     controls.appendChild(make('div', null, { id: 'locale-picker' }));
     mount.appendChild(controls);
+
+    applySubtitle();
   }
+
+  /* The subtitle of the header: the name of the SUBACTIVITY on screen (such as "Factorial"
+     inside a tool). It sits under the title row, on its own line, and it is hidden while it is
+     empty, so a page with no subactivity shows none. The app sets it with
+     App.suiteChrome.setSubtitle(name), or with '' at the top level. The call may come before
+     the header is drawn: the text is kept and drawn with the header. A page may also write its
+     own node (data-suite-subtitle); the block then fills that node instead of making one. */
+  var subtitleText;
+  var subtitleHtml = false;
+
+  function applySubtitle() {
+    if (subtitleText === undefined) return;
+    var mount = document.querySelector('[data-suite-header]');
+    if (!mount || mount.childNodes.length === 0) return;
+    var node = document.querySelector('[data-suite-subtitle]');
+    if (!node) {
+      node = make('p', 'suite-chrome-subtitle', { 'data-suite-subtitle': '' });
+      mount.appendChild(node);
+    }
+    /* The markup form is for an app's own trusted icon (a tile drawn by the app's code);
+       a name is always text. */
+    if (subtitleHtml) node.innerHTML = subtitleText || '';
+    else node.textContent = subtitleText || '';
+    node.hidden = !subtitleText;
+  }
+
+  window.App.suiteChrome = window.App.suiteChrome || {};
+  /* setSubtitle(name): the name as text. setSubtitle(markup, true): the app's own markup
+     (an icon followed by its name, escaped by the app). An empty value hides the line. */
+  window.App.suiteChrome.setSubtitle = function (text, isMarkup) {
+    subtitleText = text ? String(text) : '';
+    subtitleHtml = !!isMarkup;
+    applySubtitle();
+  };
 
   /* A parent level written as a folder ("../common-group/") is opened at its index.html:
      a server that does not map a folder to its index would otherwise show another page.

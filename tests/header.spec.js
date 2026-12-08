@@ -34,7 +34,7 @@ test('an activity shows its title, its instruction and the one menu button', asy
   await openAt(page, 'screenLessons');
   await expect(page.locator('#screenLessons')).toBeVisible();
   await expect(page.locator('#suiteActivity')).toBeVisible();
-  await expect(page.locator('#activityTitle')).toHaveText('Paso a paso');
+  await expect(page.locator('[data-suite-subtitle]')).toHaveText('Paso a paso');
   /* The one "← Menú" button of the app, in the header, next to the title. */
   await expect(page.locator('#suiteActivity #btnBackToMenu')).toBeVisible();
   /* The instruction of the screen is in the header's details row... */
@@ -46,19 +46,19 @@ test('an activity shows its title, its instruction and the one menu button', asy
 test('every activity shows its own title', async ({ page }) => {
   await openAt(page, 'screenCarnet');
   await expect(page.locator('#screenCarnet')).toBeVisible();
-  await expect(page.locator('#activityTitle')).toHaveText('Mi cuaderno de estrellas');
+  await expect(page.locator('[data-suite-subtitle]')).toHaveText('Mi cuaderno de estrellas');
   await expect(page.locator('.suite-chrome-details')).toContainText('Estrellas:');
 
   await page.locator('#btnBackToMenu').click();
   await page.locator('[data-mode="templates"]').click();
   await expect(page.locator('#screenTemplates')).toBeVisible();
-  await expect(page.locator('#activityTitle')).toHaveText('Textos reales');
+  await expect(page.locator('[data-suite-subtitle]')).toHaveText('Textos reales');
   await expect(page.locator('.suite-chrome-details')).toContainText('Elige un texto para practicar.');
 
   await page.locator('#btnBackToMenu').click();
   await page.locator('[data-mode="free"]').click();
   await expect(page.locator('#screenFree')).toBeVisible();
-  await expect(page.locator('#activityTitle')).toHaveText('Escribe libre');
+  await expect(page.locator('[data-suite-subtitle]')).toHaveText('Escribe libre');
   await expect(page.locator('.suite-chrome-details')).toContainText('Escribe lo que quieras');
 });
 
@@ -66,7 +66,7 @@ test('a game shows the mode that is being practised', async ({ page }) => {
   await openAt(page, 'screenMenu');
   await page.locator('[data-mode="placement"]').click();
   await expect(page.locator('#screenGame')).toBeVisible();
-  await expect(page.locator('#activityTitle')).toHaveText('Coloca los dedos');
+  await expect(page.locator('[data-suite-subtitle]')).toHaveText('Coloca los dedos');
   await expect(page.locator('#suiteActivity #btnBackToMenu')).toBeVisible();
 });
 

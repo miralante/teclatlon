@@ -797,7 +797,6 @@ block **moves** it, it never copies it):
 ```html
 <div class="suite-chrome-activity" data-suite-activity id="suiteActivity" hidden>
   <span data-suite-menu-slot="btnBackToMenu"></span>
-  <h2 class="activity-title" id="activityTitle"></h2>
 </div>
 ```
 
@@ -809,7 +808,8 @@ Two rules:
   `modeFreeName`) and shows the block. The game screen writes its own
   title — the mode being practised, through `T.setActivityTitle()`,
   called by `js/sequence.js`, `js/challenge.js` and `js/dictation.js` —
-  so the header says "Lección: F y J" while that lesson is on. The menu
+  so the subtitle under the brand says "Lección: F y J" while that lesson is on
+  (`App.suiteChrome.setSubtitle`, through `setActivityTitle`). The menu
   and the name screen are not an activity: the block stays hidden.
 - **There is one navigation button.** It is the shared block's own
   "← Menú" (`data-suite-menu-slot`), placed in the activity block next to

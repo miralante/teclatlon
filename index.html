@@ -192,15 +192,13 @@
       <div data-suite-header data-suite-logo="assets/img/icono.svg" data-suite-name="Teclatlon" data-suite-heading data-suite-byline data-suite-portal="https://apptonomia.uk/"></div>
       <!-- The activity block: the shared header moves it to the middle of the header row,
            between the brand and the controls, exactly as it does in the other apps of the
-           suite (calculia, okeymoney, routime). It holds two things: the title of the
-           activity that is on, and the one "← Menú" button that every screen used to
-           carry in its own top bar (the app writes the title when the screen changes,
-           see core.js showScreen). On the screens that are not an activity (the menu and
-           the name screen) the block stays hidden: there is nothing above them.
-           The title is an h2 because the app's name is already the h1 of this page. -->
+           suite (calculia, okeymoney, routime). It holds the one "← Menú" button that every
+           screen used to carry in its own top bar. The name of the mode that is on goes to
+           the subtitle of the header (App.suiteChrome, core.js setActivityTitle). On the
+           screens that are not an activity (the menu and the name screen) the block stays
+           hidden: there is nothing above them. -->
       <div class="suite-chrome-activity" data-suite-activity id="suiteActivity" hidden>
         <span data-suite-menu-slot="btnBackToMenu"></span>
-        <h2 class="activity-title" id="activityTitle"></h2>
       </div>
       <!-- The stars and the practice clock move into the shared controls row
            (suite-chrome.js moves the stars; app.js moves the clock right before

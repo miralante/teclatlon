@@ -346,12 +346,13 @@
 
   function activityBlock() { return document.getElementById('suiteActivity'); }
 
-  /* Writes the title of the activity that is on. The block appears with it: a title
-     outside the block would be a title nobody sees. */
+  /* The name of the mode that is on. It goes to the SUBTITLE of the header (App.suiteChrome),
+     under the brand: the activity block keeps only the "← Menú" button. The block appears with
+     the mode, so the button is there while a mode is on screen. */
+  var activityName = '';
   function setActivityTitle(text) {
-    var title = document.getElementById('activityTitle');
-    if (!title) return;
-    title.textContent = text || '';
+    activityName = text || '';
+    if (App.suiteChrome) App.suiteChrome.setSubtitle(activityName);
     var block = activityBlock();
     if (block) block.hidden = false;
   }
@@ -366,11 +367,10 @@
       return;
     }
     block.hidden = false;
-    var title = document.getElementById('activityTitle');
     var key = SCREEN_TITLES[id];
     if (key) {
       setActivityTitle(App.i18n.t(key));
-    } else if (id === 'screenGame' && title && !title.textContent) {
+    } else if (id === 'screenGame' && !activityName) {
       /* The game screen writes its own title (the mode that is being practised). If no
          mode has written one yet, the generic name of the screen stands. */
       setActivityTitle(App.i18n.t('gameTitleDefault'));

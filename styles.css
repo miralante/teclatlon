@@ -38,23 +38,6 @@
   color: var(--color-text);
 }
 
-.suite-chrome-activity .activity-title {
-  margin: 0;
-  flex: 1 1 0;
-  min-width: 0;
-  text-align: start;
-  /* The same proportion as the shared block (1.5rem on a desktop, 1.25rem on a
-     phone), but on the app's own scale, so the title grows with the text size the
-     person has chosen. */
-  font-size: calc(var(--text-base) * 1.2);
-  line-height: 1.2;
-  color: var(--accent, inherit);
-}
-
-@media (max-width: 480px) {
-  .suite-chrome-activity .activity-title { font-size: var(--text-base); }
-}
-
 /* ---- Name ---- */
 .input-name {
   display: block; width: 100%; max-width: 420px; margin: 0 auto;
