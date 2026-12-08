@@ -24,6 +24,10 @@
 //   - brand="off" is not allowed: every page draws the shared brand;
 //   - the footer's data-suite-base is the path back to the app root (404.html may
 //     use the site root);
+//   - the shared footer is the page's only <footer>, it is a <footer> element
+//     (never a <div>), it carries the contact (the mailto the suite draws) and
+//     it is never nested inside another <footer> — in EVERY page of EVERY app,
+//     whatever the kind of the page;
 //   - a page that opts into the body blocks (data-suite-blocks on <body>) has exactly
 //     the blocks its kind lists in BODY_BLOCKS, in order (see the BODY_BLOCKS comment);
 //   - a development copy of the landing page (dev/index.html) is a page of the app
@@ -207,6 +211,78 @@ function mountProblems(file, appRoot, appName, html) {
   return out;
 }
 
+/* THE FOOTER. The shared footer is the same block in every page of every app, so
+   its rules do not depend on the kind of page nor on the app:
+     - the mount is a <footer> element (never a <div> or a <span>);
+     - it carries data-suite-base (the path back to the app root) and
+       data-suite-contact (the mailto the shared block draws);
+     - it is the page's only <footer>: a <footer> inside another <footer> is
+       invalid HTML, and a page with two of them shows two different footers.
+   A page's own footer content (the link back to the app, the ARASAAC credits)
+   lives NEXT TO the mount, inside a plain <div>: the shared block only fills
+   an empty mount, so the page's own content cannot live inside it.
+   The pages that carry a footer of their own (the slide deck) are listed in
+   FOOTER_EXEMPT, with the reason. */
+const FOOTER_EXEMPT = {
+  apptonomia: { 'project/index.html': 'slide deck: it has its own footer (the slide footer)' }
+};
+
+/* The elements the footer rules need: the ones that carry data-suite-footer and
+   the <footer> elements, with the tags still open around them (a mount inside a
+   footer is inside a footer). */
+function pageFooters(clean) {
+  const tagRe = /<(\/?)([a-zA-Z][\w-]*)\b([^>]*)>/g;
+  const stack = [];
+  const mounts = [];
+  const footers = [];
+  let m;
+  while ((m = tagRe.exec(clean)) !== null) {
+    const closing = m[1] === '/';
+    const tag = m[2].toLowerCase();
+    const attrs = m[3];
+    if (closing) {
+      for (let i = stack.length - 1; i >= 0; i--) {
+        if (stack[i].tag === tag) { stack.length = i; break; }
+      }
+      continue;
+    }
+    if (VOID_TAGS.has(tag) || /\/\s*$/.test(attrs)) continue;
+    const el = { tag, attrs, inFooter: stack.some((s) => s.tag === 'footer') };
+    if (/\bdata-suite-footer\b/.test(attrs)) mounts.push(el);
+    if (tag === 'footer') footers.push(el);
+    stack.push(el);
+  }
+  return { mounts, footers };
+}
+
+/* The footer problems of one page: none when the page conforms. */
+function footerProblems(clean, rel, appName) {
+  const out = [];
+  const { mounts, footers } = pageFooters(clean);
+  /* A page with no mount at all is reported by the caller (it has no shared
+     footer at all), and a page that may not carry one is skipped upstream. */
+  if (mounts.length === 0) return out;
+  if (mounts.length > 1) {
+    out.push('the page has ' + mounts.length + ' footer mounts (data-suite-footer): one is enough');
+    return out;
+  }
+  const mount = mounts[0];
+  if (mount.tag !== 'footer') {
+    out.push('the shared footer mount is a <' + mount.tag + '>, not a <footer>');
+  }
+  if (mount.inFooter) {
+    out.push('the shared footer mount is inside another <footer>: the page has one footer, the shared one');
+  }
+  if (attrOf(mount.attrs, 'data-suite-contact') === null) {
+    out.push('the shared footer mount has no data-suite-contact: the mailto link of the suite is missing');
+  }
+  const exempt = FOOTER_EXEMPT[appName] || {};
+  if (!exempt[rel] && footers.length > 1) {
+    out.push('the page has ' + footers.length + ' <footer> elements: only the shared one is allowed');
+  }
+  return out;
+}
+
 /* A script that draws through the shared header (App.chrome.*) must load after suite-chrome.js.
    Returns the problem for the first body script before suite-chrome.js that calls App.chrome,
    or null. Only the scripts that use the header are named: the others may load in any order. */
@@ -257,7 +333,6 @@ const SHELL_KINDS = ['home', 'info', 'hub', 'error', 'celebration'];
 const SHELL_EXEMPT_APPS = ['apptonomia', 'ludia', 'sinonimia'];
 const STARS_EXEMPT_APPS = ['apptonomia', 'ludia', 'sinonimia'];
 const SHELL_HEADER_ATTRS = ['data-suite-logo', 'data-suite-byline', 'data-suite-portal'];
-const SHELL_FOOTER_ATTRS = ['data-suite-base', 'data-suite-contact'];
 
 /* The parts of one page that the shell requires. Returns the missing ones (empty when it conforms). */
 function shellProblems(html, kind, appName) {
@@ -270,9 +345,8 @@ function shellProblems(html, kind, appName) {
     for (const a of SHELL_HEADER_ATTRS) if (attrOf(header, a) === null) out.push('shell: header lacks ' + a);
     if (kind === 'home' && attrOf(header, 'data-suite-heading') === null) out.push('shell: home header lacks data-suite-heading');
   }
-  if (!/<footer\b[^>]*\bdata-suite-footer\b/.test(html)) out.push('shell: the footer is not a <footer data-suite-footer> element');
-  const footer = mountTag(html, 'data-suite-footer');
-  if (footer !== null) for (const a of SHELL_FOOTER_ATTRS) if (attrOf(footer, a) === null) out.push('shell: footer lacks ' + a);
+  /* The footer is not part of the shell: its rules are the same in every page of
+     every app (see footerProblems), so they are checked everywhere. */
   if (!/<main\b[^>]*\bclass="[^"]*\bsuite-body\b/.test(html)) out.push('shell: no <main class="suite-body"> (the body)');
   if (kind === 'home') {
     if (!/\bdata-suite-details\b/.test(html)) out.push('shell: home has no details row (data-suite-details: the greeting)');
@@ -425,6 +499,10 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
     out.push('the details row (the greeting or tagline) belongs to the home page');
   }
   out.push(...shellProblems(clean, kind, appName));
+  /* The footer rules apply to EVERY page of EVERY app: the shared footer is the
+     same block everywhere, so it cannot depend on the kind of page nor on the
+     app. (The apps that are exempt from the shell are not exempt from this.) */
+  out.push(...footerProblems(clean, path.relative(appRoot, file).split(path.sep).join('/'), appName));
   out.push(...bodyBlocksProblems(html, kind));
   if (backLinkOutsideActivity(clean)) out.push('back link outside its data-suite-activity block');
   const order = chromeOrderProblem(html, file, appRoot);
