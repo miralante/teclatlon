@@ -289,6 +289,48 @@ function footerProblems(html, rel, appName) {
   return out;
 }
 
+/* THE HEADER ELEMENT. The shared header is one <header> element that holds the mount
+   (data-suite-header) and, beside it, the activity block (data-suite-activity) and the star
+   counter (data-suite-stars). The component moves the block and the counter into the header
+   row, so they must sit in the same <header> as the mount: a mount that is not in a <header>
+   (a <div> alone, or a <header> that is itself the mount) or a block or counter outside it
+   is not the page's header. Returns the problems of the page, empty when the header is in place. */
+function headerElementProblems(html) {
+  const markup = html.replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>/g, '');
+  const tagRe = /<(\/?)([a-zA-Z][\w-]*)\b([^>]*)>/g;
+  const stack = [];
+  const mounts = [];
+  const blocks = [];
+  const counters = [];
+  let m;
+  while ((m = tagRe.exec(markup)) !== null) {
+    const tag = m[2].toLowerCase();
+    if (m[1] === '/') {
+      for (let i = stack.length - 1; i >= 0; i--) {
+        if (stack[i] === tag) { stack.length = i; break; }
+      }
+      continue;
+    }
+    if (VOID_TAGS.has(tag) || /\/\s*$/.test(m[3])) continue;
+    const inHeader = stack.includes('header');
+    if (/\bdata-suite-header\b/.test(m[3])) mounts.push(inHeader);
+    if (/\bdata-suite-activity\b/.test(m[3])) blocks.push(inHeader);
+    if (/\bdata-suite-stars\b/.test(m[3])) counters.push(inHeader);
+    stack.push(tag);
+  }
+  const out = [];
+  if (mounts.includes(false)) {
+    out.push('the header mount (data-suite-header) is not inside a <header> element: wrap the mount and the activity block in one <header>');
+  }
+  if (mounts.length && blocks.includes(false)) {
+    out.push('the activity block (data-suite-activity) is outside the <header> element: put it in the same <header> as the mount');
+  }
+  if (mounts.length && counters.includes(false)) {
+    out.push('the star counter (data-suite-stars) is outside the <header> element: put it in the same <header> as the mount');
+  }
+  return out;
+}
+
 function chromeOrderProblem(html, file, appRoot) {
   const bodyAt = html.search(/<body\b/);
   const chromeAt = html.search(/<script\b[^>]*\bsuite-chrome\.js/);
@@ -550,6 +592,7 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
   out.push(...skipLinkProblems(clean));
   out.push(...instructionProblems(clean, kind));
   out.push(...shellProblems(clean, kind, appName));
+  out.push(...headerElementProblems(clean));
   out.push(...bodyBlocksProblems(html, kind));
   const block = mountTag(clean, 'data-suite-activity');
   if (block !== null && !attrOf(block, 'data-suite-icon')) {
