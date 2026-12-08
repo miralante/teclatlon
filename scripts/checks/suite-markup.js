@@ -495,22 +495,8 @@ function bodyFlow(html) {
 const MAIN_ID_KINDS = ['home', 'hub', 'activity'];
 const MAIN_ID = 'content';
 
-/* Pages whose <main> keeps its id because a script of the page reads it by that id. Each one
-   names the reader, so a change of id always starts from the script. Paths relative to the app root. */
-const MAIN_ID_EXEMPT = {
-  calculia: { 'tools/riddles/index.html': 'the activity flow reads its screen by id (#screenTest)' },
-  routime: {
-    'tools/comedy-club/index.html': 'utils.js reads the screen by id (#gameScreen)',
-    'tools/idioms/index.html': 'utils.js reads the screen by id (#gameScreen)',
-    'tools/riddles/index.html': 'utils.js reads the screen by id (#gameScreen)',
-  },
-  ludia: { 'index.html': 'app.js reads the main by id (#main)' },
-  sinonimia: { 'index.html': 'js/app.js reads the main by id (#contenido)' },
-};
-
-function mainIdProblems(html, kind, rel, appName) {
+function mainIdProblems(html, kind) {
   if (!MAIN_ID_KINDS.includes(kind)) return [];
-  if ((MAIN_ID_EXEMPT[appName] || {})[rel]) return [];
   const main = html.match(/<main\b([^>]*)>/);
   if (!main) return [];
   const out = [];
@@ -627,7 +613,7 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
     out.push('the details row (the greeting or tagline) belongs to the home page');
   }
   out.push(...skipLinkProblems(clean));
-  out.push(...mainIdProblems(clean, kind, path.relative(appRoot, file).split(path.sep).join('/'), appName));
+  out.push(...mainIdProblems(clean, kind));
   out.push(...instructionProblems(clean, kind));
   out.push(...shellProblems(clean, kind, appName));
   out.push(...headerElementProblems(clean));
