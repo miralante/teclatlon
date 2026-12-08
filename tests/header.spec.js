@@ -87,7 +87,7 @@ test('the progress bar of a game sits under the header', async ({ page }) => {
   await page.locator('[data-mode="words"]').click();
   await expect(page.locator('#screenGame')).toBeVisible();
   await page.keyboard.press('a');
-  await expect(page.locator('#gameProgress')).toBeVisible();
+  await expect(page.locator('#progressBar')).toBeVisible();
   /* The shared chrome moves it into its own row, right under the header. */
-  await expect(page.locator('main.suite-body > .suite-chrome-progress > #gameProgress')).toHaveCount(1);
+  await expect(page.locator('main.suite-body > .suite-chrome-progress > #progressBar')).toHaveCount(1);
 });

@@ -472,6 +472,14 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
      not a sequence). The runtime check of the smoke reads the same two facts. */
   if (kind === 'hub' && !/class="instruction"/.test(html)) out.push('a hub has no instruction (class="instruction") in its body');
   if (kind === 'hub' && /data-suite-progress/.test(html)) out.push('a hub has a progress bar (data-suite-progress); a hub has none');
+  /* A page has ONE progress bar, and it is the suite's bar: #progressBar. Two bars in
+     a page show two bars under the header, one on top of the other. The runtime check
+     of the smoke reads the same fact, on the page as it runs. */
+  const barTags = stripComments(html).match(/<[^>]*data-suite-progress[^>]*>/g) || [];
+  if (barTags.length > 1) out.push(`the page declares ${barTags.length} progress bars; a page declares one`);
+  for (const tag of barTags) {
+    if (!/\bid="progressBar"/.test(tag)) out.push('the progress bar is not #progressBar');
+  }
   /* From here on the page is read without its comments: a comment that talks about
      a block is not a block. */
   const clean = stripComments(html);

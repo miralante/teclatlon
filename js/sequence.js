@@ -67,7 +67,7 @@
     /* The real-text review and the progress bar belong to one round only:
        every mode that opens the game screen clears them first. */
     $('#reviewZone').classList.add('hidden');
-    $('#gameProgress').classList.add('hidden');
+    $('#progressBar').classList.add('hidden');
     T.dictationPanel(false);
   }
 
@@ -157,7 +157,7 @@
   function updateProgress() {
     var on = !!S.game && S.game.type === 'seq';
     if (!on) {
-      $('#gameProgress').classList.add('hidden');
+      $('#progressBar').classList.add('hidden');
       return;
     }
     var p = currentStep();
@@ -169,10 +169,10 @@
      share of the round done, 0 to 1. Every activity that shows it calls
      this: sequences here, the all-keys challenge in challenge.js. */
   function paintProgress(share, valueText) {
-    var bar = $('#gameProgress');
+    var bar = $('#progressBar');
     var pct = Math.max(0, Math.min(100, Math.round(share * 100)));
     bar.classList.remove('hidden');
-    $('#gameProgressFill').style.width = pct + '%';
+    $('#progressFill').style.width = pct + '%';
     bar.setAttribute('aria-valuenow', String(pct));
     bar.setAttribute('aria-label', App.i18n.t('gameProgressAria'));
     if (valueText) bar.setAttribute('aria-valuetext', valueText);

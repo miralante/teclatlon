@@ -111,11 +111,13 @@ async function expectFooterParts(page) {
 
 /* 4. The activity components, read from the DOM of the page: the three components of
    the page (header, body as <main class="suite-body">, footer), the instruction
-   (.instruction) in the body, and the progress bars. The shared chrome moves each bar
-   to the top of the body, right under the header, so every bar of the page must be
+   (.instruction) in the body, and the progress bar. The shared chrome moves the bar
+   to the top of the body, right under the header, so the bar of the page must be
    placed there, and there must be at least one. Presence is checked, not visibility:
-   a screen that is not shown hides its bar with it. Returns the list of what is missing
-   (empty when the page conforms). */
+   a screen that is not shown hides its bar with it. A page has ONE bar, and it is the
+   suite's bar, #progressBar: two bars in a page show two bars under the header, one on
+   top of the other. Returns the list of what is missing (empty when the page
+   conforms). */
 async function activityProblems(page) {
   await page.waitForLoadState('load');
   return page.evaluate(() => {
@@ -125,15 +127,17 @@ async function activityProblems(page) {
     if (!document.querySelector('main.suite-body')) missing.push('main.suite-body');
     const instruction = document.querySelector('main.suite-body .instruction');
     if (!instruction || !instruction.textContent.trim()) missing.push('instruction');
-    const all = document.querySelectorAll('[data-suite-progress]').length;
-    const placed = document.querySelectorAll('main.suite-body > .suite-chrome-progress > .progress-bar[data-suite-progress]').length;
+    const all = document.querySelectorAll('[data-suite-progress]');
+    const placed = document.querySelectorAll('main.suite-body > .suite-chrome-progress > .progress-bar[data-suite-progress]');
     // A single-screen activity (data-suite-flow="single") is one task on one screen, and a
     // celebration activity (data-suite-flow="celebration") is the achievement screen: neither
     // is a sequence for a bar to count, so they need no bar, and any bar they have must still be placed.
     const flow = document.body.getAttribute('data-suite-flow');
     const noBar = flow === 'single' || flow === 'celebration';
-    if (placed === 0) { if (!noBar) missing.push('progress bar'); }
-    else if (placed !== all) missing.push('progress bar not under the header');
+    if (all.length > 1) missing.push(`${all.length} progress bars (a page has one)`);
+    if (placed.length === 0) { if (!noBar) missing.push('progress bar'); }
+    else if (placed.length !== all.length) missing.push('progress bar not under the header');
+    else if (placed[0].id !== 'progressBar') missing.push(`the progress bar is #${placed[0].id || '(no id)'}, not #progressBar`);
     return missing;
   });
 }

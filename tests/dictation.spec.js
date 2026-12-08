@@ -308,7 +308,7 @@ test('a round goes through every letter once, shows progress, and gives one star
 
   const total = await page.evaluate(() => window.Teclatlon.store.game.letters.length);
   expect(total).toBeGreaterThan(20);
-  await expect(page.locator('#gameProgress')).toBeVisible();
+  await expect(page.locator('#progressBar')).toBeVisible();
 
   const asked = [];
   for (let i = 0; i < total; i++) {

@@ -600,7 +600,7 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
     await page.locator('[data-mode="allKeys"]').click();
     await expect(page.locator('#screenGame')).toBeVisible();
     await expect(page.locator('#challengeZone')).toBeVisible();
-    await expect(page.locator('#gameProgress')).toHaveAttribute('aria-valuenow', '0');
+    await expect(page.locator('#progressBar')).toHaveAttribute('aria-valuenow', '0');
 
     const firstKey = await page.locator('#keyboardPanel .key[data-ch]').first().getAttribute('data-ch');
     await page.keyboard.press(firstKey === ' ' ? 'Space' : firstKey);

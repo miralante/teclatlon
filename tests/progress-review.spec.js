@@ -43,7 +43,7 @@ test('palabras: la barra de progreso aparece y avanza al escribir', async ({ con
   const page = await openMenu(context);
   await page.locator('[data-mode="words"]').click();
   await expect(page.locator('#screenGame')).toBeVisible();
-  const bar = page.locator('#gameProgress');
+  const bar = page.locator('#progressBar');
   await expect(bar).toBeVisible();
   await expect(bar).toHaveAttribute('aria-valuenow', '0');
   const cur = (await page.locator('#targetZone .letter.current').innerText()).trim();
@@ -57,7 +57,7 @@ test('textos reales: la barra de progreso aparece durante el texto', async ({ co
   await page.locator('[data-mode="templates"]').click();
   await page.locator('#templatesList .btn-lesson').first().click();
   await expect(page.locator('#screenGame')).toBeVisible();
-  await expect(page.locator('#gameProgress')).toBeVisible();
+  await expect(page.locator('#progressBar')).toBeVisible();
 });
 
 test('textos reales: al terminar se repasa lo escrito y se puede repetir', async ({ context }) => {
@@ -87,5 +87,5 @@ test('textos reales: al terminar se repasa lo escrito y se puede repetir', async
   await page.locator('#btnReviewRepeat').click();
   await expect(page.locator('#reviewZone')).toBeHidden();
   await expect(page.locator('#gameCard')).toBeVisible();
-  await expect(page.locator('#gameProgress')).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.locator('#progressBar')).toHaveAttribute('aria-valuenow', '0');
 });

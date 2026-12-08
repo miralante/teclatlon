@@ -40,7 +40,7 @@
     $('#dictationPanel').classList.toggle('hidden', !show);
     if (!show) {
       dictationLetter(null);
-      $('#gameProgress').classList.add('hidden');
+      $('#progressBar').classList.add('hidden');
     }
   }
 

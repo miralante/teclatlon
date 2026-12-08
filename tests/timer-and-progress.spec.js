@@ -231,7 +231,7 @@ test.describe('Teclatlon — barra de progreso del reto', () => {
     const page = await startChallenge();
 
     const shape = await page.evaluate(() => {
-      const bar = document.querySelector('#gameProgress');
+      const bar = document.querySelector('#progressBar');
       const stars = document.querySelector('#challengeStars');
       return {
         /* The challenge uses the same bar as every other activity, not a
@@ -267,7 +267,7 @@ test.describe('Teclatlon — barra de progreso del reto', () => {
       return {
         stars: box('#challengeStars'),
         firstStar: box('#challengeStars .challenge-star'),
-        track: box('#gameProgress'),
+        track: box('#progressBar'),
         starsCount: document.querySelectorAll('#challengeStars .challenge-star').length
       };
     });
@@ -285,11 +285,11 @@ test.describe('Teclatlon — barra de progreso del reto', () => {
     const page = await startChallenge();
 
     const readWidth = () => page.evaluate(() => {
-      const el = document.querySelector('#gameProgressFill');
+      const el = document.querySelector('#progressFill');
       return el ? el.getBoundingClientRect().width : -1;
     });
     const readValue = () => page.evaluate(() =>
-      Number(document.querySelector('#gameProgress').getAttribute('aria-valuenow')));
+      Number(document.querySelector('#progressBar').getAttribute('aria-valuenow')));
 
     const before = await readWidth();
     expect(await readValue()).toBe(0);
@@ -324,7 +324,7 @@ test.describe('Teclatlon — barra de progreso del reto', () => {
     // The painted width matches the integer percent in aria-valuenow. On an
     // 830px track 1% = 8px, far more than the sub-pixel tolerance (1.5px).
     const trackWidth = await page.evaluate(() =>
-      document.querySelector('#gameProgress').getBoundingClientRect().width);
+      document.querySelector('#progressBar').getBoundingClientRect().width);
     const expected = value / 100 * trackWidth;
     expect(Math.abs(grown - expected)).toBeLessThan(1.5);
   });
