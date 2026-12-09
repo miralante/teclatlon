@@ -555,7 +555,7 @@ descarta `game.order` para que se reconstruya sobre el diseño nuevo.
 #### La barra de progreso compartida
 
 Una sola barra sirve a todas las actividades: `#gameProgress`, el
-`.progress-bar` de `components.css` bajo la instrucción, en la pantalla de
+`.progress-bar` de `components.css` justo bajo la cabecera, en la pantalla de
 juego. Las secuencias (colocación, lecciones, palabras, números, textos
 reales) la pintan desde `updateProgress()`, letra a letra. El reto de todas
 las teclas la pinta desde `updateChallenge()` con `T.paintProgress()` y su
@@ -848,7 +848,7 @@ Dos reglas:
   junto al título. Sube un nivel a través de `App.backStep()` (`app.js`): de
   un juego a la lista de la que salió, y de cualquier otra pantalla al menú.
   Las pantallas ya no llevan su propia barra superior.
-- **La instrucción de la pantalla que está en marcha está en la cabecera.**
+- **La instrucción de la pantalla que está en marcha está en la cabecera, salvo en el juego.** En el juego, con barra de progreso, va bajo la barra: lleva `data-suite-instruction` en `index.html` y `core.js` no la mueve.
   Cada pantalla tiene una instrucción (el texto que dice qué hay que hacer:
   «Mira la tecla F…»). La fila de detalle de la cabecera —la que el bloque
   compartido dibuja bajo la marca, donde vive el saludo de la página

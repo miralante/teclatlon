@@ -540,7 +540,7 @@ If the keyboard view changes mid-challenge, `reapplyChallenge()` drops
 #### The shared progress bar
 
 One bar serves every activity: `#gameProgress`, the `.progress-bar` from
-`components.css` under the instruction on the game screen. The sequences
+`components.css` right under the header on the game screen, above its instruction. The sequences
 (placement, lessons, words, numbers, real texts) paint it from
 `updateProgress()`, letter by letter. The all-keys challenge paints it from
 `updateChallenge()` through `T.paintProgress()`, and its "X of Y" text goes
@@ -816,7 +816,7 @@ Two rules:
   the title. It goes up one level through `App.backStep()` (`app.js`): out
   of a game to the list it came from, and out of any other screen to the
   menu. The screens no longer carry a top bar of their own.
-- **The instruction of the screen that is on is in the header.** Every
+- **The instruction of the screen that is on is in the header, except on the game screen.** On the game screen, which has the progress bar, it sits under the bar: it carries `data-suite-instruction` in `index.html`, and `core.js` does not move it. Every
   screen has an instruction (the prompt that says what to do: "Mira la
   tecla F…"). The header's details row — the row the shared chrome draws
   under the brand, where the home page's greeting lives — carries it: the

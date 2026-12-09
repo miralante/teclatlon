@@ -82,7 +82,7 @@ test('the instruction goes back to its screen when the screen comes back', async
   await expect(page.locator('.suite-chrome-details')).toContainText('Termina una lección');
 });
 
-test('the progress bar of a game sits under the header', async ({ page }) => {
+test('the progress bar of a game sits under the header, and the prompt under the bar', async ({ page }) => {
   await openAt(page, 'screenMenu');
   await page.locator('[data-mode="words"]').click();
   await expect(page.locator('#screenGame')).toBeVisible();
@@ -90,4 +90,12 @@ test('the progress bar of a game sits under the header', async ({ page }) => {
   await expect(page.locator('#progressBar')).toBeVisible();
   /* The shared chrome moves it into its own row, right under the header. */
   await expect(page.locator('.suite-chrome-progress > #progressBar')).toHaveCount(1);
+  /* The order on screen, top to bottom: header, bar, prompt. The prompt is not in the header. */
+  await expect(page.locator('.suite-chrome-header #gameInstruction')).toHaveCount(0);
+  const header = await page.locator('.suite-chrome-header').boundingBox();
+  const bar = await page.locator('#progressBar').boundingBox();
+  const prompt = await page.locator('#gameInstruction').boundingBox();
+  expect(bar.y, 'the bar starts where the header ends').toBeGreaterThanOrEqual(header.y + header.height - 1);
+  expect(bar.y, 'the bar is above the prompt').toBeLessThan(prompt.y);
+  expect(prompt.y, 'the prompt starts under the bar').toBeGreaterThanOrEqual(bar.y + bar.height - 1);
 });

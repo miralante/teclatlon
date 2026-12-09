@@ -293,7 +293,9 @@
     if (!detailsRow) return;
     SCREENS.forEach(function (id) {
       var screen = document.getElementById(id);
-      if (!screen) return;
+      /* The game screen has a progress bar: its prompt stays where the shared chrome puts it,
+         under the bar (data-suite-instruction in index.html), so it is not moved to the header. */
+      if (!screen || id === 'screenGame') return;
       var el = screen.querySelector('.instruction');
       if (!el) return;
       instructions[id] = { el: el, parent: el.parentNode, next: el.nextSibling };

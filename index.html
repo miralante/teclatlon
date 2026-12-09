@@ -316,7 +316,9 @@
 
     <!-- Screen: game (position, lessons, words, challenge, numbers and dictation) -->
     <section id="screenGame" class="hidden stack screen-body">
-      <p class="instruction" id="gameInstruction"></p>
+      <!-- data-suite-instruction: the shared chrome puts this prompt UNDER the progress bar
+           (header, bar, prompt, body), not in the header's details row. -->
+      <p class="instruction" id="gameInstruction" data-suite-instruction></p>
       <!-- Between blocks of a long round (words game): the round waits for "Seguir". -->
       <div class="row hidden" id="blockPause">
         <button type="button" class="btn" id="btnBlockContinue" data-i18n="wordsBlockContinue">Seguir</button>
