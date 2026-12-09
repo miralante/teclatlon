@@ -10,8 +10,12 @@
 //   - a header mount (data-suite-header) and a footer mount (data-suite-footer);
 //   - the shared script suite-chrome.js and the locale picker are loaded;
 //   - no data-pie-app (the old footer component);
-//   - in an activity or a hub, an .instruction inside a screen carries
-//     data-suite-instruction, so the header moves it out of the body;
+//   - in an activity, the .instruction is written inside <main> (the header moves it out
+//     of the body), and one inside a screen carries data-suite-instruction; an instruction
+//     written outside <main> is not moved, so it is reported; a hub has its instruction in
+//     the body;
+//   - the order of the components is the same on every page: the skip link, the header,
+//     the body (<main>), the footer;
 //   - a <main>, which the skip link leads to; a skip link of the page's own is the
 //     only one and its target exists;
 //   - a subpage's back link sits inside its data-suite-activity block;
@@ -33,8 +37,9 @@
 //   - brand="off" is not allowed: every page draws the shared brand;
 //   - the footer's data-suite-base is the path back to the app root (404.html may
 //     use the site root);
-//   - a page that opts into the body blocks (data-suite-blocks on <body>) has exactly
-//     the blocks its kind lists in BODY_BLOCKS, in order (see the BODY_BLOCKS comment);
+//   - every home, info, error and celebration page declares the body blocks (data-suite-blocks
+//     on <body>) and has exactly the blocks its kind lists in BODY_BLOCKS, in order (see the
+//     BODY_BLOCKS comment);
 //   - a development copy of the landing page (dev/index.html) is a page of the app
 //     too: it is published, so it carries the same shell as the home it mirrors.
 //
@@ -415,10 +420,9 @@ const CELEBRATION_SCREEN = /<main\b[^>]*\bsuite-main\b[\s\S]*?<[a-z]+\b[^>]*\bid
 
 /* THE BODY BLOCKS. The body of a page is made of named blocks, in a fixed order per kind of
    page: each block is a direct child of <main class="suite-main"> marked
-   data-suite-block="<name>". The flag data-suite-blocks on <body> opts a page in. A page
-   without the flag is not checked yet, so each app adopts the structure page by page; once a
-   page has the flag, its blocks must be exactly the ones listed here. The hub is not listed:
-   its structure is still being defined. */
+   data-suite-block="<name>". Every page of a kind listed here must carry the flag
+   data-suite-blocks on <body>, and its blocks must be exactly the ones listed, in order (see
+   bodyBlocksProblems). The hub is not listed: its structure is still being defined. */
 const BODY_BLOCKS = {
   home: ['catalogue'],
   info: ['content'],
@@ -457,10 +461,18 @@ function mainBlocks(html) {
   return names;
 }
 
-/* The body-block problems of one page: none when the page has not opted in or conforms. */
+/* The body-block problems of one page. A page of a kind that has body blocks must declare them:
+   the structure of each type is kept in every page of that type. The hub has no block structure
+   yet, so a hub that declares blocks is reported. */
 function bodyBlocksProblems(html, kind) {
   const tag = html.match(/<body\b([^>]*)>/);
-  if (!tag || attrOf(tag[1], 'data-suite-blocks') === null) return [];
+  if (!tag || attrOf(tag[1], 'data-suite-blocks') === null) {
+    if (BODY_BLOCKS[kind]) {
+      return ['body blocks: ' + (kind === 'info' ? 'an' : 'a') + ' ' + kind + ' page must declare data-suite-blocks on <body> and hold [' +
+        BODY_BLOCKS[kind].join(', ') + '] as direct children of <main>'];
+    }
+    return [];
+  }
   const required = BODY_BLOCKS[kind];
   if (!required) return ['body blocks: kind "' + kind + '" has no body blocks defined (data-suite-blocks)'];
   const found = mainBlocks(html);
@@ -555,6 +567,57 @@ function instructionProblems(html, kind) {
   return unmarked ? [unmarked + ' instruction(s) inside a screen without data-suite-instruction: they stay in the body'] : [];
 }
 
+/* An activity's instruction is moved out of the body by the shared header only when it is
+   written inside <main> (as a direct child, or, inside a screen, marked data-suite-instruction).
+   An .instruction written outside <main> is not moved, so it does not sit where the header
+   expects it: it is reported. Instructions that the code draws at run time are not written in
+   the page, so they are not counted here (the smoke checks them in the browser). */
+function activityInstructionProblems(html, kind) {
+  if (kind !== 'activity') return [];
+  const markup = html.replace(/<script\b[\s\S]*?<\/script>|<svg\b[\s\S]*?<\/svg>/g, '');
+  const stack = [];
+  let outside = 0;
+  for (const m of markup.matchAll(/<(\/?)([a-zA-Z][\w-]*)\b([^>]*)>/g)) {
+    const tag = m[2].toLowerCase();
+    if (m[1]) {
+      const open = stack.lastIndexOf(tag);
+      if (open !== -1) stack.length = open;
+      continue;
+    }
+    if (/\bclass="(?:[^"]*\s)?instruction(?:\s[^"]*)?"/.test(m[3]) && !stack.includes('main')) outside += 1;
+    if (!VOID_TAGS.has(tag) && !/\/\s*$/.test(m[3])) stack.push(tag);
+  }
+  return outside
+    ? [outside + ' instruction(s) written outside <main>: the shared header moves only the ones inside it, so write the instruction as a direct child of <main>']
+    : [];
+}
+
+/* THE ORDER OF THE PAGE. Every page of the suite has its components in the same order: the
+   skip link (when the page writes its own), the shared header, the body (<main>), the shared
+   footer. Read from the markup, without comments and scripts. Every kind follows it. */
+function pageOrderProblems(html) {
+  const markup = html.replace(/<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>/g, '');
+  const at = (re) => {
+    const m = markup.match(re);
+    return m ? m.index : -1;
+  };
+  const skipAt = at(/<a\b[^>]*\bclass="[^"]*\bskip-link\b/);
+  const headerAt = at(/<[a-z]+\b[^>]*\bdata-suite-header\b/);
+  const mainAt = at(/<main\b/);
+  const footerAt = at(/<[a-z]+\b[^>]*\bdata-suite-footer\b/);
+  const out = [];
+  if (skipAt !== -1 && headerAt !== -1 && skipAt > headerAt) {
+    out.push('the skip link comes after the header: the order is skip link, header, body, footer');
+  }
+  if (headerAt !== -1 && mainAt !== -1 && headerAt > mainAt) {
+    out.push('the header comes after <main>: the order is skip link, header, body, footer');
+  }
+  if (footerAt !== -1 && mainAt !== -1 && footerAt < mainAt) {
+    out.push('the footer comes before <main>: the order is skip link, header, body, footer');
+  }
+  return out;
+}
+
 /* Returns the list of problems of one page, empty when it conforms. `isActivity(slug, folder)`
    tells whether the app lists the folder `slug` somewhere outside `folder` itself. */
 function pageProblems(file, appRoot, appName, isActivity = () => false) {
@@ -617,6 +680,8 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
   out.push(...skipLinkProblems(clean));
   out.push(...mainIdProblems(clean, kind));
   out.push(...instructionProblems(clean, kind));
+  out.push(...activityInstructionProblems(clean, kind));
+  out.push(...pageOrderProblems(clean));
   out.push(...shellProblems(clean, kind, appName));
   out.push(...headerElementProblems(clean));
   out.push(...bodyBlocksProblems(html, kind));
