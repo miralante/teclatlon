@@ -157,32 +157,46 @@
     var li = document.createElement('li');
     li.className = 'notebook-item';
     var done = !!S.state.completed[key];
-    var nameEl = document.createElement('span');
-    nameEl.className = 'notebook-name';
-    nameEl.textContent = name;
+    var nameEl = null;
+    if (name) {
+      nameEl = document.createElement('span');
+      nameEl.className = 'notebook-name';
+      nameEl.textContent = name;
+    }
     var statusEl = document.createElement('span');
     statusEl.className = 'notebook-status ' + (done ? 'is-done' : 'is-pending');
     statusEl.textContent = done ? App.i18n.t('carnetDone') : App.i18n.t('carnetPending');
     var starsEl = document.createElement('span');
     starsEl.className = 'notebook-stars';
     starsEl.textContent = '⭐ ' + starsFor(key);
-    li.appendChild(nameEl);
+    if (nameEl) li.appendChild(nameEl);
     li.appendChild(statusEl);
     li.appendChild(starsEl);
     return li;
   }
 
-  function carnetSection(title, items) {
+  /* One group per menu card. `parts` is a list of { title, items }: a part
+     with a title (a lesson block) gets its own heading, a part without one
+     is just its list. */
+  function carnetGroup(title, parts) {
     var section = document.createElement('section');
     section.className = 'notebook-section';
     var heading = document.createElement('h3');
     heading.className = 'notebook-section-title';
     heading.textContent = title;
-    var list = document.createElement('ul');
-    list.className = 'notebook-list';
-    items.forEach(function (it) { list.appendChild(carnetItem(it.name, it.key)); });
     section.appendChild(heading);
-    section.appendChild(list);
+    parts.forEach(function (part) {
+      if (part.title) {
+        var sub = document.createElement('h4');
+        sub.className = 'notebook-block-title';
+        sub.textContent = part.title;
+        section.appendChild(sub);
+      }
+      var list = document.createElement('ul');
+      list.className = 'notebook-list';
+      part.items.forEach(function (it) { list.appendChild(carnetItem(it.name, it.key)); });
+      section.appendChild(list);
+    });
     return section;
   }
 
@@ -196,40 +210,44 @@
       if (S.state.completed[key]) done += 1;
     }
 
-    /* Lessons, under the same block titles as Paso a paso. */
+    function row(name, key) {
+      count(key);
+      return { name: name, key: key };
+    }
+
+    /* One group per menu card, in the menu's own order (the cards are read
+       from the DOM), so each card's stars sit where the card is. Free writing
+       gives no star and has no end, so it has no group here. */
     var byId = {};
     T.lessons().forEach(function (l) { byId[l.id] = l; });
     var blocks = DATA.lessonBlocks[App.i18n.locale()] || DATA.lessonBlocks.es;
-    blocks.forEach(function (block) {
-      var items = [];
-      block.lessons.forEach(function (id) {
-        if (!byId[id]) return;
-        count(id);
-        items.push({ name: byId[id].title, key: id });
-      });
-      container.appendChild(carnetSection(block.title, items));
+    $$('#gameMenu .mode-card').forEach(function (card) {
+      var mode = card.dataset.mode;
+      var title = card.querySelector('.name').textContent;
+      if (mode === 'free') return;
+      if (mode === 'lessons') {
+        /* Paso a paso: its lessons under the same block titles. */
+        var parts = blocks.map(function (block) {
+          var items = [];
+          block.lessons.forEach(function (id) {
+            if (byId[id]) items.push(row(byId[id].title, id));
+          });
+          /* A block of one lesson (Frases cortas, Mayúsculas...) would repeat
+             its name as heading and row, so it has no heading of its own. */
+          return { title: block.lessons.length > 1 ? block.title : null, items: items };
+        });
+        container.appendChild(carnetGroup(title, parts));
+      } else if (mode === 'templates') {
+        /* Textos reales: one star per text. */
+        var texts = T.templates().map(function (p) {
+          return row(p.title, 'template_' + p.id);
+        });
+        container.appendChild(carnetGroup(title, [{ items: texts }]));
+      } else {
+        /* A mode is one activity: its row sits under the card's title. */
+        container.appendChild(carnetGroup(title, [{ items: [row(null, mode)] }]));
+      }
     });
-
-    /* Modes that give a star. Free writing gives none. */
-    var modes = [
-      ['placement', 'modePlacementName'],
-      ['allKeys', 'modeAllKeysName'],
-      ['words', 'modeWordsName'],
-      ['numbers', 'modeNumbersName'],
-      ['dictation', 'modeDictationName']
-    ];
-    var modeItems = modes.map(function (m) {
-      count(m[0]);
-      return { name: App.i18n.t(m[1]), key: m[0] };
-    });
-    container.appendChild(carnetSection(App.i18n.t('carnetSectionModes'), modeItems));
-
-    /* Real texts: one star each. */
-    var templateItems = T.templates().map(function (p) {
-      count('template_' + p.id);
-      return { name: p.title, key: 'template_' + p.id };
-    });
-    container.appendChild(carnetSection(App.i18n.t('carnetSectionTemplates'), templateItems));
 
     $('#carnetSummary').textContent = App.i18n.t('carnetSummary')
       .replace('{stars}', S.state.stars)

@@ -47,6 +47,18 @@ test('an old save with no star counter counts each completed activity as one sta
   await expect(first.locator('.notebook-stars')).toHaveText('⭐ 1');
 });
 
+test('the groups follow the menu cards, and the stars of a mode sit under its card', async ({ page }) => {
+  await openWith(page, { stars: 2, completed: { placement: true, l1: true }, starsBy: { placement: 2, l1: 1 }, achievements: {}, options: {}, goal: {}, name: '' });
+  /* Free writing has no star, so it has no group; every other card does. */
+  const menuNames = await page.locator('#gameMenu .mode-card:not([data-mode="free"]) .name').allTextContents();
+  await page.locator('#btnCarnet').click();
+  await expect(page.locator('#carnetList .notebook-section-title')).toHaveText(menuNames);
+  const placement = page.locator('#carnetList .notebook-section').first();
+  await expect(placement.locator('.notebook-section-title')).toHaveText(menuNames[0]);
+  await expect(placement.locator('.notebook-status')).toHaveText('Hecha');
+  await expect(placement.locator('.notebook-stars')).toHaveText('⭐ 2');
+});
+
 test('the back button returns to the menu', async ({ page }) => {
   await openWith(page, { stars: 0, completed: {}, starsBy: {}, achievements: {}, options: {}, goal: {}, name: '' });
   await page.locator('#btnCarnet').click();

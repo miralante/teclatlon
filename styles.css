@@ -407,6 +407,7 @@ html[data-app-blocked="mobile"] .container { display: none !important; }
 
 .notebook-section { margin-bottom: 1.25rem; }
 .notebook-section-title { font-size: var(--text-lg, 1.25rem); margin: 0 0 0.5rem; }
+.notebook-block-title { font-size: var(--text-large); margin: 0.75rem 0 0.5rem; }
 .notebook-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .notebook-item {
   display: grid;

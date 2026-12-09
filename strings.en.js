@@ -66,8 +66,6 @@
     "carnetOpenAria": "My star notebook",
     "carnetTitle": "My star notebook",
     "carnetSummary": "Stars: {stars} · Done: {done}",
-    "carnetSectionModes": "Modes",
-    "carnetSectionTemplates": "Real texts",
     "carnetDone": "Done",
     "carnetPending": "To do",
     "lessonsInstruction": "Finish a lesson to unlock the next one.",

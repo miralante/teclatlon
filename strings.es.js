@@ -66,8 +66,6 @@
     "carnetOpenAria": "Mi cuaderno de estrellas",
     "carnetTitle": "Mi cuaderno de estrellas",
     "carnetSummary": "Estrellas: {stars} · Hechas: {done}",
-    "carnetSectionModes": "Modos",
-    "carnetSectionTemplates": "Textos reales",
     "carnetDone": "Hecha",
     "carnetPending": "Pendiente",
     "lessonsInstruction": "Termina una lección para abrir la siguiente.",
