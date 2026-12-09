@@ -490,9 +490,9 @@ function bodyFlow(html) {
   return tag ? attrOf(tag[1], 'data-suite-flow') : null;
 }
 
-/* THE MAIN OF A HOME, A HUB AND AN ACTIVITY. Those three kinds name their <main> the same way:
+/* THE MAIN OF A HOME, A HUB, AN ACTIVITY, A 404 AND A CELEBRATION. Those kinds name their <main> the same way:
    id="content", and the page's own skip link leads to it. The other kinds are not read here. */
-const MAIN_ID_KINDS = ['home', 'hub', 'activity'];
+const MAIN_ID_KINDS = ['home', 'hub', 'activity', 'error', 'celebration'];
 const MAIN_ID = 'content';
 
 function mainIdProblems(html, kind) {
