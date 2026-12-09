@@ -19,6 +19,8 @@
 //     header draws in the middle of its row), and the block carries a title;
 //   - every activity block declares its icon (data-suite-icon), so no title is drawn
 //     without one, whatever the translation writes in the heading;
+//   - the home card of an activity and the activity's header draw the same picture
+//     (the same image file, or the same svg), so one activity has one picture;
 //   - the heading of the activity block is not the app's name: it names the activity;
 //   - the details row (the greeting or tagline under the brand) belongs to the
 //     home page, so no other page carries one;
@@ -651,6 +653,71 @@ function appId(appRoot) {
   return path.basename(path.resolve(appRoot));
 }
 
+/* The picture of an activity is one picture in the suite: the card on the home page
+   and the icon the activity's header draws are the same. The header draws the leading
+   emoji of its title when the title carries one, and data-suite-icon otherwise
+   (suite-chrome.js). Entities are decoded first, so an svg written in data-suite-icon
+   (&lt;svg …&gt;) compares with the same svg written in the card. */
+const LEADING_EMOJI = /^\s*((?:\p{Extended_Pictographic}|[0-9#*]️?⃣)(?:️|⃣|\p{Emoji_Modifier}|‍\p{Extended_Pictographic}|\p{Extended_Pictographic})*)/u;
+
+function decodeEntities(text) {
+  return String(text)
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&');
+}
+
+/* The comparable form of a picture. An image is its file (resolved from the page it is
+   written in, so "assets/img/x.svg" and "../../assets/img/x.svg" name the same file);
+   a drawing (an svg) or a text is its markup, with entities decoded, spaces and quote
+   styles and the emoji variation selector removed. */
+function pictureKey(markup, baseDir) {
+  const img = String(markup).match(/<img\b[^>]*\bsrc="([^"]+)"/);
+  if (img) return 'file:' + path.resolve(baseDir, img[1]);
+  return 'markup:' + decodeEntities(markup).replace(/\s+/g, '').replace(/'/g, '"').replace(/️/g, '');
+}
+
+function describePicture(markup) {
+  const text = decodeEntities(markup).trim();
+  if (/<img\b/.test(text)) return 'an image';
+  return text.startsWith('<') ? 'an svg' : `"${text}"`;
+}
+
+/* Every activity card on the home page draws the picture its activity header draws.
+   Pages without a card, a block or an icon are left to the other rules. */
+function iconProblems(appRoot) {
+  const home = path.join(appRoot, 'index.html');
+  if (!fs.existsSync(home)) return [];
+  const html = stripComments(fs.readFileSync(home, 'utf8'));
+  const out = [];
+  const card = /<a\b[^>]*\bhref="(tools\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
+  let m;
+  while ((m = card.exec(html)) !== null) {
+    const picto = m[2].match(/<span\b[^>]*\bclass="picto"[^>]*>([\s\S]*?)<\/span>/);
+    const activityPage = path.join(appRoot, m[1], 'index.html');
+    if (!picto || !fs.existsSync(activityPage)) continue;
+    const page = stripComments(fs.readFileSync(activityPage, 'utf8'));
+    const block = activityBlock(page);
+    if (!block) continue;
+    const tag = mountTag(page, 'data-suite-activity');
+    const declared = tag === null ? null : attrOf(tag, 'data-suite-icon');
+    const heading = (block.match(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/) || [])[1] || '';
+    /* The header draws, in this order (suite-chrome.js hasOwnIcon): a picture written
+       in the heading, the leading emoji of its text, and data-suite-icon. */
+    const own = heading.match(/<img\b[^>]*>|<svg\b[\s\S]*?<\/svg>/);
+    const lead = decodeEntities(heading.replace(/<[^>]+>/g, '')).match(LEADING_EMOJI);
+    const drawn = own ? own[0] : lead ? lead[1] : declared;
+    if (!drawn) continue;
+    const headerBase = path.dirname(activityPage);
+    if (pictureKey(picto[1], appRoot) !== pictureKey(drawn, headerBase)) {
+      out.push({
+        rel: 'index.html',
+        why: `the card of ${m[1]} draws ${describePicture(picto[1])} but its activity header draws ${describePicture(drawn)}`,
+      });
+    }
+  }
+  return out;
+}
+
 /* Audits every page of one app. Returns { pages, problems: [{ rel, why }] }. */
 function auditApp(appRoot, appName) {
   const name = appName || appId(appRoot);
@@ -672,6 +739,7 @@ function auditApp(appRoot, appName) {
     const why = pageProblems(file, appRoot, name, isActivity);
     if (why.length) problems.push({ rel, why: why.join('; ') });
   }
+  problems.push(...iconProblems(appRoot));
   return { pages, problems };
 }
 
