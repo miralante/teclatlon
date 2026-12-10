@@ -6,16 +6,11 @@
 :root {
   /* Base colors — accessible light theme */
   --color-bg: #FAF7F2;
-  --color-surface: #FFFFFF;
-  --color-text: #1A1A2E;
-  --color-text-soft: #4A4A68;
   --color-border: #D8D2C8;
 
   /* Accent + hand/finger palette (used to color the visual keyboard by
      hand or by finger; --accent also doubles as the primary UI
      accent for buttons, links and focus states). */
-  --accent: #1B6CA8;         /* blue — UI accent (buttons, links, focus) */
-  --accent-soft: #E3EEF6;
   /* The left hand has its own pair of tokens, even though it starts out
      with the same values as the accent. The accent is the colour of the
      interface; this pair is the colour of the hand. Keeping them apart
@@ -27,7 +22,6 @@
      acentos son oscuros y el texto va en blanco; en oscuro y contraste
      los acentos se aclaran para destacar sobre el fondo, así que el
      texto tiene que volverse oscuro o blanco sería ilegible. */
-  --color-on-accent: #FFFFFF;
   --color-on-success: #FFFFFF;
   --color-hand-right: #2E7D32;   /* green — right hand / index fingers */
   --color-hand-right-soft: #E6F2E6;
@@ -39,8 +33,6 @@
   --color-finger-pinky-soft: #F7E8EE;
 
   /* Feedback */
-  --color-success: #2E7D32;
-  --color-success-soft: #E6F2E6;
   --color-encourage: #C05621;        /* never an aggressive red for mistakes */
   --color-encourage-soft: #F9EBE2;
   --color-star: #B8860B;
@@ -62,14 +54,7 @@
 
   /* Theme defaults — overridden by [data-theme="dark"] / [data-theme="contrast"] */
   --color-bg: #FAF7F2;
-  --color-surface: #FFFFFF;
-  --color-text: #1A1A2E;
-  --color-text-soft: #4A4A68;
   --color-border: #D8D2C8;
-  --accent: #1B6CA8;
-  --accent-soft: #E3EEF6;
-  --color-success: #2E7D32;
-  --color-success-soft: #E6F2E6;
   --color-encourage: #C05621;
   --color-encourage-soft: #F9EBE2;
   --color-shadow: rgba(26, 26, 46, 0.12);
@@ -78,20 +63,13 @@
 /* -------- Dark theme -------- */
 [data-theme="dark"] {
   --color-bg: #14161E;
-  --color-surface: #1E2230;
-  --color-text: #F2F0EA;
-  --color-text-soft: #B3B0C8;
   --color-border: #2E3346;
-  --accent: #6BB4F2;
-  --accent-soft: #19354D;
   /* The left hand follows the accent in this theme (light blue on the
      dark keyboard), so both pairs stay in step. */
   --color-hand-left: #6BB4F2;
   --color-hand-left-soft: #19354D;
   /* Sobre el azul claro y el verde claro hace falta texto oscuro. */
-  --color-on-accent: #14161E;
   --color-on-success: #14161E;
-  --color-success: #7BD389;
   --color-success-soft: #1E2A20;
   --color-encourage: #F2B07A;
   --color-encourage-soft: #2E2418;
@@ -126,10 +104,7 @@
   --color-text: #FFFFFF;
   --color-text-soft: #FFFFFF;
   --color-border: #FFFFFF;
-  --accent: #FFFF00;
-  --accent-soft: #000000;
   /* Amarillo y verde puro: cualquier texto claro desaparece. */
-  --color-on-accent: #000000;
   --color-on-success: #000000;
   --color-success: #00FF66;
   --color-success-soft: #000000;

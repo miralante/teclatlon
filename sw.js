@@ -5,7 +5,7 @@
    and bump VERSION so the activate step purges the old cache.
    See CI-CD.md §"Cache contract" for the full contract.
    ============================================================ */
-var VERSION = 'teclatlon-v257';
+var VERSION = 'teclatlon-v260';
 
 var FILES = [
   './',
@@ -43,6 +43,8 @@ var FILES = [
   './about/styles.css',
   './about/strings.es.js',
   './about/strings.en.js',
+  './assets/css/suite-base.css',
+  './assets/css/brand.css',
   './assets/css/tokens.css',
   './assets/css/base.css',
   './assets/css/components.css',

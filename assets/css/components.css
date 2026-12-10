@@ -783,58 +783,6 @@ button.blocked {
 }
 /* suite:reward-screen:end */
 
-/* suite:celebrate:begin
-   Apptonomia achievement screen, styles. ONE definition for every suite app.
-   Canonical source: apptonomia/scripts/suite/celebrate.css. Copied byte for byte
-   into each app's shared stylesheet by apptonomia/scripts/suite/sync-suite-blocks.js.
-   Never edit a copy by hand. The achievement is a state of the page: while it is
-   shown, <main> carries .is-celebrating and the activity's own content is hidden. */
-.celebration {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  padding: 2rem 1rem;
-  text-align: center;
-}
-
-.celebration.hidden {
-  display: none;
-}
-
-main.is-celebrating > :not(.celebration) {
-  display: none;
-}
-
-.celebration .emoji {
-  font-size: 80px;
-  line-height: 1;
-}
-
-.celebration .message {
-  font-size: 1.75rem;
-  font-weight: 700;
-  color: var(--color-acierto, var(--color-success, var(--exito, #1f6f43)));
-}
-
-.celebration .goal {
-  max-width: 32rem;
-  font-size: 1.25rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.celebration .goal.hidden {
-  display: none;
-}
-
-.celebration .celebration-more {
-  min-height: 56px;
-  min-width: min(100%, 14rem);
-  font-size: 1.25rem;
-}
-/* suite:celebrate:end */
 
 /* Neutral notice for a new achievement, shown once when an activity finishes. */
 .achievement-notice {

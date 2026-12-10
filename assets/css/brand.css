@@ -1,0 +1,31 @@
+/* ==========================================================================
+   Teclatlon — brand. The only file that sets this app's brand colours.
+   Loads after suite-base.css (the suite template defaults) and before
+   tokens.css. Values are the ones Teclatlon already used; moving them here
+   changes nothing on screen.
+
+   --accent is the interface colour (buttons, links, focus). The hand and
+   finger palette lives in tokens.css, because it colours the keyboard, not
+   the interface.
+   ========================================================================== */
+
+:root {
+  --accent: #1B6CA8;
+  --accent-soft: #E3EEF6;
+  /* Text on the accent: white on the dark blue of the light theme. */
+  --color-on-accent: #FFFFFF;
+}
+
+[data-theme="dark"] {
+  --accent: #6BB4F2;
+  --accent-soft: #19354D;
+  /* The light blue of the dark theme takes dark text. */
+  --color-on-accent: #14161E;
+}
+
+/* High contrast: the accent turns yellow, so the ink goes black. */
+[data-theme="contrast"] {
+  --accent: #FFFF00;
+  --accent-soft: #000000;
+  --color-on-accent: #000000;
+}

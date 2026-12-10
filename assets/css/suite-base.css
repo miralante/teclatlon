@@ -1,0 +1,390 @@
+/* ==========================================================================
+   Suite base stylesheet — the template every app of the suite follows.
+
+   ONE definition, copied byte-for-byte into each app by
+   scripts/suite/sync-suite-base.js (check mode fails on drift). It owns the
+   shared VOCABULARY of design tokens (surfaces, text, feedback, focus,
+   shape, light and dark). It never names a brand colour: an app sets its
+   own colours and images in assets/css/brand.css, which loads AFTER this
+   file, and keeps its own components in its own stylesheets.
+
+   Load order in every app's pages:
+     1. assets/css/suite-base.css   (this file: vocabulary and defaults)
+     2. assets/css/brand.css        (the app's own brand: accent colours)
+     3. the app's own tokens and components (refine, never redefine brand)
+
+   The vocabulary part holds only variables. The one block that paints
+   elements is the achievement screen (suite:celebrate), synced from
+   scripts/suite/celebrate.css: adopting this file adds that screen and
+   changes nothing else in how an app looks.
+   ========================================================================== */
+
+:root {
+  /* Brand slots: defaults only, each app overrides them in brand.css. */
+  --accent: #005A9C;
+  --accent-soft: #E6F0FF;
+  --accent-2: #8A5A00;
+  --accent-2-soft: #F7EFDD;
+  --color-on-accent: #FFFFFF;
+
+  /* Neutral surfaces and text (light). */
+  --color-bg: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #F2F2F2;
+  --color-border: #C9CED3;
+  --color-text: #1A1A2E;
+  --color-text-soft: #4A4A68;
+  --color-text-tenue: #5C5C70;
+
+  /* Feedback: praise and calm only, never a punitive red. */
+  --color-success: #2E7D32;
+  --color-success-soft: #E6F2E6;
+  /* The focus ring is interface: it follows the branding colour of the app
+     (--accent), the same one as the buttons and the header's "← Menú". */
+  --color-focus: var(--accent, #1B6CA8);
+
+  /* Shape and motion. */
+  --radius: 12px;
+  --radius-pill: 999px;
+  --button-min: 48px;
+  --shadow: 0 2px 8px rgba(26, 26, 46, 0.12);
+  --motion-fast: 150ms;
+}
+
+/* Dark theme: data-theme="dark" is what the app's switch sets. The brand
+   slots have their dark values in brand.css; only neutrals and feedback
+   are defined here. */
+[data-theme="dark"] {
+  --color-bg: #14161E;
+  --color-surface: #1E2230;
+  --color-surface-2: #262B3C;
+  --color-border: #39405A;
+  --color-text: #F2F0EA;
+  --color-text-soft: #B3B0C8;
+  --color-text-tenue: #9693AC;
+  --color-success: #7BD389;
+  --color-success-soft: #1E3D24;
+  --color-focus: var(--accent, #6FD0C4);
+  --color-on-accent: #14161E;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* suite:celebrate:begin
+   Apptonomia achievement screen, styles. ONE definition for every suite app.
+   Canonical source: apptonomia/scripts/suite/celebrate.css. Copied byte for byte
+   into each app's shared stylesheet by apptonomia/scripts/suite/sync-suite-blocks.js.
+   Never edit a copy by hand. The achievement is a state of the page: while it is
+   shown, <main> carries .is-celebrating and the activity's own content is hidden. */
+.celebration {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+.celebration.hidden {
+  display: none;
+}
+
+main.is-celebrating > :not(.celebration) {
+  display: none;
+}
+
+.celebration .emoji {
+  font-size: 80px;
+  line-height: 1;
+}
+
+.celebration .message {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--color-acierto, var(--color-success, var(--exito, #1f6f43)));
+}
+
+.celebration .goal {
+  max-width: 32rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.celebration .goal.hidden {
+  display: none;
+}
+
+.celebration .celebration-more {
+  min-height: 56px;
+  min-width: min(100%, 14rem);
+  font-size: 1.25rem;
+}
+/* suite:celebrate:end */
+
+/* suite:answer-round:begin
+   Apptonomia answer round, styles. ONE definition for every suite app.
+   Canonical source: apptonomia/scripts/suite/answer-round.css. The block between
+   the markers is copied byte for byte into each app's shared stylesheet by
+   apptonomia/scripts/suite/sync-suite-blocks.js. Never edit a copy by hand. */
+.btn-got-it {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+button.blocked {
+  opacity: 0.6;
+}
+
+/* Blocks of an activity page: the situation (the problem, its answers, and the help and
+   response of a try) and the response (the message of the try). The help block is the
+   app's explanation zone, hidden with .hidden until a pause shows it. */
+.situation-block,
+.response-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* The help block: the hint, or the explanation after a second miss, with its acknowledgement button. */
+.help-block {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: var(--color-surface, var(--color-superficie, #FFFFFF));
+  border: 3px solid var(--color-border, var(--color-borde, #C9CED3));
+  border-radius: var(--radius, var(--radio, 12px));
+  font-size: var(--texto-base, 20px);
+  line-height: 1.4;
+}
+.help-block > p { margin: 0; flex: 1; }
+
+/* The answers of a round. A right answer keeps its colour (.correcta), a wrong one is marked
+   (.animo) and stays disabled while the hint shows. The names of each app's tokens come first,
+   the suite names and a literal value come last. */
+.btn-option {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: var(--button-min, var(--boton-min, 48px));
+  padding: 14px 24px;
+  border: 3px solid var(--color-border, var(--color-borde, #C9CED3));
+  border-radius: var(--radius, var(--radio, 12px));
+  background: var(--color-surface, var(--color-superficie, #FFFFFF));
+  color: var(--color-text, var(--color-texto, #1A1A2E));
+  font: inherit;
+  font-size: var(--texto-base, 20px);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.btn-option:hover { border-color: var(--accent, #005A9C); }
+.btn-option:focus-visible { outline: 3px solid var(--color-focus, var(--color-foco, var(--accent, #1B6CA8))); outline-offset: 3px; }
+.btn-option.correct {
+  border-color: var(--color-acierto, var(--color-success, #2E7D32));
+  background: var(--color-acierto-suave, var(--color-success-soft, #E6F2E6));
+}
+.btn-option.encourage {
+  border-color: var(--color-animo, var(--accent-2, #8A5A00));
+  background: var(--color-animo-suave, var(--accent-2-soft, #F7EFDD));
+}
+.btn-option:disabled { cursor: default; }
+
+/* The message of a try, in the response zone. The class comes from App.feedback.success
+   (right) or App.feedback.encourage (wrong), in feedback.js. */
+.feedback {
+  min-height: 64px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: var(--texto-grande, 28px);
+  font-weight: 800;
+  text-align: center;
+}
+.feedback.success { color: var(--color-acierto, var(--color-success, #2E7D32)); }
+.feedback.encourage { color: var(--color-animo, var(--accent-2, #8A5A00)); }
+
+/* The phrase of encouragement and the hint of the activity are two different
+   things: the phrase is the gentle nudge, the hint is what to do next. They
+   are written on two lines, and the hint is the one that stands out. The
+   icon the hint carries in the strings is left out, so the two parts are not
+   blurred into one sentence. */
+.feedback-phrase {
+  display: block;
+  font-size: var(--texto-base, 20px);
+  font-weight: 700;
+}
+.feedback-hint {
+  display: block;
+  margin-top: 8px;
+  color: var(--color-texto, #1A1A2E);
+}
+
+/* The praise of a right try and the explanation of the answer are two different
+   things: the praise is the greeting and the explanation is what to take from
+   the answer. When the activity explains the answer, the two are written on two
+   lines and the explanation is the one that stands out. When there is no
+   explanation, the praise alone keeps the big line. */
+.feedback-praise {
+  display: block;
+  font-size: var(--texto-base, 20px);
+  font-weight: 700;
+}
+.feedback-detail {
+  display: block;
+  margin-top: 8px;
+  color: var(--color-texto, #1A1A2E);
+}
+
+/* The one line of a try that has nothing else to say: the praise of a right try
+   or the encouragement of a wrong one, with no explanation or hint. It always takes
+   the big line, whatever wraps it, so the two messages look the same size. */
+.feedback-main {
+  display: block;
+  font-size: var(--texto-grande, 28px);
+  font-weight: 800;
+}
+/* suite:answer-round:end */
+
+/* suite:carousel:begin
+   The explanation carousel, styles. ONE definition for every suite app.
+   Canonical source: apptonomia/scripts/suite/carousel.css. Copied byte for byte
+   into each app's shared stylesheet by apptonomia/scripts/suite/sync-suite-blocks.js.
+   Never edit a copy by hand. The card of one idea at a time, with ← and → under it
+   (doc/es/diseno.md §3.3). */
+/* The carousel arrows keep the plain look: they only move through the slides.
+   The start and end buttons of the activity carry the progress bar's colour. */
+.carousel-controls .btn-secondary {
+  background: var(--color-superficie);
+  color: var(--color-texto);
+  border-color: var(--color-borde);
+}
+
+/* ---- Explanation carousel ----
+   The card that explains one idea at a time, with ← and → under it: a picto
+   or a drawing (.carousel-display, .carousel-figure), its name (.carousel-name),
+   one sentence (.carousel-caption or .gallery-note) and the arrows
+   (.carousel-controls). Every activity that paints its own carousel uses these
+   classes and no copy of them: the arrows sit centred in all of them. What is
+   specific to one card (a month grid, a symbol, a row of balls) gets its own
+   class in the activity's styles.css. The engine (assets/js/activity-flow.js)
+   draws the same arrows. Guarded by scripts/checks/design.js. */
+.carousel-card { border-color: var(--mod-razonamiento-suave); align-items: center; }
+.carousel-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 160px;
+  width: 100%;
+  max-width: 480px;
+  padding: var(--espacio);
+  border: 2px dashed var(--mod-razonamiento-suave);
+  border-radius: var(--radio);
+  background: var(--color-superficie);
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease;
+}
+.carousel-display:active { transform: scale(0.97); }
+.carousel-display:focus-visible { outline: 3px solid var(--mod-razonamiento); outline-offset: 2px; }
+.carousel-figure { font-size: 56px; line-height: 1.1; }
+.carousel-name {
+  font-size: clamp(1.6rem, 5vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--mod-razonamiento);
+}
+.carousel-caption {
+  margin: 0;
+  min-height: 1.2em;
+  font-size: var(--texto-pequeno);
+  color: var(--color-texto);
+  text-align: center;
+}
+.gallery-note {
+  margin: 0;
+  max-width: 480px;
+  font-size: var(--texto-grande);
+  line-height: 1.4;
+  text-align: center;
+}
+.carousel-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--espacio);
+  width: 100%;
+}
+.carousel-controls .btn { min-width: 44px; min-height: 44px; }
+.carousel-controls .btn[disabled] { opacity: 0.4; cursor: not-allowed; }
+.intro-buttons { flex-wrap: wrap; justify-content: center; gap: var(--espacio); }
+/* suite:carousel:end */
+
+/* suite:recall-card:begin
+   The recall card, styles. ONE definition for every suite app.
+   Canonical source: apptonomia/scripts/suite/recall-card.css. Copied byte for byte
+   into each app's shared stylesheet by apptonomia/scripts/suite/sync-suite-blocks.js.
+   Never edit a copy by hand. The card asks one question; its answer stays hidden until
+   the person reveals it (wiring: js/recall-card.js). */
+.recall-card {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius, 12px);
+  box-shadow: var(--shadow);
+  min-height: 280px;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+  color: var(--color-text);
+  touch-action: pan-y;
+  transform: scaleX(1);
+  transition: transform var(--motion-fast, 150ms) ease;
+}
+
+/* The squash: the card closes to a line while its content changes, then opens again. */
+.recall-card.is-flipping { transform: scaleX(0); }
+
+/* The answer has appeared: the border takes the success colour and the card pulses once,
+   barely (at most 3%). */
+.recall-card.is-revealed {
+  border-color: var(--color-success);
+  animation: recall-card-reveal 0.48s ease;
+}
+
+@keyframes recall-card-reveal {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+/* The text of the question or of the answer. */
+.recall-card-text {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--color-text);
+}
+
+.recall-card-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+.recall-card-controls .btn { min-width: 48px; min-height: var(--button-min, 48px); transform: translateZ(0); }
+.recall-card-controls [hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .recall-card, .recall-card.is-revealed { transition: none; animation: none; }
+}
+/* suite:recall-card:end */
