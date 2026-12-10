@@ -786,6 +786,11 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
   out.push(...instructionProblems(clean, kind));
   out.push(...activityInstructionProblems(clean, kind));
   out.push(...pageOrderProblems(clean));
+  /* An activity page carries the star counter in its header, like every other shell page of an
+     app that has one (the same exemption list). */
+  if (kind === 'activity' && !STARS_EXEMPT_APPS.includes(appName) && !/\bdata-suite-stars\b/.test(clean)) {
+    out.push('an activity has no star counter (data-suite-stars) in its header');
+  }
   out.push(...flowBlockProblems(clean, kind, footerMount, appName));
   out.push(...singlePageProblems(clean, kind));
   out.push(...flowButtonProblems(clean));
