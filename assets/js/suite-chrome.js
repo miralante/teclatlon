@@ -25,8 +25,9 @@
                                        the subactivity's name under the title row. Hidden while empty;
                                        the app fills it and unhides it. Pages with no subactivity omit it.)
      <main> ... </main>
-     <div data-suite-flow-block></div>                         (every page but a home page: the
-                                       flow block, the row above the footer. Empty in the markup.)
+     <div data-suite-flow-block></div>                         (every page but a home page and the
+                                       achievement screen: the flow block, the row above the footer.
+                                       Empty in the markup.)
      <footer data-suite-footer
              data-suite-base="./"
              data-suite-contact="hello@apptonomia.uk"></footer>
@@ -631,11 +632,14 @@
     }
     /* A page that is not a home page and does not declare the flow block still gets its menu
        button: the block is made above the footer (or after <main>, on a page with no footer).
-       The checks require the mount in the markup. */
+       The checks require the mount in the markup. The achievement screen (a celebration page,
+       or a celebration activity) has no flow block at all: it is the end of the way. */
     var head = document.querySelector('[data-suite-header]');
     var foot = document.querySelector('[data-suite-footer]');
     var body = document.querySelector('main');
-    if (head && !head.hasAttribute('data-suite-heading') && !document.querySelector('[data-suite-flow-block]')) {
+    var achievement = document.body.getAttribute('data-suite-kind') === 'celebration' ||
+      document.body.getAttribute('data-suite-flow') === 'celebration';
+    if (head && !achievement && !head.hasAttribute('data-suite-heading') && !document.querySelector('[data-suite-flow-block]')) {
       var made = document.createElement('div');
       made.setAttribute('data-suite-flow-block', '');
       if (foot) foot.parentNode.insertBefore(made, foot);

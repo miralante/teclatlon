@@ -20,6 +20,9 @@
 //     a <div>) between <main> and the footer: the shared header fills it with the "← Menú"
 //     button and moves into it the buttons the screen marks (data-suite-flow-button, which
 //     must sit inside <main>). A home page is the menu itself and declares none;
+//   - the achievement screen (a celebration page, or a celebration activity with
+//     data-suite-flow="celebration") has NEITHER a flow block NOR a progress bar, and its
+//     button is not a flow button: it stays in <main> (achievementProblems);
 //   - a <main>, which the skip link leads to; a skip link of the page's own is the
 //     only one and its target exists;
 //   - a subpage names its level above on its flow block (data-suite-up), and the header
@@ -685,8 +688,10 @@ function singlePageProblems(clean, kind) {
    <div data-suite-flow-block></div>. The shared header fills it with the "← Menú" button and moves
    into it the buttons the screen marks (data-suite-flow-button). A home page is the menu itself, so
    it has no flow block. Read from the markup, without comments and scripts. */
-function flowBlockProblems(clean, kind, footerMount, appName) {
+function flowBlockProblems(clean, kind, footerMount, appName, achievement) {
   if (!footerMount || !KINDS.includes(kind)) return [];
+  /* The achievement screen has no flow block: achievementProblems says so. */
+  if (achievement) return [];
   const mounts = clean.match(/<[a-z]+\b[^>]*\bdata-suite-flow-block\b[^>]*>/g) || [];
   if (kind === 'home' && declaresScreens(clean)) {
     /* A single-page app: its home is also the menu of its own activities, which are screens of
@@ -722,6 +727,20 @@ function flowButtonProblems(clean) {
   return [];
 }
 
+/* THE ACHIEVEMENT SCREEN has NEITHER a flow block NOR a progress bar. It is the end of the way:
+   a celebration page (kind celebration) and a celebration activity (flow celebration) are that
+   screen, so they draw no menu row above the footer and no bar under the header. Its button
+   ("A por más") is a plain button in <main>, not a flow button that the header would move.
+   Read from the markup, without comments and scripts. */
+function achievementProblems(clean, kind, flow) {
+  if (kind !== 'celebration' && flow !== 'celebration') return [];
+  const out = [];
+  if (/\bdata-suite-flow-block\b/.test(clean)) out.push('the achievement screen has a flow block (data-suite-flow-block): it has none, the screen is the end of the way');
+  if (/\bdata-suite-flow-button\b/.test(clean)) out.push('the achievement screen marks a flow button (data-suite-flow-button): its button stays in <main>');
+  if (/\bdata-suite-progress\b/.test(clean)) out.push('the achievement screen has a progress bar (data-suite-progress): it has none');
+  return out;
+}
+
 /* Returns the list of problems of one page, empty when it conforms. `isActivity(slug, folder)`
    tells whether the app lists the folder `slug` somewhere outside `folder` itself. */
 function pageProblems(file, appRoot, appName, isActivity = () => false) {
@@ -746,9 +765,6 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
   if (flow === 'celebration' && !CELEBRATION_SCREEN.test(html)) {
     out.push('an activity with the celebration flow has no achievement screen (#app-celebration in <main>)');
   }
-  if (flow === 'celebration' && /data-suite-progress/.test(html)) {
-    out.push('an activity with the celebration flow has a progress bar (data-suite-progress); it has none');
-  }
   /* A hub is a menu: its instruction is in the body, and it has no progress bar (a menu is
      not a sequence). The runtime check of the smoke reads the same two facts. */
   if (kind === 'hub' && !/class="instruction"/.test(html)) out.push('a hub has no instruction (class="instruction") in its body');
@@ -764,6 +780,8 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
   /* From here on the page is read without its comments: a comment that talks about
      a block is not a block. */
   const clean = stripComments(html);
+  const achievement = kind === 'celebration' || flow === 'celebration';
+  out.push(...achievementProblems(clean, kind, flow));
   /* An activity page needs the activity block: the shared header draws the activity
      of the page in the middle of its row, and without the block the header shows
      the brand and nothing else — the activity a reader came for is nowhere on the
@@ -791,7 +809,7 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
   if (kind === 'activity' && !STARS_EXEMPT_APPS.includes(appName) && !/\bdata-suite-stars\b/.test(clean)) {
     out.push('an activity has no star counter (data-suite-stars) in its header');
   }
-  out.push(...flowBlockProblems(clean, kind, footerMount, appName));
+  out.push(...flowBlockProblems(clean, kind, footerMount, appName, achievement));
   out.push(...singlePageProblems(clean, kind));
   out.push(...flowButtonProblems(clean));
   out.push(...shellProblems(clean, kind, appName));

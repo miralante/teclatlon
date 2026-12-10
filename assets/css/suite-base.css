@@ -74,7 +74,15 @@
    Canonical source: apptonomia/scripts/suite/celebrate.css. Copied byte for byte
    into each app's shared stylesheet by apptonomia/scripts/suite/sync-suite-blocks.js.
    Never edit a copy by hand. The achievement is a state of the page: while it is
-   shown, <main> carries .is-celebrating and the activity's own content is hidden. */
+   shown, <main> carries .is-celebrating and the activity's own content is hidden.
+   The achievement screen has NO flow block and NO progress bar: while it shows, <body>
+   carries .is-celebrating and the rows of both are hidden (the menu row and the bar
+   are kept in the DOM, so the app's own steps still find them). */
+body.is-celebrating .suite-chrome-progress,
+body.is-celebrating .suite-chrome-flow {
+  display: none;
+}
+
 .celebration {
   display: flex;
   flex-direction: column;

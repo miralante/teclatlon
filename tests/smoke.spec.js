@@ -4,7 +4,7 @@
 // that belongs to a single app. Every page declares its kind on <body>
 // (data-suite-kind): the home, an info page (about/, legal/), a hub (a menu of
 // activities), an activity, the 404 (error), or the celebration page (celebration/, the
-// achievement screen as a page). The checks follow the kind, so each page
+// achievement screen as a page; it has neither a flow block nor a progress bar). The checks follow the kind, so each page
 // is held to the expectations of its own kind: every page has the three components of the
 // page (header, body, footer) and the parts of the header and the footer; an activity also
 // has the instruction and the progress bars, unless its flow is single or celebration (no
@@ -336,8 +336,10 @@ test('every celebration activity the home lists shows the achievement screen', a
   for (const url of celebrations) {
     await page.goto(url);
     if ((await page.locator('main.suite-main #app-celebration').count()) === 0) failing.push(url);
+    /* The achievement screen has neither a flow block nor a progress bar (no row above the footer, none under the header). */
+    if ((await page.locator('[data-suite-flow-block], .suite-chrome-flow, .suite-chrome-progress').count()) > 0) failing.push(`${url} (flow block or progress bar)`);
   }
-  expect(failing, `${failing.length} celebration activities without the achievement screen`).toEqual([]);
+  expect(failing, `${failing.length} celebration activities do not show the achievement screen alone`).toEqual([]);
 });
 
 test('every hub the home lists has the instruction and no progress bar', async ({ page }) => {
@@ -393,9 +395,11 @@ test('the celebration page is a celebration page, with the components and the ac
   const screen = page.locator('main.suite-main #app-celebration');
   await expect(screen).toBeVisible();
   await expect(screen.locator('.message')).not.toBeEmpty();
-  /* The "A por más" button is moved by the shared header into the flow block above the footer,
-     next to the menu button: it is found there, not inside the achievement screen. */
-  await expect(page.locator('[data-suite-flow-block] .celebration-more')).toHaveCount(1);
+  /* The achievement screen has NEITHER a flow block NOR a progress bar: no row above the footer,
+     and no bar under the header. Its "A por más" button is a plain button inside the screen. */
+  await expect(page.locator('[data-suite-flow-block], .suite-chrome-flow')).toHaveCount(0);
+  await expect(page.locator('[data-suite-progress], .suite-chrome-progress')).toHaveCount(0);
+  await expect(screen.locator('.celebration-more')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
