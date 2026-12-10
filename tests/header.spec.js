@@ -35,8 +35,8 @@ test('an activity shows its title, its instruction and the one menu button', asy
   await expect(page.locator('#screenLessons')).toBeVisible();
   await expect(page.locator('#suiteActivity')).toBeVisible();
   await expect(page.locator('#activityTitle')).toHaveText('Paso a paso');
-  /* The one "← Menú" button of the app, in the header, next to the title. */
-  await expect(page.locator('#suiteActivity #btnBackToMenu')).toBeVisible();
+  /* The one "← Menú" button of the app: the flow block, the row above the footer. */
+  await expect(page.locator('[data-suite-flow-block] #btnBackToMenu')).toBeVisible();
   /* The instruction of the screen is in the header's details row... */
   await expect(page.locator('.suite-chrome-details')).toContainText('Termina una lección');
   /* ...and the greeting of the menu is not on the screen. */
@@ -67,7 +67,7 @@ test('a game shows the mode that is being practised', async ({ page }) => {
   await page.locator('[data-mode="placement"]').click();
   await expect(page.locator('#screenGame')).toBeVisible();
   await expect(page.locator('#activityTitle')).toHaveText('Coloca los dedos');
-  await expect(page.locator('#suiteActivity #btnBackToMenu')).toBeVisible();
+  await expect(page.locator('[data-suite-flow-block] #btnBackToMenu')).toBeVisible();
 });
 
 test('the instruction goes back to its screen when the screen comes back', async ({ page }) => {

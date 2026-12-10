@@ -198,7 +198,6 @@
            screens that are not an activity (the menu and the name screen) the block stays
            hidden: there is nothing above them. -->
       <div class="suite-chrome-activity" data-suite-activity data-suite-icon="⌨️" id="suiteActivity" hidden>
-        <span data-suite-menu-slot="btnBackToMenu"></span>
         <h2 id="activityTitle"></h2>
       </div>
       <!-- The stars and the practice clock move into the shared controls row
@@ -321,7 +320,7 @@
       <p class="instruction" id="gameInstruction" data-suite-instruction></p>
       <!-- Between blocks of a long round (words game): the round waits for "Seguir". -->
       <div class="row hidden" id="blockPause">
-        <button type="button" class="btn" id="btnBlockContinue" data-i18n="wordsBlockContinue">Seguir</button>
+        <button type="button" class="btn" data-suite-flow-button id="btnBlockContinue" data-i18n="wordsBlockContinue">Seguir</button>
       </div>
       <!-- Shared progress bar component (assets/css/components.css). Shown
            by the words and real-text modes (sequence.js), the all-keys
@@ -348,8 +347,8 @@
           <li><span class="dictation-step-number" aria-hidden="true">4</span><span class="dictation-step-text" data-i18n="dictationStepRetry">Si te equivocas, la oyes otra vez.</span></li>
         </ol>
         <div class="dictation-actions">
-          <button type="button" class="btn" id="btnDictationStart" data-i18n="dictationStart">▶ Empezar</button>
-          <button type="button" class="btn btn-secondary" id="btnDictationAgain" data-i18n="dictationAgain" disabled>🔊 Escuchar otra vez</button>
+          <button type="button" class="btn" data-suite-flow-button id="btnDictationStart" data-i18n="dictationStart">▶ Empezar</button>
+          <button type="button" class="btn btn-secondary" data-suite-flow-button id="btnDictationAgain" data-i18n="dictationAgain" disabled>🔊 Escuchar otra vez</button>
         </div>
         <!-- The letter is always on screen. No browser can tell whether
              its own speech is audible, so nothing here may depend on
@@ -374,8 +373,8 @@
         <h3 class="review-title" id="reviewTitle" data-i18n="reviewTitle">Esto es lo que has escrito</h3>
         <ol class="review-lines" id="reviewLines"></ol>
         <div class="row review-actions">
-          <button type="button" class="btn btn-secondary" id="btnReviewRepeat" data-i18n="reviewRepeat">🔁 Repetir este texto</button>
-          <button type="button" class="btn" id="btnReviewDone" data-i18n="reviewDone">⭐ Ver mi logro</button>
+          <button type="button" class="btn btn-secondary" data-suite-flow-button id="btnReviewRepeat" data-i18n="reviewRepeat">🔁 Repetir este texto</button>
+          <button type="button" class="btn" data-suite-flow-button id="btnReviewDone" data-i18n="reviewDone">⭐ Ver mi logro</button>
         </div>
       </section>
       <div class="feedback" id="feedback" aria-live="polite"></div>
@@ -400,11 +399,11 @@
       <p class="instruction" data-i18n="freeInstruction">Escribe lo que quieras y escucha tu texto.</p>
       <textarea id="freeArea" class="free-area" rows="4" spellcheck="false" data-i18n-aria="freeAreaAria" aria-label="Escribe aquí lo que quieras" placeholder="Escribe aquí..."></textarea>
       <div class="dictation-actions free-actions">
-        <button type="button" class="btn btn-secondary" id="btnListenFree" data-i18n="listenTextButton" data-i18n-aria="listenTextAria" aria-label="Escuchar mi texto" disabled>🔊 Escuchar mi texto</button>
+        <button type="button" class="btn btn-secondary" data-suite-flow-button id="btnListenFree" data-i18n="listenTextButton" data-i18n-aria="listenTextAria" aria-label="Escuchar mi texto" disabled>🔊 Escuchar mi texto</button>
         <!-- The button that erases the text: it lived in the top bar of this screen,
              next to the title. The title is in the header now, so the button sits with
              the other action of the text, under it. -->
-        <button type="button" class="btn btn-secondary btn-compact" id="btnClearFree" data-i18n-aria="clearTextAria" aria-label="Borrar el texto">🗑️</button>
+        <button type="button" class="btn btn-secondary btn-compact" data-suite-flow-button id="btnClearFree" data-i18n-aria="clearTextAria" aria-label="Borrar el texto">🗑️</button>
       </div>
       <div class="row guide">
         <div class="hands" id="handsSvgFree" aria-hidden="true"></div>
@@ -421,7 +420,8 @@
         </div>
   </main>
     <div>
-      <footer data-suite-footer data-suite-base="./" data-suite-portal="https://apptonomia.uk/" data-suite-contact="hello@apptonomia.uk"></footer>
+      <div data-suite-flow-block data-suite-menu-id="btnBackToMenu"></div>
+  <footer data-suite-footer data-suite-base="./" data-suite-portal="https://apptonomia.uk/" data-suite-contact="hello@apptonomia.uk"></footer>
     </div>
   </div>
 

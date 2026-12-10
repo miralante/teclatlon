@@ -12,9 +12,9 @@
      </div>
      <div class="suite-chrome-activity" data-suite-activity data-suite-icon="⚖️">   (subpages;
                                        the icon of the activity, the same as its menu card)
-       <a class="back-link" href="../">← Volver</a>   (href: the parent level. The
-                                                        link always goes there; it does
-                                                        not use the browser history)
+       (no back link in the header: the page names its level above on its flow block,
+        <div data-suite-flow-block data-suite-up="../"></div>, and the menu goes there,
+        never through the browser history)
        <h1>Activity title</h1>
      </div>
      <span class="stars" data-suite-stars id="stars">0 ⭐</span> (optional)
@@ -54,8 +54,8 @@
      MENU BUTTON: the "← Menu" button is not in the header. It is the first button of the
      FLOW BLOCK, the row above the footer (see renderFlow below), on every page that is not a
      home page. A home page is the menu itself: it has no flow block and no button.
-     It links up one level: the activity's back link, or the footer's data-suite-base
-     (default "./"), so no page writes the path.
+     It links up one level: the flow block's data-suite-up (the page names its level above),
+     or the footer's data-suite-base (default "./") for a single-page app.
 
      FLOW BLOCK: <div data-suite-flow-block></div> between <main> and the footer. The buttons
      of a screen that the page marks with data-suite-flow-button (inside <main>) are MOVED into
@@ -210,15 +210,9 @@
        of the row. The page keeps the node: it is moved, not copied. */
     var activity = document.querySelector('[data-suite-activity]');
     if (activity) mount.appendChild(activity);
-    var back = activity && activity.querySelector('.back-link');
-    if (back) namedFile(back);
 
     var controls = make('div', 'suite-chrome-controls');
-    /* The "← Menú" button is not drawn here: it sits in the flow block, the row above the
-       footer, with the buttons of the screen (see renderFlow). The page's own back link stays
-       in the page: the app scripts and the checks read its href and its node. It is only
-       hidden, so the reader sees one button, the one in the flow block. */
-    if (back && document.querySelector('[data-suite-flow-block]')) back.hidden = true;
+    /* The "← Menú" button is not drawn here: it sits in the flow block (see renderFlow). */
     /* An app's star counter (data-suite-stars, wherever the app puts it) moves
        into this row, before the settings gear, so the counter and the gear share
        one line on every page. The node is moved, not copied: the app keeps its
@@ -531,12 +525,22 @@
      their ids, listeners and updates. A moved button follows the place it came from: it is hidden
      while that place (or anything around it) is hidden, and it goes when the app removes that place. */
   function renderFlow(mount) {
-    var back = document.querySelector('[data-suite-activity] .back-link');
     var footer = document.querySelector('[data-suite-footer]');
     var root = (footer && footer.getAttribute('data-suite-base')) || './';
     mount.classList.add('suite-chrome-flow');
-    var menu = menuButton(null, back ? back.getAttribute('href') : root);
+    /* The page names the level above it on its flow block (data-suite-up). A page that names
+       none is a single-page app: its screens are the page's own, so its menu goes to the root
+       and App.backStep decides the step first (see the menu's click handler). */
+    var up = mount.getAttribute('data-suite-up');
+    var href = up === null ? root : (/\/$/.test(up) ? up + 'index.html' : up);
+    /* An app can name the menu's id (data-suite-menu-id on the block), for the code and the tests
+       that already use it. */
+    var menu = menuButton(mount.getAttribute('data-suite-menu-id'), href);
     menu.classList.add('btn');
+    /* A single-page app's activity block is shown or hidden by the app's own screens. The menu
+       then follows that block, so it shows only where the block shows (an activity). */
+    var activity = document.querySelector('[data-suite-activity]');
+    if (up === null && activity) menu._suiteOrigin = activity;
     mount.appendChild(menu);
   }
 
@@ -675,17 +679,6 @@
   }
 
   window.App.chrome = { render: render, paintStars: paintStars, menuButton: menuButton };
-
-  /* The back link of a subpage goes one level up. When the reader is inside a step
-     of the page (a practice, a level, a task) that has a level above it on the same
-     page, the page says so with App.backStep: it moves to that level and returns true,
-     and the link does not navigate. It returns false everywhere else, and the link
-     goes to its href as usual. */
-  document.addEventListener('click', function (e) {
-    var link = e.target.closest ? e.target.closest('[data-suite-activity] .back-link') : null;
-    if (!link || typeof window.App.backStep !== 'function') return;
-    if (window.App.backStep()) e.preventDefault();
-  });
 
   /* The script sits at the end of <body>, so the mounts above it already exist and
      the picker is drawn before the deferred locale-picker.js runs. DOMContentLoaded

@@ -22,9 +22,10 @@
 //     must sit inside <main>). A home page is the menu itself and declares none;
 //   - a <main>, which the skip link leads to; a skip link of the page's own is the
 //     only one and its target exists;
-//   - a subpage's back link sits inside its data-suite-activity block;
-//   - an activity page carries that block (the back link and the title the shared
-//     header draws in the middle of its row), and the block carries a title;
+//   - a subpage names its level above on its flow block (data-suite-up), and the header
+//     carries no back link: the flow block draws the one menu button;
+//   - an activity page carries its activity block (the title the shared header draws in
+//     the middle of its row), and the block carries a title;
 //   - every activity block declares its icon (data-suite-icon), so no title is drawn
 //     without one, whatever the translation writes in the heading;
 //   - the home card of an activity and the activity's header draw the same picture
@@ -32,7 +33,7 @@
 //   - the heading of the activity block is not the app's name: it names the activity;
 //   - the details row (the greeting or tagline under the brand) belongs to the
 //     home page, so no other page carries one;
-//   - a subpage's back link leads to the level above it: the target page exists
+//   - a subpage's data-suite-up leads to the level above it: the target page exists
 //     and lists this page's folder (a group hub or the app home), so the button
 //     never skips a level when the reader arrives without a history to return to;
 //   - a header that draws the brand names a logo or mark, and a byline (not
@@ -119,16 +120,10 @@ function activityHeading(html) {
   return m ? m[0] : null;
 }
 
-/* A subpage's back link belongs inside its [data-suite-activity] block: the shared
-   header moves that block into the centre of the header row. A back link written
-   anywhere else stays where the page put it, so the button lands above the header. */
-function backLinkOutsideActivity(html) {
-  const back = html.search(/<a\b[^>]*\bclass="[^"]*\bback-link\b/);
-  if (back === -1) return false;
-  const open = html.search(/<[a-z]+\b[^>]*\bdata-suite-activity\b/);
-  if (open === -1 || open > back) return true;
-  const close = html.indexOf('</div>', open);
-  return close === -1 || back > close;
+/* A subpage names its level above on its flow block (data-suite-up), never with a back link in the
+   page: the header has none, so the reader sees one menu button, the one the flow block draws. */
+function backLinkInPage(html) {
+  return /<a\b[^>]*\bclass="[^"]*\bback-link\b/.test(html);
 }
 
 /* Escapes a string for use inside a RegExp. */
@@ -149,17 +144,17 @@ function listsSlug(text, slug) {
    legal/) is not listed anywhere; its level above is the app home, which needs no
    listing. Returns the problem, or null when the link is fine or there is none. */
 function backLinkProblem(file, html, isActivity) {
-  const tag = html.match(/<a\b([^>]*\bclass="[^"]*\bback-link\b[^"]*"[^>]*)>/);
-  if (!tag) return null;
-  const href = attrOf(tag[1], 'href');
+  const flow = mountTag(html, 'data-suite-flow-block');
+  if (flow === null) return null;
+  const href = attrOf(flow, 'data-suite-up');
   if (!href || href.startsWith('#') || /^[a-z]+:/i.test(href)) return null;
   const clean = href.split(/[?#]/)[0];
   let target = path.resolve(path.dirname(file), clean);
   if (clean === '' || clean.endsWith('/') || (fs.existsSync(target) && fs.statSync(target).isDirectory())) {
     target = path.join(target, 'index.html');
   }
-  if (!fs.existsSync(target)) return 'back link target not found: ' + href;
-  if (path.resolve(target) === path.resolve(file)) return 'back link points to its own page: ' + href;
+  if (!fs.existsSync(target)) return 'data-suite-up target not found: ' + href;
+  if (path.resolve(target) === path.resolve(file)) return 'data-suite-up points to its own page: ' + href;
 
   const slug = path.basename(path.dirname(file));
   if (!isActivity(slug, path.dirname(file))) return null;
@@ -167,7 +162,7 @@ function backLinkProblem(file, html, isActivity) {
   const data = path.join(path.dirname(target), 'data.js');
   if (fs.existsSync(data)) sources.push(data);
   if (!sources.some((f) => listsSlug(fs.readFileSync(f, 'utf8'), slug))) {
-    return 'back link ' + href + ' does not lead to the level above: ' +
+    return 'data-suite-up ' + href + ' does not lead to the level above: ' +
       path.basename(path.dirname(target)) + '/ does not list "' + slug + '"';
   }
   return null;
@@ -629,14 +624,22 @@ function pageOrderProblems(html) {
   return out;
 }
 
+/* Apps whose home page also carries the flow block: a single-page app whose activities are screens
+   of its home page (teclatlon). Any other home page has no flow block. */
+const FLOW_ON_HOME_APPS = ['teclatlon'];
+
 /* THE FLOW BLOCK. Every page that is not a home page has one row above the footer: an empty
    <div data-suite-flow-block></div>. The shared header fills it with the "← Menú" button and moves
    into it the buttons the screen marks (data-suite-flow-button). A home page is the menu itself, so
    it has no flow block. Read from the markup, without comments and scripts. */
-function flowBlockProblems(clean, kind, footerMount) {
+function flowBlockProblems(clean, kind, footerMount, appName) {
   if (!footerMount || !KINDS.includes(kind)) return [];
   const mounts = clean.match(/<[a-z]+\b[^>]*\bdata-suite-flow-block\b[^>]*>/g) || [];
-  if (kind === 'home') {
+  if (kind === 'home' && FLOW_ON_HOME_APPS.includes(appName)) {
+    /* A single-page app: its home is also the menu of its own activities, which are screens of
+       the same page. Those screens use the flow block (one "← Menú", one level up), so the home
+       declares it. The rest of the home rules still apply to it. */
+  } else if (kind === 'home') {
     return mounts.length ? ['a home page has no flow block (data-suite-flow-block): the home is the menu itself'] : [];
   }
   if (mounts.length !== 1) {
@@ -644,6 +647,9 @@ function flowBlockProblems(clean, kind, footerMount) {
   }
   if (!/^<div\b/.test(mounts[0]) || !/<div\b[^>]*\bdata-suite-flow-block\b[^>]*>\s*<\/div>/.test(clean)) {
     return ['the flow block must be an empty <div data-suite-flow-block></div>: the shared header fills it'];
+  }
+  if (['activity', 'info', 'hub'].includes(kind) && attrOf(mounts[0], 'data-suite-up') === null) {
+    return ['a subpage names no level above: its flow block needs data-suite-up="<the folder above>"'];
   }
   return [];
 }
@@ -727,7 +733,7 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
   out.push(...instructionProblems(clean, kind));
   out.push(...activityInstructionProblems(clean, kind));
   out.push(...pageOrderProblems(clean));
-  out.push(...flowBlockProblems(clean, kind, footerMount));
+  out.push(...flowBlockProblems(clean, kind, footerMount, appName));
   out.push(...flowButtonProblems(clean));
   out.push(...shellProblems(clean, kind, appName));
   out.push(...headerElementProblems(clean));
@@ -740,7 +746,7 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
   if (own && own[1].trim().toLowerCase() === String(appName).split('/')[0].toLowerCase()) {
     out.push('the title of the activity block is the app name: it must name the activity');
   }
-  if (backLinkOutsideActivity(clean)) out.push('back link outside its data-suite-activity block');
+  if (backLinkInPage(clean)) out.push('a back link in the page: the level above goes on the flow block (data-suite-up), and the header has none');
   const order = chromeOrderProblem(html, file, appRoot);
   if (order) out.push(order);
   const back = backLinkProblem(file, clean, isActivity);

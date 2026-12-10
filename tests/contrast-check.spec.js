@@ -101,7 +101,9 @@ function measure() {
          ancestry and not by class name: the step list items carry no
          class, so a class filter would quietly drop the very text the
          panel exists to show. */
-      inPanel: !!el.closest('#dictationPanel'),
+      /* The dictation buttons are moved to the flow block (the row above the footer), so
+         they count as the panel when the element they were moved from is in it. */
+      inPanel: !!el.closest('#dictationPanel') || !!(el._suiteOrigin && el._suiteOrigin.closest && el._suiteOrigin.closest('#dictationPanel')),
       text: own.slice(0, 42),
       fg: cs.color,
       bg: `rgb(${Math.round(bg.r)}, ${Math.round(bg.g)}, ${Math.round(bg.b)})`,

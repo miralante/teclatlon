@@ -101,14 +101,14 @@ test.describe('Teclatlon — bloques de palabras y sus estrellas', () => {
     expect(start.slice(1).every((s) => !s.earned)).toBe(true);
 
     // Type until the first block is done: the pause shows and the first star lights.
-    expect(await typeUntil(page, () => page.locator('#blockPause').isVisible(), 400)).toBe(true);
+    expect(await typeUntil(page, () => page.locator('#btnBlockContinue').isVisible(), 400)).toBe(true);
     const paused = await starStates(page);
     expect(paused[0]).toEqual({ earned: true, active: false });
     expect(paused[1]).toEqual({ earned: false, active: true });
 
     // "Seguir" resumes the round; nothing is typed while the pause is up.
     await page.locator('#btnBlockContinue').click();
-    await expect(page.locator('#blockPause')).toBeHidden();
+    await expect(page.locator('#btnBlockContinue')).toBeHidden();
     await expect(page.locator('#targetZone .letter.current')).toHaveCount(1);
 
     // Finish the round: every star is lit when the round ends.

@@ -609,7 +609,7 @@
   var navigation = {
     /** Goes back to the hub card that started the activity. */
     entry: function () {
-      var up = pageHref('.back-link');
+      var up = pageHref('[data-suite-flow-block] .suite-chrome-menu');
       if (up && urlPath(document.referrer) === urlPath(up) && window.history.length > 1) {
         window.history.back();
         return;

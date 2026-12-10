@@ -117,7 +117,6 @@
   }
 
   App.backStep = backStep;
-  $('#btnBackToMenu').addEventListener('click', backStep);
 
   /* Start the activity: the panel has been read, so the first letter is
      asked for now. Deliberately explicit — the person decides when the
