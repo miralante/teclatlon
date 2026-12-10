@@ -97,6 +97,7 @@
       'core.chrome.legal': 'Protección de datos',
       'core.chrome.byline': 'Una app de',
       'core.chrome.menu': '← Menú',
+      'core.chrome.menuAria': 'Volver al menú',
       'core.chrome.skip': 'Ir al contenido'
     },
     en: {
@@ -104,6 +105,7 @@
       'core.chrome.legal': 'Data protection',
       'core.chrome.byline': 'An app by',
       'core.chrome.menu': '← Menu',
+      'core.chrome.menuAria': 'Back to the menu',
       'core.chrome.skip': 'Skip to content'
     }
   };
@@ -129,6 +131,12 @@
     var labels = document.querySelectorAll('[data-suite-label]');
     for (var i = 0; i < labels.length; i++) {
       labels[i].textContent = translate(labels[i].getAttribute('data-suite-label'));
+    }
+    /* A control that shows a picture and needs its name in words (the menu's exit sign)
+       carries data-suite-aria-label: its accessible name is redrawn, its content is not. */
+    var named = document.querySelectorAll('[data-suite-aria-label]');
+    for (var n = 0; n < named.length; n++) {
+      named[n].setAttribute('aria-label', translate(named[n].getAttribute('data-suite-aria-label')));
     }
   }
 
@@ -495,13 +503,17 @@
     }
   }
 
-  /* The one "← Menú" button of the suite, drawn here for every app. With an href it is a link
-     (a page's way up to the level above). Without one it is a button: the app attaches its own
-     handler to its id (a screen's step inside a single-page app). Its label and its target are
-     the template's; its look is the app's own .btn (the caller adds the class), so the menu takes
-     the app's branding like every other button of the suite. */
+  /* The one menu button of the suite, drawn here for every app: a door and an arrow (the exit
+     sign), with its name in words for screen readers (core.chrome.menuAria, redrawn on a locale
+     change). With an href it is a link (a page's way up to the level above). Without one it is a
+     button: the app attaches its own handler to its id (a screen's step inside a single-page app).
+     Its target is the template's; its look is the app's own .btn (the caller adds the class), so
+     the menu takes the app's branding like every other button of the suite. */
+  /* The standard exit sign: an arrow leaving a bracket, drawn in the button's own colour
+     (stroke="currentColor"), so it takes the app's branding and needs no emoji font. */
+  var MENU_ICON = '<svg class="suite-chrome-menu-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h11"/><path d="M10 8l4 4-4 4"/><path d="M16 5h4v14h-4"/></svg>';
   function menuButton(id, href) {
-    var attrs = { 'data-suite-label': 'core.chrome.menu' };
+    var attrs = { 'data-suite-aria-label': 'core.chrome.menuAria' };
     if (id) attrs.id = id;
     var node;
     if (href) {
@@ -516,7 +528,8 @@
       attrs.type = 'button';
       node = make('button', 'suite-chrome-menu', attrs);
     }
-    node.textContent = translate('core.chrome.menu');
+    node.innerHTML = MENU_ICON;
+    node.setAttribute('aria-label', translate('core.chrome.menuAria'));
     return node;
   }
 

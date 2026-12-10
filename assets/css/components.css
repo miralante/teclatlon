@@ -1086,6 +1086,9 @@
    app keeps its colours; the row keeps the menu and the screen's buttons side by side. */
 .suite-chrome-flow > .btn {
   width: auto;
+  /* The menu is a link (<a class="btn">), and a link takes the body's line height, which made it
+     2px taller than the buttons of the row. A button keeps the normal line height: so does the link. */
+  line-height: normal;
 }
 
 /* A moved button is hidden while the screen it came from is hidden (see suite-chrome.js). */
