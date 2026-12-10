@@ -1,0 +1,198 @@
+#!/usr/bin/env node
+// scripts/suite/check-suite-css.js — the stylesheet organisation of the suite.
+//
+// Canonical source. sync-whole-files.js copies it to scripts/checks/check-suite-css.js of
+// every app, so each app checks itself in its own CI with no dependency on apptonomia.
+//
+// On one app's own files it checks:
+//   1. Load order: on every page, assets/css/suite-base.css is the first app stylesheet,
+//      and assets/css/brand.css comes right after it (before tokens, styles, components).
+//   2. Every stylesheet a page links exists.
+//   3. brand.css sets only the brand slots (--accent, --accent-soft, --accent-2,
+//      --accent-2-soft, --color-on-accent), with the theme selectors around them.
+//   4. The template blocks (answer-round, celebrate, carousel, recall-card) are defined
+//      only in suite-base.css, never copied into the app's own stylesheet.
+//   5. The shared components sheet is named components.css (no componentes.css).
+//   6. The service worker precaches suite-base.css and brand.css when the app has them.
+//
+// Usage:
+//   node scripts/checks/check-suite-css.js                 # the app this file sits in (copy)
+//   node scripts/suite/check-suite-css.js --app <dir>      # any app root (canonical)
+//   node scripts/suite/check-suite-css.js --suite          # suite level: sync lists agree
+//
+// Node only, no dependencies. Exit code 1 when any gate fails.
+
+'use strict';
+
+const fs = require('fs');
+const path = require('path');
+
+const SUITE_ROOT = path.resolve(__dirname, '..', '..', '..');
+const DEFAULT_APP_ROOT = path.resolve(__dirname, '..', '..');
+
+const SUITE_BASE = 'assets/css/suite-base.css';
+const BRAND = 'assets/css/brand.css';
+const BRAND_SLOTS = new Set(['--accent', '--accent-soft', '--accent-2', '--accent-2-soft', '--color-on-accent']);
+const TEMPLATE_BLOCKS = ['answer-round', 'celebrate', 'carousel', 'recall-card'];
+const SUITE_APPS = ['calculia', 'memofun', 'routime', 'teclatlon', 'okeymoney', 'ludia', 'sinonimia'];
+const SKIP_DIRS = new Set(['node_modules', '.git', '.claude', '.wrangler', 'graphify-out', 'graphify-out-meta']);
+
+const failures = [];
+const fail = (msg) => failures.push(msg);
+
+function walk(dir, ext, out, root) {
+  let entries;
+  try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch (_) { return out; }
+  for (const e of entries) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      if (!SKIP_DIRS.has(e.name)) walk(full, ext, out, root);
+    } else if (e.name.endsWith(ext)) {
+      out.push(path.relative(root, full).split(path.sep).join('/'));
+    }
+  }
+  return out;
+}
+
+const stripComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
+
+// Local stylesheet hrefs of one page, in document order, as root-relative posix paths.
+function pageStylesheets(root, pageRel, html) {
+  const pageDir = path.posix.dirname(pageRel);
+  const hrefs = [];
+  for (const tag of html.match(/<link\b[^>]*>/gi) || []) {
+    if (!/\brel=["']stylesheet["']/i.test(tag)) continue;
+    const m = tag.match(/\bhref=["']([^"']+)["']/i);
+    if (!m || /^(https?:)?\/\//i.test(m[1])) continue;
+    const clean = m[1].split(/[?#]/)[0];
+    const rel = clean.startsWith('/')
+      ? clean.slice(1)
+      : path.posix.normalize(path.posix.join(pageDir, clean));
+    hrefs.push(rel);
+  }
+  return hrefs;
+}
+
+function checkPages(root, pages) {
+  for (const page of pages) {
+    const html = fs.readFileSync(path.join(root, page), 'utf8');
+    const sheets = pageStylesheets(root, page, html);
+    for (const rel of sheets) {
+      if (!fs.existsSync(path.join(root, rel))) fail(`${page}: links ${rel}, which does not exist`);
+    }
+    const idx = (name) => sheets.indexOf(name);
+    const base = idx(SUITE_BASE);
+    const brand = idx(BRAND);
+    if (base > 0) {
+      fail(`${page}: ${SUITE_BASE} must be the first app stylesheet`);
+    }
+    if (brand !== -1) {
+      const before = sheets.slice(0, brand).filter((s) => s !== SUITE_BASE);
+      if (before.length > 0) fail(`${page}: ${BRAND} must come before ${before.join(', ')}`);
+    }
+  }
+}
+
+function checkBrand(root) {
+  const file = path.join(root, BRAND);
+  if (!fs.existsSync(file)) return;
+  const css = stripComments(fs.readFileSync(file, 'utf8'));
+  for (const body of css.match(/\{[^{}]*\}/g) || []) {
+    for (const decl of body.slice(1, -1).split(';')) {
+      const colon = decl.indexOf(':');
+      if (colon === -1) continue;
+      const prop = decl.slice(0, colon).trim();
+      if (!prop) continue;
+      if (!BRAND_SLOTS.has(prop)) fail(`${BRAND}: sets ${prop}, which is not a brand slot`);
+    }
+  }
+}
+
+function checkTemplateBlocks(root, cssFiles) {
+  if (!fs.existsSync(path.join(root, SUITE_BASE))) return;
+  for (const rel of cssFiles) {
+    if (rel === SUITE_BASE) continue;
+    const css = fs.readFileSync(path.join(root, rel), 'utf8');
+    for (const name of TEMPLATE_BLOCKS) {
+      if (css.includes(`suite:${name}:begin`)) {
+        fail(`${rel}: defines the ${name} block, which belongs in ${SUITE_BASE} (one definition)`);
+      }
+    }
+  }
+}
+
+function checkComponentsName(root) {
+  if (fs.existsSync(path.join(root, 'assets/css/componentes.css'))) {
+    fail('assets/css/componentes.css: the shared components sheet is called components.css');
+  }
+}
+
+function checkServiceWorker(root) {
+  const file = path.join(root, 'sw.js');
+  if (!fs.existsSync(file)) return;
+  const sw = fs.readFileSync(file, 'utf8');
+  for (const rel of [SUITE_BASE, BRAND]) {
+    if (fs.existsSync(path.join(root, rel)) && !sw.includes(rel)) {
+      fail(`sw.js: ${rel} exists but is not precached`);
+    }
+  }
+}
+
+function checkApp(root) {
+  // scripts/ holds tooling pages (downloads, one-off generators), not the served site.
+  const pages = walk(root, '.html', [], root).filter((p) => !p.startsWith('scripts/'));
+  const cssFiles = walk(root, '.css', [], root);
+  checkPages(root, pages);
+  checkBrand(root);
+  checkTemplateBlocks(root, cssFiles);
+  checkComponentsName(root);
+  checkServiceWorker(root);
+}
+
+// Suite level (apptonomia): the two sync lists must name the same adopters, and each
+// adopter must carry its suite-base.css.
+function checkSuite() {
+  const readList = (file, name) => {
+    const text = fs.readFileSync(path.join(__dirname, file), 'utf8');
+    const m = text.match(new RegExp(`const ${name} = \\[([^\\]]*)\\]`));
+    if (!m) { fail(`${file}: ${name} not found`); return null; }
+    return m[1].split(',').map((s) => s.trim().replace(/['"]/g, '')).filter(Boolean).sort();
+  };
+  const targets = readList('sync-suite-base.js', 'TARGETS');
+  const owns = readList('sync-suite-blocks.js', 'TEMPLATE_OWNS');
+  if (targets && owns && targets.join() !== owns.join()) {
+    fail(`sync lists disagree: TARGETS (${targets.join(', ')}) vs TEMPLATE_OWNS (${owns.join(', ')})`);
+  }
+  for (const app of SUITE_APPS) {
+    const hasBase = fs.existsSync(path.join(SUITE_ROOT, app, SUITE_BASE));
+    const inTargets = targets && targets.includes(app);
+    if (hasBase && !inTargets) fail(`${app}: has ${SUITE_BASE} but is not in TARGETS`);
+    if (!hasBase && inTargets) fail(`${app}: is in TARGETS but has no ${SUITE_BASE}`);
+  }
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  if (args.includes('--suite')) {
+    checkSuite();
+    report('suite (sync lists)', failures);
+    return;
+  }
+  const at = args.indexOf('--app');
+  const root = at !== -1 ? path.resolve(args[at + 1]) : DEFAULT_APP_ROOT;
+  checkApp(root);
+  report(path.basename(root), failures);
+}
+
+function report(label, list) {
+  if (list.length === 0) {
+    console.log(`✓ ${label}: stylesheet organisation OK`);
+    process.exitCode = 0;
+    return;
+  }
+  for (const msg of list) console.log(`✗ ${label}: ${msg}`);
+  console.log(`${list.length} problem(s) found in ${label}.`);
+  process.exitCode = 1;
+}
+
+main();
