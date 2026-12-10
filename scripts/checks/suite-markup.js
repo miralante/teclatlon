@@ -399,7 +399,11 @@ function shellProblems(html, kind, appName) {
   if (!/<main\b[^>]*\bclass="[^"]*\bsuite-main\b/.test(html)) out.push('shell: no <main class="suite-main"> (the body)');
   if (kind === 'home') {
     if (!/\bdata-suite-details\b/.test(html)) out.push('shell: home has no details row (data-suite-details: the greeting)');
-    if (!STARS_EXEMPT_APPS.includes(appName) && !/\bdata-suite-stars\b/.test(html)) out.push('shell: home has no star counter (data-suite-stars)');
+  }
+  /* The star counter stays on every shell page of an app that has one. On the home it sits in the
+     details row; on the other kinds it sits directly in the header (the details row is home-only). */
+  if (!STARS_EXEMPT_APPS.includes(appName) && !/\bdata-suite-stars\b/.test(html)) {
+    out.push('shell: ' + kind + ' has no star counter (data-suite-stars) in its header');
   }
   if ((kind === 'info' || kind === 'hub') && !/\bdata-suite-activity\b/.test(html)) {
     out.push('shell: ' + kind + ' has no activity block (data-suite-activity: the back link and the title)');
@@ -624,9 +628,49 @@ function pageOrderProblems(html) {
   return out;
 }
 
-/* Apps whose home page also carries the flow block: a single-page app whose activities are screens
-   of its home page (teclatlon). Any other home page has no flow block. */
-const FLOW_ON_HOME_APPS = ['teclatlon'];
+/* THE SINGLE-PAGE CONTRACT (doc/en/single-page-app.md). A page whose <body> carries
+   data-suite-screens keeps its activities as screens of its own home page. That attribute is the
+   only thing that gives a home the flow block; a home without it has none. */
+function declaresScreens(clean) {
+  const tag = clean.match(/<body\b([^>]*)>/);
+  return !!tag && attrOf(tag[1], 'data-suite-screens') !== null;
+}
+
+/* The single-page contract, read from the markup. With <body data-suite-screens>:
+   - body data-suite-kind is "home": the home is the app's menu, and its screens are the page's own;
+   - each screen is an element with data-suite-screen="<id>" inside <main>; the id "home" is the one
+     visible on load, and every other screen starts hidden and names its parent (data-suite-parent);
+   - the page declares one activity block (data-suite-activity), hidden on the home screen, and one
+     flow block (data-suite-flow-block), which the header fills with "← Menú". */
+function singlePageProblems(clean, kind) {
+  const marked = clean.match(/<[a-z]+\b[^>]*\bdata-suite-screen\b[^>]*>/g) || [];
+  if (!declaresScreens(clean)) {
+    return marked.length ? ['screens (data-suite-screen) need <body data-suite-screens> on the home page'] : [];
+  }
+  const out = [];
+  if (kind !== 'home') out.push('a single-page app is a home page: body data-suite-kind must be "home"');
+  const screens = marked.map(tag => ({ id: attrOf(tag, 'data-suite-screen'), parent: attrOf(tag, 'data-suite-parent'), hidden: /\bhidden\b/.test(tag) }));
+  const ids = screens.map(s => s.id);
+  if (screens.some(s => !s.id)) out.push('a screen (data-suite-screen) has no id');
+  const dup = ids.filter((id, i) => id && ids.indexOf(id) !== i);
+  if (dup.length) out.push('screen ids repeat: ' + [...new Set(dup)].join(', '));
+  const home = screens.filter(s => s.id === 'home');
+  if (home.length !== 1) out.push('a single-page app declares one home screen (data-suite-screen="home"), not ' + home.length);
+  else if (home[0].hidden) out.push('the home screen is hidden on load: it is the one visible screen');
+  for (const s of screens) {
+    if (s.id === 'home' || !s.id) continue;
+    if (!s.hidden) out.push(`screen "${s.id}" is visible on load: every screen but home starts hidden`);
+    if (!s.parent) out.push(`screen "${s.id}" names no parent (data-suite-parent)`);
+    else if (!ids.includes(s.parent)) out.push(`screen "${s.id}" names a parent that is not a screen: "${s.parent}"`);
+  }
+  const activities = clean.match(/<[a-z]+\b[^>]*\bdata-suite-activity\b[^>]*>/g) || [];
+  if (activities.length !== 1) out.push(`a single-page app declares one activity block (data-suite-activity), not ${activities.length}`);
+  else if (!/\bhidden\b/.test(activities[0])) out.push('the activity block is visible on load: it is hidden on the home screen');
+  if (!/\bdata-suite-flow-block\b/.test(clean)) out.push('a single-page app has no flow block (data-suite-flow-block) on its home');
+  return out;
+}
+
+/* Apps whose home page also carries the flow block: a single-page app (see singlePageProblems). */
 
 /* THE FLOW BLOCK. Every page that is not a home page has one row above the footer: an empty
    <div data-suite-flow-block></div>. The shared header fills it with the "← Menú" button and moves
@@ -635,7 +679,7 @@ const FLOW_ON_HOME_APPS = ['teclatlon'];
 function flowBlockProblems(clean, kind, footerMount, appName) {
   if (!footerMount || !KINDS.includes(kind)) return [];
   const mounts = clean.match(/<[a-z]+\b[^>]*\bdata-suite-flow-block\b[^>]*>/g) || [];
-  if (kind === 'home' && FLOW_ON_HOME_APPS.includes(appName)) {
+  if (kind === 'home' && declaresScreens(clean)) {
     /* A single-page app: its home is also the menu of its own activities, which are screens of
        the same page. Those screens use the flow block (one "← Menú", one level up), so the home
        declares it. The rest of the home rules still apply to it. */
@@ -734,6 +778,7 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
   out.push(...activityInstructionProblems(clean, kind));
   out.push(...pageOrderProblems(clean));
   out.push(...flowBlockProblems(clean, kind, footerMount, appName));
+  out.push(...singlePageProblems(clean, kind));
   out.push(...flowButtonProblems(clean));
   out.push(...shellProblems(clean, kind, appName));
   out.push(...headerElementProblems(clean));
