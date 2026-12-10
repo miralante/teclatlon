@@ -425,9 +425,10 @@ const CELEBRATION_SCREEN = /<main\b[^>]*\bsuite-main\b[\s\S]*?<[a-z]+\b[^>]*\bid
    page: each block is a direct child of <main class="suite-main"> marked
    data-suite-block="<name>". Every page of a kind listed here must carry the flag
    data-suite-blocks on <body>, and its blocks must be exactly the ones listed, in order (see
-   bodyBlocksProblems). The hub is not listed: its structure is still being defined. */
+   bodyBlocksProblems). A hub is a menu of activities: its menu is the catalogue block. */
 const BODY_BLOCKS = {
   home: ['catalogue'],
+  hub: ['catalogue'],
   info: ['content'],
   error: ['message', 'way-out'],
   celebration: ['achievement'],
@@ -465,8 +466,8 @@ function mainBlocks(html) {
 }
 
 /* The body-block problems of one page. A page of a kind that has body blocks must declare them:
-   the structure of each type is kept in every page of that type. The hub has no block structure
-   yet, so a hub that declares blocks is reported. */
+   the structure of each type is kept in every page of that type. A kind with no entry in
+   BODY_BLOCKS that declares blocks is reported. */
 function bodyBlocksProblems(html, kind) {
   const tag = html.match(/<body\b([^>]*)>/);
   if (!tag || attrOf(tag[1], 'data-suite-blocks') === null) {
@@ -554,18 +555,26 @@ function skipLinkProblems(html) {
 function instructionProblems(html, kind) {
   if (kind !== 'activity' && kind !== 'hub') return [];
   const markup = html.replace(/<script\b[\s\S]*?<\/script>|<svg\b[\s\S]*?<\/svg>/g, '');
+  /* A data-suite-block container (the catalogue of a hub) is not a screen: an instruction directly
+     inside it is the body's own, so the block is a transparent level. Its stack entry is "block:<tag>". */
+  const name = (entry) => (entry.startsWith('block:') ? entry.slice(6) : entry);
   const stack = [];
   let unmarked = 0;
   for (const m of markup.matchAll(/<(\/?)([a-zA-Z][\w-]*)\b([^>]*)>/g)) {
     const tag = m[2].toLowerCase();
     if (m[1]) {
-      const open = stack.lastIndexOf(tag);
+      let open = -1;
+      for (let i = stack.length - 1; i >= 0; i -= 1) if (name(stack[i]) === tag) { open = i; break; }
       if (open !== -1) stack.length = open;
       continue;
     }
-    if (/\bclass="(?:[^"]*\s)?instruction(?:\s[^"]*)?"/.test(m[3]) && stack.includes('main') &&
-        stack[stack.length - 1] !== 'main' && !/\bdata-suite-instruction\b/.test(m[3])) unmarked += 1;
-    if (!VOID_TAGS.has(tag) && !/\/\s*$/.test(m[3])) stack.push(tag);
+    const top = stack[stack.length - 1];
+    const inScreen = stack.some((e) => name(e) === 'main') && top !== 'main' && !(top && top.startsWith('block:'));
+    if (/\bclass="(?:[^"]*\s)?instruction(?:\s[^"]*)?"/.test(m[3]) && inScreen &&
+        !/\bdata-suite-instruction\b/.test(m[3])) unmarked += 1;
+    if (!VOID_TAGS.has(tag) && !/\/\s*$/.test(m[3])) {
+      stack.push(/\bdata-suite-block="/.test(m[3]) ? 'block:' + tag : tag);
+    }
   }
   return unmarked ? [unmarked + ' instruction(s) inside a screen without data-suite-instruction: they stay in the body'] : [];
 }
