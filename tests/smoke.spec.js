@@ -393,7 +393,9 @@ test('the celebration page is a celebration page, with the components and the ac
   const screen = page.locator('main.suite-main #app-celebration');
   await expect(screen).toBeVisible();
   await expect(screen.locator('.message')).not.toBeEmpty();
-  await expect(screen.locator('.celebration-more')).toHaveCount(1);
+  /* The "A por más" button is moved by the shared header into the flow block above the footer,
+     next to the menu button: it is found there, not inside the achievement screen. */
+  await expect(page.locator('[data-suite-flow-block] .celebration-more')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
@@ -413,4 +415,43 @@ test('the 404 page is an error page, with the components, the error and the way 
   // that was asked for, so a relative link would resolve to another 404.
   await expect(page.locator('main a')).toHaveAttribute('href', '/');
   expect(without404(errors)).toEqual([]);
+});
+
+/* 10. The menu and the flow block. Every page that is not the home has ONE flow block, the row
+   above the footer: its first button is "← Menú", and the screen's own buttons (data-suite-flow-button)
+   are moved into it. The header draws no menu button. The order is main, flow block, footer. */
+test('a page that is not the home draws its menu in the flow block above the footer, not in the header', async ({ page }) => {
+  const urls = [
+    ...(await pagesOfKind(page, 'info', '.suite-chrome-footer a[href]')),
+    ...(await pagesOfKind(page, 'activity', 'main a[href]')),
+  ].slice(0, 12);
+  expect(urls.length).toBeGreaterThan(0);
+  for (const url of urls) {
+    await page.goto(url);
+    const flow = page.locator('[data-suite-flow-block]');
+    await expect(flow).toHaveCount(1);
+    await expect(flow.locator(':scope > .suite-chrome-menu')).toHaveCount(1);
+    await expect(page.locator('.suite-chrome-header .suite-chrome-menu')).toHaveCount(0);
+    await expect(page.locator('main [data-suite-flow-button]')).toHaveCount(0);
+    const order = await page.evaluate(() => {
+      const body = document.querySelector('main');
+      const flowNode = document.querySelector('[data-suite-flow-block]');
+      const footer = document.querySelector('.suite-chrome-footer');
+      const follows = (a, b) => Boolean(a && b && (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING));
+      return { flowAfterBody: follows(body, flowNode), footerAfterFlow: follows(flowNode, footer) };
+    });
+    expect(order, url).toEqual({ flowAfterBody: true, footerAfterFlow: true });
+    /* The menu is the app's own .btn: its fill is the app's brand colour (--accent), as drawn by the
+       page's stylesheets. A probe with background var(--accent) gives the colour the page resolves. */
+    const fill = await page.evaluate(() => {
+      const menu = document.querySelector('[data-suite-flow-block] .btn');
+      const probe = document.createElement('span');
+      probe.style.background = 'var(--accent)';
+      document.body.appendChild(probe);
+      const brand = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return { menu: menu ? getComputedStyle(menu).backgroundColor : null, brand };
+    });
+    expect(fill.menu, url).toBe(fill.brand);
+  }
 });

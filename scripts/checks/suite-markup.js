@@ -15,7 +15,11 @@
 //     written outside <main> is not moved, so it is reported; a hub has its instruction in
 //     the body;
 //   - the order of the components is the same on every page: the skip link, the header,
-//     the body (<main>), the footer;
+//     the body (<main>), the flow block, the footer;
+//   - every page that is not a home page declares ONE empty flow block (data-suite-flow-block,
+//     a <div>) between <main> and the footer: the shared header fills it with the "← Menú"
+//     button and moves into it the buttons the screen marks (data-suite-flow-button, which
+//     must sit inside <main>). A home page is the menu itself and declares none;
 //   - a <main>, which the skip link leads to; a skip link of the page's own is the
 //     only one and its target exists;
 //   - a subpage's back link sits inside its data-suite-activity block;
@@ -615,7 +619,48 @@ function pageOrderProblems(html) {
   if (footerAt !== -1 && mainAt !== -1 && footerAt < mainAt) {
     out.push('the footer comes before <main>: the order is skip link, header, body, footer');
   }
+  const flowAt = at(/<[a-z]+\b[^>]*\bdata-suite-flow-block\b/);
+  if (flowAt !== -1 && mainAt !== -1 && flowAt < mainAt) {
+    out.push('the flow block comes before <main>: the order is skip link, header, body, flow block, footer');
+  }
+  if (flowAt !== -1 && footerAt !== -1 && flowAt > footerAt) {
+    out.push('the flow block comes after the footer: the order is skip link, header, body, flow block, footer');
+  }
   return out;
+}
+
+/* THE FLOW BLOCK. Every page that is not a home page has one row above the footer: an empty
+   <div data-suite-flow-block></div>. The shared header fills it with the "← Menú" button and moves
+   into it the buttons the screen marks (data-suite-flow-button). A home page is the menu itself, so
+   it has no flow block. Read from the markup, without comments and scripts. */
+function flowBlockProblems(clean, kind, footerMount) {
+  if (!footerMount || !KINDS.includes(kind)) return [];
+  const mounts = clean.match(/<[a-z]+\b[^>]*\bdata-suite-flow-block\b[^>]*>/g) || [];
+  if (kind === 'home') {
+    return mounts.length ? ['a home page has no flow block (data-suite-flow-block): the home is the menu itself'] : [];
+  }
+  if (mounts.length !== 1) {
+    return [`a ${kind} page declares ${mounts.length} flow blocks (data-suite-flow-block): it declares one, between <main> and the footer`];
+  }
+  if (!/^<div\b/.test(mounts[0]) || !/<div\b[^>]*\bdata-suite-flow-block\b[^>]*>\s*<\/div>/.test(clean)) {
+    return ['the flow block must be an empty <div data-suite-flow-block></div>: the shared header fills it'];
+  }
+  return [];
+}
+
+/* The buttons the screen marks for the flow block (data-suite-flow-button) are moved by the shared
+   header from <main> only: one written outside <main> is not moved, so it is reported. */
+function flowButtonProblems(clean) {
+  const mainStart = clean.search(/<main\b/);
+  const mainEnd = clean.search(/<\/main>/);
+  const re = /<[a-z]+\b[^>]*\bdata-suite-flow-button\b/g;
+  let m;
+  while ((m = re.exec(clean))) {
+    if (mainStart === -1 || m.index < mainStart || (mainEnd !== -1 && m.index > mainEnd)) {
+      return ['a flow button (data-suite-flow-button) is outside <main>: the flow block moves only the ones inside it'];
+    }
+  }
+  return [];
 }
 
 /* Returns the list of problems of one page, empty when it conforms. `isActivity(slug, folder)`
@@ -682,6 +727,8 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
   out.push(...instructionProblems(clean, kind));
   out.push(...activityInstructionProblems(clean, kind));
   out.push(...pageOrderProblems(clean));
+  out.push(...flowBlockProblems(clean, kind, footerMount));
+  out.push(...flowButtonProblems(clean));
   out.push(...shellProblems(clean, kind, appName));
   out.push(...headerElementProblems(clean));
   out.push(...bodyBlocksProblems(html, kind));
@@ -748,7 +795,9 @@ function describePicture(markup) {
 }
 
 /* Every activity card on the home page draws the picture its activity header draws.
-   Pages without a card, a block or an icon are left to the other rules. */
+   A page of a group hub (its h1 carries data-hub-subtitle-icon) has the hub's title and logo,
+   so its card is compared with the logo beside its subtitle instead. Pages without a card, a
+   block or an icon are left to the other rules. */
 function iconProblems(appRoot) {
   const home = path.join(appRoot, 'index.html');
   if (!fs.existsSync(home)) return [];
@@ -770,7 +819,9 @@ function iconProblems(appRoot) {
        in the heading, the leading emoji of its text, and data-suite-icon. */
     const own = heading.match(/<img\b[^>]*>|<svg\b[\s\S]*?<\/svg>/);
     const lead = decodeEntities(heading.replace(/<[^>]+>/g, '')).match(LEADING_EMOJI);
-    const drawn = own ? own[0] : lead ? lead[1] : declared;
+    const h1Tag = (block.match(/<h[12]\b[^>]*>/) || [])[0] || '';
+    const subtitleLogo = attrOf(h1Tag, 'data-hub-subtitle-icon');
+    const drawn = subtitleLogo ? decodeEntities(subtitleLogo) : own ? own[0] : lead ? lead[1] : declared;
     if (!drawn) continue;
     const headerBase = path.dirname(activityPage);
     if (pictureKey(picto[1], appRoot) !== pictureKey(drawn, headerBase)) {

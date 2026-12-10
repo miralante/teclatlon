@@ -81,9 +81,7 @@
     var l = allLessons[i];
     var unlocked = i === 0 || !!S.state.completed[allLessons[i - 1].id];
     var done = !!S.doneThisSession[l.id];
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'btn-lesson' + (done ? ' done' : '') + (!unlocked ? ' locked' : '');
+    var b = App.buttons.create('btn-lesson' + (done ? ' done' : '') + (!unlocked ? ' locked' : ''));
     var num = document.createElement('span');
     num.className = 'num';
     num.textContent = String(i + 1);
@@ -114,9 +112,7 @@
       /* A template with no line the active keyboard can type cannot be
          finished, so it is shown as unavailable rather than started. */
       var playable = T.templateSteps(p).length > 0;
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'btn-lesson' + (done ? ' done' : '') + (playable ? '' : ' locked');
+      var b = App.buttons.create('btn-lesson' + (done ? ' done' : '') + (playable ? '' : ' locked'));
       var num = document.createElement('span');
       num.className = 'num';
       num.textContent = String(i + 1);

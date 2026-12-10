@@ -4,7 +4,7 @@
     "scripts": {
         "lint": "node scripts/checks/i18n.js && node scripts/checks/check.js && node scripts/checks/check-config.js && npm run lint:markup",
     "test:i18n": "node scripts/checks/i18n.js",
-        "lint:markup": "node scripts/checks/suite-markup.js",
+        "lint:markup": "node scripts/checks/suite-markup.js && node scripts/checks/suite-branding.js",
         "test:ui": "playwright test",
         "test:crawl": "node scripts/browser/ui-smoke.js",
         "test:sw": "node scripts/checks/smoke-sw.js",

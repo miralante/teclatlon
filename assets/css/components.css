@@ -864,15 +864,13 @@ main.is-celebrating > :not(.celebration) {
   padding-block: 4px;
 }
 
-/* The app's own colour, resolved once for the whole header. The filled buttons
-   (the "← Menú" button and the back link) are painted with the brand slot the
-   app sets: --accent, the name the suite uses for it. The ink on that fill is
-   --color-on-accent, so a light accent in the dark theme keeps a dark ink.
-   Both names are English: a token of the app's own palette is named in the
-   language of the code, not in Spanish. An app that sets no brand slot gets a
-   neutral outline button that inherits the page's own ink: never the colour
-   of another app. */
-.suite-chrome-menu,
+/* The app's own colour, resolved once for the header's back link (hidden once the flow block
+   draws the menu). The filled button is painted with the brand slot the app sets: --accent,
+   the name the suite uses for it. The ink on that fill is --color-on-accent, so a light accent
+   in the dark theme keeps a dark ink. Both names are English: a token of the app's own palette
+   is named in the language of the code, not in Spanish. An app that sets no brand slot gets a
+   neutral outline button that inherits the page's own ink: never the colour of another app.
+   The "← Menú" button takes the app's own .btn instead: it paints nothing here. */
 .back-link {
   --suite-brand-fill: var(--accent, transparent);
   --suite-brand-line: var(--accent, currentColor);
@@ -1140,39 +1138,11 @@ main.is-celebrating > :not(.celebration) {
   font-weight: 800;
 }
 
-/* The "← Menú" button (teclatlon's top-bar button, drawn for every suite page). It has the
-   look of the shared back link (.back-link: accent fill, on-accent text), so the header
-   shows one button in one style. Styled here, not through the app's .btn classes. The
-   fill is the app's own colour (--suite-brand-fill, resolved above). */
-.suite-chrome-menu {
-  flex: 0 0 auto;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  /* A compact control, the size of teclatlon's own compact buttons (btn-compact), not the
-     full-size button: an app's --button-min (64px in teclatlon) must not make it tall. */
-  min-height: 36px;
-  padding: 4px 12px;
-  font: inherit;
-  font-size: var(--text-small, var(--texto-pequeno, var(--texto-300, 1rem)));
-  font-weight: 700;
-  color: var(--suite-brand-ink);
-  background: var(--suite-brand-fill);
-  border: 2px solid var(--suite-brand-line);
-  border-radius: var(--radius, var(--radio, 12px));
-  text-decoration: none;
-  cursor: pointer;
-}
-
-/* The page's own back link is hidden once the menu button stands in for it (see suite-chrome.js). */
+/* The "← Menú" button (teclatlon's top-bar button, drawn for every suite page) is the app's own
+   .btn: its colour, size, hover and focus come from the app's branding stylesheet, not from here.
+   The shared block only places it. The page's own back link is hidden once the menu button
+   stands in for it (see suite-chrome.js). */
 .suite-chrome-activity .back-link[hidden] { display: none; }
-
-.suite-chrome-menu:hover { filter: brightness(1.08); }
-
-.suite-chrome-menu:focus-visible {
-  outline: 2px solid var(--suite-brand-line);
-  outline-offset: 3px;
-}
 
 .suite-chrome-footer {
   margin-block-start: 32px;
@@ -1224,7 +1194,8 @@ main.is-celebrating > :not(.celebration) {
    the container already provides them for the header, the body and the footer. */
 .suite-main,
 .suite-chrome-instruction,
-.suite-chrome-progress {
+.suite-chrome-progress,
+.suite-chrome-flow {
   box-sizing: border-box;
   width: 100%;
   max-width: var(--suite-main-max, 100%);
@@ -1236,7 +1207,8 @@ main.is-celebrating > :not(.celebration) {
 
 :where(.container) > .suite-main,
 :where(.container) > .suite-chrome-instruction,
-:where(.container) > .suite-chrome-progress {
+:where(.container) > .suite-chrome-progress,
+:where(.container) > .suite-chrome-flow {
   padding-inline: 0;
 }
 
@@ -1271,6 +1243,32 @@ main.is-celebrating > :not(.celebration) {
 
 .suite-chrome-progress > .progress-bar .progress-fill {
   height: 100%;
+}
+
+/* The flow block: the row above the footer. The "← Menú" button comes first; the buttons of the
+   screen that the page marks (data-suite-flow-button) follow it, moved here by the script. The
+   moved buttons keep their own look; the row only sets their place and the gap between them. */
+.suite-chrome-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--suite-flow-gap, 12px);
+  padding-block: var(--suite-flow-gap, 12px);
+}
+
+.suite-chrome-flow > .suite-chrome-menu {
+  margin-inline-end: auto;
+}
+
+/* The buttons of the row take their size from the row, not from the app's full-width .btn: the
+   app keeps its colours; the row keeps the menu and the screen's buttons side by side. */
+.suite-chrome-flow > .btn {
+  width: auto;
+}
+
+/* A moved button is hidden while the screen it came from is hidden (see suite-chrome.js). */
+.suite-chrome-flow > .suite-chrome-flow-away {
+  display: none !important;
 }
 
 /* The skip link: out of sight above the page until the keyboard reaches it. */
