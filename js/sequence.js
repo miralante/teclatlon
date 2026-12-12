@@ -416,9 +416,8 @@
   function afterFinish(cfg) {
     /* "A por más" gets the app's own action, not the shared default. The
        default of the shared celebration block is to leave the activity the
-       way a multi-page app does: it looks for a ".back-link" and, when
-       there is none, reloads the page. This app has no back link (it is a
-       single page with its own screens), so the reload was what happened:
+       way a multi-page app does, by reloading the page. This app is a
+       single page with its own screens, so the reload was what happened:
        the whole app restarted from the name screen and the practice clock
        — a number that lives in memory, in feedback.js — went back to zero.
        The activity's entry point here is the hub the round was started

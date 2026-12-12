@@ -12,25 +12,7 @@
 }
 
 /* ---- Buttons ---- */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: var(--button-min);
-  min-width: var(--button-min);
-  padding: 12px 28px;
-  border: 3px solid transparent;
-  border-radius: var(--radius);
-  background: var(--accent);
-  color: var(--color-on-accent, #FFFFFF);
-  font-size: var(--text-base);
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.btn:hover { transform: scale(1.03); box-shadow: var(--shadow); }
+/* The button's size and branding are the template's (suite-base.css, .btn). Here: its states. */
 .btn:active { transform: scale(0.98); }
 
 /* Secondary buttons take the progress bar's colour (--accent, the same token as .progress-fill) and the text
@@ -65,54 +47,15 @@
   box-shadow: var(--shadow);
 }
 
-/* Compact progress track: the bar floats without a surrounding box —
-   no background, no border, no border-radius. The fill carries its own
-   rounded end. The explicit width: 100% is required: without it the bar
-   collapses to a line with no width for children to percentage against,
-   so fill width: 29% computes to 0px even though the inline style is set. */
-.progress-bar {
-  position: relative;
-  width: 100%;
-  height: 6px;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  overflow: visible;
-}
-
 /* Anchored to the left edge of the track, as in Calculia: the fill is a
    bar laid over the track, not a block that happens to sit inside it. */
-.progress-fill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  height: 100%;
-  width: 0%;
-  background: var(--accent);
-  background-image: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.18) 0 3px, transparent 3px 6px);
-  border-radius: 3px;
-  transition: width 0.4s ease;
-}
 
 .progress-text {
   display: none;
 }
 
-/* ---- Stars ---- */
-.stars {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--text-base);
-  font-weight: 700;
-  color: var(--color-star);
-}
 
-/* Next goal under the stars counter (stars-engine.js). */
-.stars-goal {
-  display: block;
-  font-size: 0.9em;
-  font-weight: 600;
-}
+
 
 /* ---- Practice clock ---- */
 /* Same shape as .stars, because it sits beside it and is the same kind
@@ -686,28 +629,36 @@
   padding-block: 4px;
 }
 
-/* The app's own colour, resolved once for the header's back link (hidden once the flow block
-   draws the menu). The filled button is painted with the brand slot the app sets: --accent,
-   the name the suite uses for it. The ink on that fill is --color-on-accent, so a light accent
-   in the dark theme keeps a dark ink. Both names are English: a token of the app's own palette
-   is named in the language of the code, not in Spanish. An app that sets no brand slot gets a
-   neutral outline button that inherits the page's own ink: never the colour of another app.
-   The "← Menú" button takes the app's own .btn instead: it paints nothing here. */
-.back-link {
-  --suite-brand-fill: var(--accent, transparent);
-  --suite-brand-line: var(--accent, currentColor);
-  --suite-brand-ink: var(--color-on-accent, currentColor);
-}
-
+/* The brand: the mark or the logo on the left, the name and the byline stacked on its right.
+   The name and the byline are direct children of the brand (there is no wrapper). Without a
+   mark the text takes the whole width. */
 .suite-chrome-brand {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
+  column-gap: 8px;
   min-width: 0;
 }
 
-.suite-chrome-brand-copy {
+.suite-chrome-brand:has(> .suite-chrome-logo, > .suite-chrome-mark) {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.suite-chrome-brand > .suite-chrome-logo,
+.suite-chrome-brand > .suite-chrome-mark {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+
+.suite-chrome-brand > .suite-chrome-name,
+.suite-chrome-brand > .suite-chrome-byline {
+  grid-column: 1;
   min-width: 0;
+}
+
+.suite-chrome-brand:has(> .suite-chrome-logo, > .suite-chrome-mark) > .suite-chrome-name,
+.suite-chrome-brand:has(> .suite-chrome-logo, > .suite-chrome-mark) > .suite-chrome-byline {
+  grid-column: 2;
 }
 
 .suite-chrome-mark {
@@ -717,7 +668,7 @@
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: var(--accent-soft, #e8f3ee);
+  background: var(--accent-soft);
   font-weight: 800;
 }
 
@@ -746,17 +697,12 @@
   font-weight: 700;
 }
 
-/* The subpage's activity block: the back link and the title stay on one row, the title
-   starting right after the back link (the same x on every subpage). It takes the room
-   left over (flex-basis 0), so the stars and the gear keep the first row; a long title
-   wraps inside its own space instead of dropping under the back link. */
+/* The subpage's activity block: the icon and the title on one row. It takes the room left over
+   (flex-basis 0), so the stars and the gear keep the first row; a long title wraps inside its
+   own space instead of dropping under the controls. */
 .suite-chrome-activity {
   display: flex;
-  /* 0 basis: the block takes the room left beside the controls, so a long title wraps on the
-     left inside its own space and the stars and the gear keep the first row. min-width keeps
-     the title from being squeezed to nothing when the row is full. */
   flex: 1 1 0;
-  min-width: min(100%, 12rem);
   flex-wrap: nowrap;
   align-items: center;
   justify-content: flex-start;
@@ -765,14 +711,12 @@
   text-align: start;
 }
 
-.suite-chrome-activity .back-link { flex: none; }
-
 /* The title's icon (data-suite-icon): one size in every app, beside the heading. */
 .suite-chrome-title-icon {
   flex: none;
   display: inline-flex;
   align-items: center;
-  font-size: var(--texto-grande, 1.5rem);
+  font-size: var(--text-large, 1.5rem);
   line-height: 1.2;
   white-space: nowrap;
   font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
@@ -789,41 +733,15 @@
   flex: 1 1 0;
   min-width: 0;
   text-align: start;
-  font-size: var(--texto-grande, 1.5rem);
+  font-size: var(--text-large, 1.5rem);
   line-height: 1.2;
   color: var(--accent, inherit);
   /* The title may start with an emoji (the activity's picto). The text font has no
      colour emoji glyphs, so the emoji fonts are listed after it: otherwise the picto
      can render as a blank square. */
-  font-family: var(--fuente), 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+  font-family: var(--font-text), 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
 }
 
-/* The back link of a subpage: a bordered button, the same in every suite app.
-   Each colour and size comes from the app's tokens; the names after the first
-   one are the older names some apps use, and the last value is the neutral
-   fallback. A tool may still set its own module colour on the title (it loads
-   after this block and wins). */
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--button-min, var(--boton-min, var(--tocable, 44px)));
-  padding: 6px 16px;
-  border-radius: var(--radius, var(--radio, 12px));
-  background: var(--suite-brand-fill);
-  border: 2px solid var(--suite-brand-line);
-  color: var(--suite-brand-ink);
-  font-size: var(--text-small, var(--texto-pequeno, var(--texto-300, 1rem)));
-  font-weight: 700;
-  text-decoration: none;
-}
-
-.back-link:hover { filter: brightness(1.08); }
-
-.back-link:focus-visible {
-  outline: 2px solid var(--suite-brand-line);
-  outline-offset: 3px;
-}
 
 /* The controls come before the details row in the flex order: on a home page the stars
    and the gear stay on the brand's row, and the greeting or tagline takes the row below. */
@@ -857,7 +775,7 @@
   font-size: var(--suite-tagline-size, 18px);
   line-height: 1.35;
   text-align: start;
-  color: var(--suite-tagline-color, var(--color-text-soft, var(--color-texto-suave, var(--texto-secundario, inherit))));
+  color: var(--suite-tagline-color, var(--color-text-soft, inherit));
 }
 
 /* The subtitle of the header (data-suite-subtitle): the name of a subactivity, on its own line
@@ -875,8 +793,8 @@
   font-size: var(--suite-subtitle-size, 1.1rem);
   line-height: 1.3;
   text-align: start;
-  color: var(--suite-subtitle-color, var(--color-text-soft, var(--color-texto-suave, var(--texto-secundario, inherit))));
-  font-family: var(--fuente), 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
+  color: var(--suite-subtitle-color, var(--color-text-soft, inherit));
+  font-family: var(--font-text), 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -913,7 +831,7 @@
 }
 
 .suite-chrome-nav a[aria-current="page"] {
-  background: var(--suite-nav-current, var(--green-light, #eae6fc));
+  background: var(--suite-nav-current, var(--accent-soft));
 }
 
 .suite-chrome-nav a:focus-visible {
@@ -927,6 +845,25 @@
 @media (max-width: 650px) {
   .locale-full { display: none; }
   .locale-short { display: inline; }
+}
+
+/* The star counter and its goal line. They sit in the header controls. The colour is the
+   token --color-star; an app that sets none inherits the text colour. The sizes below
+   are the defaults; the header rules that follow set the counter's size in the bar. */
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: calc(28px * var(--escala-texto, 1));
+  font-weight: 700;
+  color: var(--color-star, inherit);
+}
+
+.stars-goal {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.9em;
+  font-weight: 600;
 }
 
 /* The stars counter in the header: the same size in every app (the star and the number
@@ -945,7 +882,7 @@
   line-height: 1.3;
   white-space: nowrap;
   border-radius: 999px;
-  background: var(--accent-2-soft, var(--acento-2-suave, var(--accent-soft, #F7EFDD)));
+  background: var(--accent-2-soft);
 }
 
 /* The number and the star share the counter's size. The number takes the app's display
@@ -960,16 +897,12 @@
   font-weight: 800;
 }
 
-/* The "← Menú" button (teclatlon's top-bar button, drawn for every suite page) is the app's own
-   .btn: its colour, size, hover and focus come from the app's branding stylesheet, not from here.
-   The shared block only places it. The page's own back link is hidden once the menu button
-   stands in for it (see suite-chrome.js). */
-.suite-chrome-activity .back-link[hidden] { display: none; }
-
+/* The footer: a rule above the links (about, legal, and the contact address when the app has
+   one). The layout is the block's; the rule takes the app's border colour from its tokens. */
 .suite-chrome-footer {
   margin-block-start: 32px;
   padding-block: 16px;
-  border-top: 1px solid var(--color-border, #d7dde0);
+  border-top: 1px solid var(--color-border);
 }
 
 .suite-chrome-links {
@@ -997,12 +930,11 @@
   .suite-chrome-activity h1,
   .suite-chrome-title-icon { font-size: 1.25rem; }
   /* Phones: the brand gives up width (its byline wraps) so the stars and the gear keep
-     the first row. The activity block takes the row below: the back link keeps its
-     size and the title text wraps inside the space that is left beside it. */
+     the first row. The activity block takes the row below, and its title text wraps
+     inside the space that is left beside the icon. */
   .suite-chrome-brand { flex: 1 1 0; }
   .suite-chrome-controls { margin-inline-start: auto; order: 1; }
   .suite-chrome-activity { flex: 1 0 100%; order: 2; flex-wrap: nowrap; justify-content: flex-start; }
-  .suite-chrome-activity .back-link { flex: none; }
   .suite-chrome-activity h1 { flex: 1 1 0; min-width: 0; text-align: start; }
 }
 
@@ -1082,13 +1014,11 @@
   margin-inline-end: auto;
 }
 
-/* The buttons of the row take their size from the row, not from the app's full-width .btn: the
-   app keeps its colours; the row keeps the menu and the screen's buttons side by side. */
+/* The size and the paint of the row's buttons (the menu and the screen's) are the template's .btn
+   in suite-base.css, the same in every app. The row only lets them be as wide as their text,
+   instead of an app's full-width .btn, so they sit side by side. */
 .suite-chrome-flow > .btn {
   width: auto;
-  /* The menu is a link (<a class="btn">), and a link takes the body's line height, which made it
-     2px taller than the buttons of the row. A button keeps the normal line height: so does the link. */
-  line-height: normal;
 }
 
 /* A moved button is hidden while the screen it came from is hidden (see suite-chrome.js). */
@@ -1096,29 +1026,8 @@
   display: none !important;
 }
 
-/* The skip link: out of sight above the page until the keyboard reaches it. */
-.suite-chrome-skip {
-  position: fixed;
-  z-index: 1000;
-  inset-block-start: 8px;
-  inset-inline-start: 8px;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 6px 16px;
-  border-radius: var(--radius, var(--radio, 12px));
-  background: var(--accent, #1a1a1a);
-  color: var(--color-on-accent, #fff);
-  font-weight: 700;
-  text-decoration: none;
-  transform: translateY(-200%);
-}
-
-.suite-chrome-skip:focus {
-  transform: none;
-  outline: 3px solid var(--accent, #1a1a1a);
-  outline-offset: 2px;
-}
+/* The skip link's geometry and colour live in the shared template (suite-base.css), since it
+   sits outside the header. suite-chrome.js only creates it. */
 /* suite:suite-chrome:end */
 
 /* suite:screen-body:begin
@@ -1174,12 +1083,12 @@
   gap: 8px;
   min-height: 180px;
   padding: 16px;
-  border: 3px solid var(--color-border, var(--color-borde, #C9CED3));
-  border-radius: var(--radius, var(--radio, 12px));
-  background: var(--color-surface, var(--color-superficie, #FFFFFF));
-  color: var(--color-text, var(--color-texto, #1A1A2E));
+  border: 3px solid var(--color-border, #C9CED3);
+  border-radius: var(--radius, 12px);
+  background: var(--color-surface, #FFFFFF);
+  color: var(--color-text, #1A1A2E);
   font: inherit;
-  font-size: var(--texto-grande, 1.5rem);
+  font-size: var(--text-large, 1.5rem);
   font-weight: 800;
   text-align: center;
   text-decoration: none;
@@ -1196,22 +1105,22 @@
 .btn-activity .detail-card {
   font-weight: 400;
   font-size: var(--texto-base, 1.25rem);
-  color: var(--color-text-soft, var(--color-texto-suave, #4A4A5A));
+  color: var(--color-text-soft, #4A4A5A);
 }
 .card-menu { width: 100%; min-width: 0; }
 .card-menu .card-menu {
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 2px solid var(--color-border, var(--color-borde, #C9CED3));
+  border-top: 2px solid var(--color-border, #C9CED3);
 }
 .card-menu-title {
   margin: 0 0 8px;
   text-align: center;
-  font-size: var(--texto-grande, 1.5rem);
+  font-size: var(--text-large, 1.5rem);
   font-weight: 800;
 }
 .card-menu[data-level="2"] > .card-menu-title { font-size: var(--texto-base, 1.25rem); }
 .card-menu[data-level="3"] > .card-menu-title,
 .card-menu[data-level="4"] > .card-menu-title,
-.card-menu[data-level="5"] > .card-menu-title { font-size: var(--texto-pequeno, 1rem); font-weight: 700; }
+.card-menu[data-level="5"] > .card-menu-title { font-size: var(--text-small, 1rem); font-weight: 700; }
 /* suite:screen-menu:end */

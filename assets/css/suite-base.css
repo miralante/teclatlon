@@ -13,10 +13,12 @@
      2. assets/css/brand.css        (the app's own brand: accent colours)
      3. the app's own tokens and components (refine, never redefine brand)
 
-   The vocabulary part holds only variables. The one block that paints
-   elements is the achievement screen (suite:celebrate), synced from
-   scripts/suite/celebrate.css: adopting this file adds that screen and
-   changes nothing else in how an app looks.
+   The vocabulary part holds only variables. The blocks that paint elements
+   are the suite button (.btn: its size and its branding, the same in every
+   app), the star counter (.stars, .stars-goal) and the progress track
+   (.progress-bar), whose geometry is the same too, and the achievement screen (suite:celebrate, synced from
+   scripts/suite/celebrate.css). An app keeps its colours in brand.css and its
+   button states and variants in its own stylesheet.
    ========================================================================== */
 
 :root {
@@ -69,6 +71,88 @@
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
+/* ---- Bloque main: el botón de la suite ---- */
+
+/* The suite button: ONE definition for every app. Its geometry (size, padding, border, text) is
+   the suite's and no app's tokens change it. Its paint is the app's branding: the background and
+   the ink come from --accent and --color-on-accent, which each app sets in brand.css. The text
+   follows the reader's text-size preference through --escala-texto (1 when an app has none).
+   An app keeps its states (hover, focus, disabled) and its variants (.btn-secondary, .btn--*)
+   in its own stylesheet. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 12px 24px;
+  border: 3px solid transparent;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-size: calc(18px * var(--escala-texto, 1));
+  font-weight: 700;
+  line-height: normal;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform var(--motion-fast) ease, box-shadow var(--motion-fast) ease;
+}
+
+.btn:hover { filter: brightness(1.08); }
+
+/* ---- Bloque progreso: la pista y su relleno ---- */
+
+.progress-bar {
+  position: relative;
+  height: 6px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* The filled part of a progress track. Its colour is the app's branding (--accent). */
+.progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  background-image: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.18) 0 3px, transparent 3px 6px);
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+/* ---- Bloque salto: el enlace de salto, primer punto de Tab ---- */
+
+/* The skip link: the first Tab stop of every page, a child of <body> (suite-chrome.js puts it
+   there, outside the header, the flow and the footer). Hidden above the page until it has the
+   focus; then it is the suite's button, painted with the app's brand slot. */
+.suite-chrome-skip {
+  position: fixed;
+  z-index: 1000;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--button-min);
+  padding: 6px 16px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.suite-chrome-skip:focus {
+  transform: none;
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
 /* suite:celebrate:begin
    Apptonomia achievement screen, styles. ONE definition for every suite app.
    Canonical source: apptonomia/scripts/suite/celebrate.css. Copied byte for byte
@@ -109,7 +193,7 @@ main.is-celebrating > :not(.celebration) {
 .celebration .message {
   font-size: 1.75rem;
   font-weight: 700;
-  color: var(--color-acierto, var(--color-success, var(--exito, #1f6f43)));
+  color: var(--color-success, #1f6f43);
 }
 
 .celebration .goal {
@@ -160,9 +244,9 @@ button.blocked {
   align-items: center;
   gap: 16px;
   padding: 20px;
-  background: var(--color-surface, var(--color-superficie, #FFFFFF));
-  border: 3px solid var(--color-border, var(--color-borde, #C9CED3));
-  border-radius: var(--radius, var(--radio, 12px));
+  background: var(--color-surface, #FFFFFF);
+  border: 3px solid var(--color-border, #C9CED3);
+  border-radius: var(--radius, 12px);
   font-size: var(--texto-base, 20px);
   line-height: 1.4;
 }
@@ -174,12 +258,12 @@ button.blocked {
 .btn-option {
   width: 100%;
   box-sizing: border-box;
-  min-height: var(--button-min, var(--boton-min, 48px));
+  min-height: var(--button-min, 48px);
   padding: 14px 24px;
-  border: 3px solid var(--color-border, var(--color-borde, #C9CED3));
-  border-radius: var(--radius, var(--radio, 12px));
-  background: var(--color-surface, var(--color-superficie, #FFFFFF));
-  color: var(--color-text, var(--color-texto, #1A1A2E));
+  border: 3px solid var(--color-border, #C9CED3);
+  border-radius: var(--radius, 12px);
+  background: var(--color-surface, #FFFFFF);
+  color: var(--color-text, #1A1A2E);
   font: inherit;
   font-size: var(--texto-base, 20px);
   font-weight: 700;
@@ -187,10 +271,10 @@ button.blocked {
   cursor: pointer;
 }
 .btn-option:hover { border-color: var(--accent, #005A9C); }
-.btn-option:focus-visible { outline: 3px solid var(--color-focus, var(--color-foco, var(--accent, #1B6CA8))); outline-offset: 3px; }
+.btn-option:focus-visible { outline: 3px solid var(--color-focus, var(--accent, #1B6CA8)); outline-offset: 3px; }
 .btn-option.correct {
-  border-color: var(--color-acierto, var(--color-success, #2E7D32));
-  background: var(--color-acierto-suave, var(--color-success-soft, #E6F2E6));
+  border-color: var(--color-success, #2E7D32);
+  background: var(--color-success-soft, #E6F2E6);
 }
 .btn-option.encourage {
   border-color: var(--color-animo, var(--accent-2, #8A5A00));
@@ -207,11 +291,11 @@ button.blocked {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  font-size: var(--texto-grande, 28px);
+  font-size: var(--text-large, 28px);
   font-weight: 800;
   text-align: center;
 }
-.feedback.success { color: var(--color-acierto, var(--color-success, #2E7D32)); }
+.feedback.success { color: var(--color-success, #2E7D32); }
 .feedback.encourage { color: var(--color-animo, var(--accent-2, #8A5A00)); }
 
 /* The phrase of encouragement and the hint of the activity are two different
@@ -227,7 +311,7 @@ button.blocked {
 .feedback-hint {
   display: block;
   margin-top: 8px;
-  color: var(--color-texto, #1A1A2E);
+  color: var(--color-text, #1A1A2E);
 }
 
 /* The praise of a right try and the explanation of the answer are two different
@@ -243,7 +327,7 @@ button.blocked {
 .feedback-detail {
   display: block;
   margin-top: 8px;
-  color: var(--color-texto, #1A1A2E);
+  color: var(--color-text, #1A1A2E);
 }
 
 /* The one line of a try that has nothing else to say: the praise of a right try
@@ -251,7 +335,7 @@ button.blocked {
    the big line, whatever wraps it, so the two messages look the same size. */
 .feedback-main {
   display: block;
-  font-size: var(--texto-grande, 28px);
+  font-size: var(--text-large, 28px);
   font-weight: 800;
 }
 /* suite:answer-round:end */
@@ -265,9 +349,9 @@ button.blocked {
 /* The carousel arrows keep the plain look: they only move through the slides.
    The start and end buttons of the activity carry the progress bar's colour. */
 .carousel-controls .btn-secondary {
-  background: var(--color-superficie);
-  color: var(--color-texto);
-  border-color: var(--color-borde);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
 }
 
 /* ---- Explanation carousel ----
@@ -291,8 +375,8 @@ button.blocked {
   max-width: 480px;
   padding: var(--espacio);
   border: 2px dashed var(--mod-razonamiento-suave);
-  border-radius: var(--radio);
-  background: var(--color-superficie);
+  border-radius: var(--radius);
+  background: var(--color-surface);
   cursor: pointer;
   user-select: none;
   transition: transform 0.15s ease;
@@ -310,14 +394,14 @@ button.blocked {
 .carousel-caption {
   margin: 0;
   min-height: 1.2em;
-  font-size: var(--texto-pequeno);
-  color: var(--color-texto);
+  font-size: var(--text-small);
+  color: var(--color-text);
   text-align: center;
 }
 .gallery-note {
   margin: 0;
   max-width: 480px;
-  font-size: var(--texto-grande);
+  font-size: var(--text-large);
   line-height: 1.4;
   text-align: center;
 }

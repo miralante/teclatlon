@@ -7,32 +7,32 @@
 
    Vocabulario: solo variables --about-* (abajo). Cada app define sus tokens
    en assets/css/tokens.css con nombres EN (--color-text, --space…) o ES
-   (--color-texto, --espacio…); la cadena de fallback toma el primero que
+   (--color-text, --espacio…); la cadena de fallback toma el primero que
    exista y, si ninguno, un valor de respaldo. Nada de hex fijos fuera de
    esos respaldos.
 
    Clases estándar del About (todas las apps): container.about, la cabecera
    compartida (data-suite-header + .suite-chrome-activity, con el título),
    .about-intro (.tagline, .lead, .route-notice, .eyebrow opcional), nav.index,
-   main.stack > section.card, .principles-grid > .principle[style="--acento…"],
+   main.stack > section.card, .principles-grid > .principle[style="--accent…"],
    .areas-grid > .area (.area-count), .note-counts, .steps, .list,
    .siblings-grid > a.sibling (.pictogram, .sibling-text > .sibling-name + .sibling-detail,
    .external-arrow), div.footer-about.
    ========================================================================== */
 
 .about {
-  --about-bg: var(--color-bg, var(--color-fondo, #FAF7F2));
-  --about-surface: var(--color-surface, var(--color-superficie, #FFFFFF));
-  --about-text: var(--color-text, var(--color-texto, #1A1A2E));
-  --about-text-soft: var(--color-text-soft, var(--color-texto-suave, #4A4A68));
-  --about-border: var(--color-border, var(--color-borde, #D8D2C8));
-  --about-focus: var(--color-focus, var(--color-foco, #1B6CA8));
-  --about-accent: var(--accent, var(--acento, #2E7D32));
-  --about-radius: var(--radius, var(--radio, 16px));
+  --about-bg: var(--color-bg, #FAF7F2);
+  --about-surface: var(--color-surface, #FFFFFF);
+  --about-text: var(--color-text, #1A1A2E);
+  --about-text-soft: var(--color-text-soft, #4A4A68);
+  --about-border: var(--color-border, #D8D2C8);
+  --about-focus: var(--color-focus, #1B6CA8);
+  --about-accent: var(--accent, #2E7D32);
+  --about-radius: var(--radius, 16px);
   --about-space: var(--space, var(--espacio, 16px));
-  --about-small: var(--text-small, var(--texto-pequeno, 1rem));
+  --about-small: var(--text-small, 1rem);
   --about-base: var(--text-base, var(--texto-base, 1.2rem));
-  --about-large: var(--text-large, var(--texto-grande, 1.6rem));
+  --about-large: var(--text-large, 1.6rem);
   --about-title: var(--text-title, var(--texto-titulo, 2.4rem));
   max-width: 880px;
 }
@@ -99,12 +99,12 @@
   gap: var(--about-space);
 }
 .about .principle {
-  border-left: 8px solid var(--acento, var(--about-accent));
+  border-left: 8px solid var(--accent, var(--about-accent));
   padding: var(--about-space);
   background: var(--about-surface);
   border-radius: var(--about-radius);
 }
-.about .principle h3 { color: var(--acento, var(--about-accent)); margin-bottom: 8px; }
+.about .principle h3 { color: var(--accent, var(--about-accent)); margin-bottom: 8px; }
 .about .principle p { color: var(--about-text); }
 
 /* Grid de áreas de trabajo ------------------------------------------------- */
@@ -116,14 +116,14 @@
 }
 .about .area {
   padding: var(--about-space);
-  border-left: 8px solid var(--acento, var(--about-accent));
+  border-left: 8px solid var(--accent, var(--about-accent));
   background: var(--about-surface);
   border-radius: var(--about-radius);
   border-top: 1px solid var(--about-border);
   border-right: 1px solid var(--about-border);
   border-bottom: 1px solid var(--about-border);
 }
-.about .area h3 { color: var(--acento, var(--about-accent)); margin-bottom: 6px; font-size: 1.1em; }
+.about .area h3 { color: var(--accent, var(--about-accent)); margin-bottom: 6px; font-size: 1.1em; }
 .about .area p { color: var(--about-text); margin-bottom: 4px; }
 .about .area-count { margin-top: 12px; font-weight: 700; color: var(--about-text-soft); }
 .about .note-counts {

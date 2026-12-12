@@ -182,7 +182,6 @@
       } else if (glyph) {
         brand.appendChild(make('span', 'suite-chrome-mark', { 'aria-hidden': 'true' })).textContent = glyph;
       }
-      var copy = make('div', 'suite-chrome-brand-copy');
       /* On a home page the app's name is the page's main heading (h1); elsewhere it is a
          plain paragraph, since the page's own title is the heading. */
       var name = make(mount.hasAttribute('data-suite-heading') ? 'h1' : 'p', 'suite-chrome-name', null, 'core.chrome.appName');
@@ -190,11 +189,10 @@
          i18n core) has no core.chrome.appName to show, so it names the app itself. */
       var fallbackName = mount.getAttribute('data-suite-name');
       if (fallbackName && translate('core.chrome.appName') === 'core.chrome.appName') name.textContent = fallbackName;
-      copy.appendChild(name);
+      brand.appendChild(name);
       if (mount.hasAttribute('data-suite-byline')) {
-        copy.appendChild(byline(mount.getAttribute('data-suite-portal') || PORTAL));
+        brand.appendChild(byline(mount.getAttribute('data-suite-portal') || PORTAL));
       }
-      brand.appendChild(copy);
       mount.appendChild(brand);
     }
 
@@ -341,17 +339,8 @@
     applySubtitle();
   };
 
-  /* A parent level written as a folder ("../common-group/") is opened at its index.html:
-     a server that does not map a folder to its index would otherwise show another page.
-     Every app gets this from the one shared definition, so no page has to write the file. */
-  function namedFile(link) {
-    var href = link.getAttribute('href');
-    if (href && /\/$/.test(href)) link.setAttribute('href', href + 'index.html');
-  }
-
-  /* The back link of a subpage is a plain link to its parent level (its href). It never
-     goes back through the browser history: the reader came from a group hub, a tab
-     opened on purpose, or another activity, and "Volver" must still land one level up. */
+  /* One footer link: a plain link whose label the block draws (data-suite-label), so a change
+     of language redraws it. */
   function linkItem(href, labelKey) {
     var item = make('li');
     var link = make('a', null, { href: href, 'data-suite-label': labelKey });
@@ -369,8 +358,9 @@
     list.appendChild(linkItem(base + 'legal/', 'core.chrome.legal'));
     if (contact) {
       var mail = make('li');
-      mail.appendChild(make('a', null, { href: 'mailto:' + contact }));
-      mail.firstChild.textContent = contact;
+      var address = make('a', null, { href: 'mailto:' + contact });
+      address.textContent = contact;
+      mail.appendChild(address);
       list.appendChild(mail);
     }
     mount.appendChild(list);
@@ -628,8 +618,7 @@
     document.body.insertBefore(link, document.body.firstChild);
   }
 
-  /* Fills every empty [data-suite-header], [data-suite-footer] and [data-suite-menu-slot] mount.
-     A slot names its button's id: <span data-suite-menu-slot="btnBackToMenu"></span>. */
+  /* Fills every empty [data-suite-header] and [data-suite-footer] mount. */
   function render() {
     var headers = document.querySelectorAll('[data-suite-header]');
     for (var h = 0; h < headers.length; h++) {
@@ -662,12 +651,6 @@
     for (var fb = 0; fb < flows.length; fb++) {
       if (flows[fb].childNodes.length !== 0) continue;
       renderFlow(flows[fb]);
-    }
-    var slots = document.querySelectorAll('[data-suite-menu-slot]');
-    for (var s = 0; s < slots.length; s++) {
-      if (slots[s].childNodes.length !== 0) continue;
-      slots[s].appendChild(menuButton(slots[s].getAttribute('data-suite-menu-slot')));
-      slots[s].firstChild.classList.add('btn');
     }
     placeProgress();
     placeInstruction();

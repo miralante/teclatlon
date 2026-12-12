@@ -8,18 +8,18 @@
    ========================================================================== */
 
 .legal {
-  --about-bg: var(--color-bg, var(--color-fondo, #FAF7F2));
-  --about-surface: var(--color-surface, var(--color-superficie, #FFFFFF));
-  --about-text: var(--color-text, var(--color-texto, #1A1A2E));
-  --about-text-soft: var(--color-text-soft, var(--color-texto-suave, #4A4A68));
-  --about-border: var(--color-border, var(--color-borde, #D8D2C8));
-  --about-focus: var(--color-focus, var(--color-foco, #1B6CA8));
-  --about-accent: var(--accent, var(--acento, #2E7D32));
-  --about-radius: var(--radius, var(--radio, 16px));
+  --about-bg: var(--color-bg, #FAF7F2);
+  --about-surface: var(--color-surface, #FFFFFF);
+  --about-text: var(--color-text, #1A1A2E);
+  --about-text-soft: var(--color-text-soft, #4A4A68);
+  --about-border: var(--color-border, #D8D2C8);
+  --about-focus: var(--color-focus, #1B6CA8);
+  --about-accent: var(--accent, #2E7D32);
+  --about-radius: var(--radius, 16px);
   --about-space: var(--space, var(--espacio, 16px));
-  --about-small: var(--text-small, var(--texto-pequeno, 1rem));
+  --about-small: var(--text-small, 1rem);
   --about-base: var(--text-base, var(--texto-base, 1.2rem));
-  --about-large: var(--text-large, var(--texto-grande, 1.6rem));
+  --about-large: var(--text-large, 1.6rem);
   --about-title: var(--text-title, var(--texto-titulo, 2.4rem));
   max-width: 880px;
 }

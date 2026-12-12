@@ -38,7 +38,7 @@
   --color-star: #B8860B;
 
   /* Typography */
-  --font: 'Atkinson Hyperlegible', 'Nunito', system-ui, -apple-system, sans-serif;
+  --font-text: 'Atkinson Hyperlegible', 'Nunito', system-ui, -apple-system, sans-serif;
   /* --text-base y la escala derivada (--text-small/large/title) se
      declaran al final del archivo, junto a los pasos de tamaño. */
 
@@ -53,10 +53,6 @@
   --color-focus: #1B6CA8;
 
   /* Theme defaults — overridden by [data-theme="dark"] / [data-theme="contrast"] */
-  --color-bg: #FAF7F2;
-  --color-border: #D8D2C8;
-  --color-encourage: #C05621;
-  --color-encourage-soft: #F9EBE2;
   --color-shadow: rgba(26, 26, 46, 0.12);
 }
 
@@ -86,7 +82,7 @@
   --color-finger-middle-soft: #241E38;
   --color-finger-pinky-soft: #2E1E28;
   /* The SOLID hand/finger colours fill the fingers of the hand drawing and
-     are also the title colour of the about/ cards (the cards set --acento to
+     are also the title colour of the about/ cards (the cards set --accent to
      one of them). In this theme they have to be light enough to read on the
      dark surface: the light-theme values sat at 2.1:1 (middle) to 3.1:1
      (right hand) there, below the 3:1 that a title needs. These are the same

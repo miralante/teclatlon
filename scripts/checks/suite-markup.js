@@ -943,6 +943,14 @@ function auditApp(appRoot, appName) {
     const why = pageProblems(file, appRoot, name, isActivity);
     if (why.length) problems.push({ rel, why: why.join('; ') });
   }
+  /* A back link is not a suite component: the level above is the flow block's (data-suite-up).
+     A script that draws one brings it back, so the audit refuses it in the app's own scripts. */
+  for (const file of appFiles(appRoot, (n) => /\.js$/.test(n))) {
+    const rel = path.relative(appRoot, file).split(path.sep).join('/');
+    if (/^(scripts|tests)\//.test(rel)) continue;
+    if (/class=\\?["'][^"']*\bback-link\b|className\s*=\s*['"][^'"]*\bback-link\b|['"]back-link['"]/.test(fs.readFileSync(file, 'utf8')))
+      problems.push({ rel, why: 'a script draws a back link (back-link): the level above goes on the flow block (data-suite-up)' });
+  }
   problems.push(...iconProblems(appRoot));
   return { pages, problems };
 }
