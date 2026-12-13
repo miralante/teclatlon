@@ -19,3 +19,4 @@
 *.eot binary
 *.pdf binary
 *.zip binary
+.githooks/* text eol=lf

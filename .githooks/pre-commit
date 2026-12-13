@@ -1,0 +1,7 @@
+#!/bin/sh
+# Shared by the suite apps (scripts/suite/sync-whole-files.js). Before a commit, when a
+# cached file is staged, sw.js VERSION is aligned with origin/main. Only the index is
+# written: another session's work in the working copy of sw.js is left alone.
+# See scripts/checks/check-version-bump.js.
+set -e
+node scripts/checks/check-version-bump.js --align --stage

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Shared by the suite apps (scripts/suite/sync-whole-files.js). Before a push, sw.js
+# VERSION must be above origin/main when cached files changed, and never behind it.
+# A refused push is settled by rebasing and running --align. See
+# scripts/checks/check-version-bump.js.
+set -e
+node scripts/checks/check-version-bump.js --quick
