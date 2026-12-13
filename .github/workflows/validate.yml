@@ -37,8 +37,6 @@ jobs:
   check:
     name: npm run lint
     runs-on: ubuntu-latest
-    env:
-      SUITE_CANON_DIR: ${{ runner.temp }}/apptonomia/scripts/suite
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -53,6 +51,8 @@ jobs:
           node-version: "20"
 
       - name: Run structural and i18n checks
+        env:
+          SUITE_CANON_DIR: ${{ runner.temp }}/apptonomia/scripts/suite
         run: npm run lint
 
       - name: Suite header and footer markup
