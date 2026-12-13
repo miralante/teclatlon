@@ -804,7 +804,7 @@ Two rules:
 
 - **The title is written when the screen changes.** `showScreen()`
   (`js/core.js`) calls `showActivity(id)`, which writes the title of that
-  screen (`modeLessonsName`, `modeTemplatesName`, `carnetTitle`,
+  screen (`modeLessonsName`, `modeTemplatesName`, `notebookTitle`,
   `modeFreeName`) and shows the block. The game screen writes its own
   title — the mode being practised, through `T.setActivityTitle()`,
   called by `js/sequence.js`, `js/challenge.js` and `js/dictation.js` —

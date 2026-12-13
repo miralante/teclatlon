@@ -178,15 +178,15 @@
       /* The phrase and the hint of the activity are two different things: the
          phrase is the gentle nudge and the hint is what to do next, so they
          are written on two lines and the hint is the one that stands out. */
-      var pista = withoutHintIcon(hint);
-      if (pista) {
+      var hintText = withoutHintIcon(hint);
+      if (hintText) {
         var phrase = document.createElement('span');
         phrase.className = 'feedback-phrase';
         phrase.textContent = msg + ' 👀';
         span.appendChild(phrase);
         var hintSpan = document.createElement('span');
         hintSpan.className = 'feedback-hint';
-        hintSpan.textContent = pista;
+        hintSpan.textContent = hintText;
         span.appendChild(hintSpan);
       } else {
         /* Without a hint the phrase is the whole message: it takes the big line

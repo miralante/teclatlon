@@ -44,8 +44,8 @@ test('an activity shows its title, its instruction and the one menu button', asy
 });
 
 test('every activity shows its own title', async ({ page }) => {
-  await openAt(page, 'screenCarnet');
-  await expect(page.locator('#screenCarnet')).toBeVisible();
+  await openAt(page, 'screenNotebook');
+  await expect(page.locator('#screenNotebook')).toBeVisible();
   await expect(page.locator('#activityTitle')).toHaveText('Mi cuaderno de estrellas');
   await expect(page.locator('.suite-chrome-details')).toContainText('Estrellas:');
 

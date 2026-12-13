@@ -83,7 +83,7 @@
 
 
   $('#btnChangeName').addEventListener('click', T.goName);
-  $('#btnCarnet').addEventListener('click', T.goCarnet);
+  $('#btnNotebook').addEventListener('click', T.goNotebook);
 
   /* ---------- The one "← Menú" button ---------- */
   /* Every screen used to carry a "← Menú" button in its own top bar. The header now
@@ -232,7 +232,7 @@
     if (h === 'screenMenu' || h === 'menu')            { T.goMenu(); return true; }
     if (h === 'screenLessons' || h === 'lessons')      { T.goLessons(); return true; }
     if (h === 'screenTemplates' || h === 'templates')  { T.goTemplates(); return true; }
-    if (h === 'screenCarnet' || h === 'carnet')        { T.goCarnet(); return true; }
+    if (h === 'screenNotebook' || h === 'notebook')        { T.goNotebook(); return true; }
     if (h === 'screenName' || h === 'name')             { T.goName(); return true; }
     if (h === 'screenFree' || h === 'free')              { T.goFree(); return true; }
     /* A game only exists while it runs, so a deep link to one has nothing

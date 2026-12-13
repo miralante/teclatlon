@@ -137,7 +137,7 @@
     T.showScreen('screenTemplates');
   }
 
-  /* ---------- Star notebook (carnet) ----------
+  /* ---------- Star notebook (notebook) ----------
      A read-only view of progress that already exists: every lesson, mode
      and real text, with whether it is done and how many stars it has.
      Repeats add stars (award() in core.js), so a count can be above one.
@@ -149,7 +149,7 @@
     return n;
   }
 
-  function carnetItem(name, key) {
+  function notebookItem(name, key) {
     var li = document.createElement('li');
     li.className = 'notebook-item';
     var done = !!S.state.completed[key];
@@ -161,7 +161,7 @@
     }
     var statusEl = document.createElement('span');
     statusEl.className = 'notebook-status ' + (done ? 'is-done' : 'is-pending');
-    statusEl.textContent = done ? App.i18n.t('carnetDone') : App.i18n.t('carnetPending');
+    statusEl.textContent = done ? App.i18n.t('notebookDone') : App.i18n.t('notebookPending');
     var starsEl = document.createElement('span');
     starsEl.className = 'notebook-stars';
     starsEl.textContent = '⭐ ' + starsFor(key);
@@ -174,7 +174,7 @@
   /* One group per menu card. `parts` is a list of { title, items }: a part
      with a title (a lesson block) gets its own heading, a part without one
      is just its list. */
-  function carnetGroup(title, parts) {
+  function notebookGroup(title, parts) {
     var section = document.createElement('section');
     section.className = 'notebook-section';
     var heading = document.createElement('h3');
@@ -190,14 +190,14 @@
       }
       var list = document.createElement('ul');
       list.className = 'notebook-list';
-      part.items.forEach(function (it) { list.appendChild(carnetItem(it.name, it.key)); });
+      part.items.forEach(function (it) { list.appendChild(notebookItem(it.name, it.key)); });
       section.appendChild(list);
     });
     return section;
   }
 
-  function renderCarnet() {
-    var container = $('#carnetList');
+  function renderNotebook() {
+    var container = $('#notebookList');
     container.innerHTML = '';
     var total = 0;
     var done = 0;
@@ -232,27 +232,27 @@
              its name as heading and row, so it has no heading of its own. */
           return { title: block.lessons.length > 1 ? block.title : null, items: items };
         });
-        container.appendChild(carnetGroup(title, parts));
+        container.appendChild(notebookGroup(title, parts));
       } else if (mode === 'templates') {
         /* Textos reales: one star per text. */
         var texts = T.templates().map(function (p) {
           return row(p.title, 'template_' + p.id);
         });
-        container.appendChild(carnetGroup(title, [{ items: texts }]));
+        container.appendChild(notebookGroup(title, [{ items: texts }]));
       } else {
         /* A mode is one activity: its row sits under the card's title. */
-        container.appendChild(carnetGroup(title, [{ items: [row(null, mode)] }]));
+        container.appendChild(notebookGroup(title, [{ items: [row(null, mode)] }]));
       }
     });
 
-    $('#carnetSummary').textContent = App.i18n.t('carnetSummary')
+    $('#notebookSummary').textContent = App.i18n.t('notebookSummary')
       .replace('{stars}', S.state.stars)
       .replace('{done}', done);
   }
 
-  function goCarnet() {
-    renderCarnet();
-    T.showScreen('screenCarnet');
+  function goNotebook() {
+    renderNotebook();
+    T.showScreen('screenNotebook');
     /* The title of the activity is in the header now, so that is what takes the focus:
        the reader lands on the name of the screen that has just opened. */
     var title = $('#activityTitle');
@@ -262,7 +262,7 @@
     }
   }
 
-  T.goCarnet = goCarnet;
+  T.goNotebook = goNotebook;
   T.goFree = goFree;
   T.goLessons = goLessons;
   T.goMenu = goMenu;

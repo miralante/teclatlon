@@ -22,8 +22,8 @@
   var BCP47 = { es: "es-ES", en: "en-US" };
   var TITLE_SUFFIX = " | Teclatlon";
   var TEXT_FIELDS = {
-    titulo: 1, texto: 1, aviso: 1, avisoSeguro: 1,
-    confirmacion: 1, regla: 1, contacto: 1, relacion: 1
+    title: 1, text: 1, notice: 1, safeNotice: 1,
+    confirmation: 1, rule: 1, contact: 1, relation: 1
   };
 
   /* Built-in shell strings. strings.<locale>.js may override any of them:
@@ -50,10 +50,10 @@
         config: 'Configuración',
         aboutApp: 'Sobre la App',
         otraAppLinkHint: 'Se abre en otra aplicación, en una pestaña nueva.',
-        apptonomiaNombre: 'Apptonomia',
-        calculiaNombre: 'Calculia',
-        okeymoneyNombre: 'Okeymoney',
-        sinonimiaNombre: 'Sinonimia'
+        apptonomiaName: 'Apptonomia',
+        calculiaName: 'Calculia',
+        okeymoneyName: 'Okeymoney',
+        sinonimiaName: 'Sinonimia'
       },
       feedback: {
         success: '¡Muy bien!',
@@ -81,10 +81,10 @@
         config: 'Settings',
         aboutApp: 'About the App',
         otraAppLinkHint: 'Opens another app, in a new tab.',
-        apptonomiaNombre: 'Apptonomia',
-        calculiaNombre: 'Calculia',
-        okeymoneyNombre: 'Okeymoney',
-        sinonimiaNombre: 'Sinonimia'
+        apptonomiaName: 'Apptonomia',
+        calculiaName: 'Calculia',
+        okeymoneyName: 'Okeymoney',
+        sinonimiaName: 'Sinonimia'
       },
       feedback: {
         success: 'Well done!',

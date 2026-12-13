@@ -835,7 +835,7 @@ Dos reglas:
 
 - **El título se escribe al cambiar de pantalla.** `showScreen()`
   (`js/core.js`) llama a `showActivity(id)`, que escribe el título de esa
-  pantalla (`modeLessonsName`, `modeTemplatesName`, `carnetTitle`,
+  pantalla (`modeLessonsName`, `modeTemplatesName`, `notebookTitle`,
   `modeFreeName`) y muestra el bloque. La pantalla de juego escribe su
   propio título —el modo que se está practicando, con
   `T.setActivityTitle()`, llamado por `js/sequence.js`, `js/challenge.js` y

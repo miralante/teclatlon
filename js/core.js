@@ -15,7 +15,7 @@
   var $$ = App.utils.$$;
 
   var SLUG = 'keyboard';
-  var SCREENS = ['screenName', 'screenMenu', 'screenLessons', 'screenTemplates', 'screenCarnet', 'screenGame', 'screenFree'];
+  var SCREENS = ['screenName', 'screenMenu', 'screenLessons', 'screenTemplates', 'screenNotebook', 'screenGame', 'screenFree'];
   /* ---------- State and progress ---------- */
   /* One-time migration from the legacy Spanish-keyed shape (nombre,
      estrellas, completado, opciones.{teclado,tema,texto,foco,espacial,
@@ -61,8 +61,8 @@
   S.state.stars = S.state.stars || 0;
   S.state.completed = S.state.completed || {};
   /* Stars per activity key (lesson, mode, real text). Every completion adds
-     one, repeats included, so this is the number the carnet shows. Older
-     saves have no entry: the carnet reads a completed key without a count
+     one, repeats included, so this is the number the notebook shows. Older
+     saves have no entry: the notebook reads a completed key without a count
      as one star (see menu.js starsFor). */
   S.state.starsBy = S.state.starsBy || {};
   S.state.options = S.state.options || {};
@@ -342,7 +342,7 @@
   var SCREEN_TITLES = {
     screenLessons: 'modeLessonsName',
     screenTemplates: 'modeTemplatesName',
-    screenCarnet: 'carnetTitle',
+    screenNotebook: 'notebookTitle',
     screenFree: 'modeFreeName'
   };
 
