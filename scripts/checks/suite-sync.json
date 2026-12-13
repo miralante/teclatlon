@@ -1,0 +1,89 @@
+{
+  "note": "Written by apptonomia/scripts/suite/write-suite-manifest.js from the canonical sources. Do not edit.",
+  "copies": [
+    {
+      "file": "assets/css/components.css",
+      "block": "reward-screen",
+      "canonical": "reward-screen.css",
+      "sha256": "d8bf756d2d670a381717ca8c114afb7a5ee559fc793812fa611237291cda9c7d"
+    },
+    {
+      "file": "assets/css/components.css",
+      "block": "screen-body",
+      "canonical": "screen-body.css",
+      "sha256": "e648acff2659fd7c499e4785ff3600cc2279bd7a45598e9541fa0f4f7c9328c0"
+    },
+    {
+      "file": "assets/css/components.css",
+      "block": "screen-menu",
+      "canonical": "screen-menu.css",
+      "sha256": "78662b59f16e604a8d8cab5d2a69c03dd53314cb7d14927f9132414f3977ff8d"
+    },
+    {
+      "file": "assets/css/components.css",
+      "block": "suite-chrome",
+      "canonical": "suite-chrome.css",
+      "sha256": "ff027800ca081261cffb1273a6fa7177215ee35b211c1ef4102fd8ec6f9b4bac"
+    },
+    {
+      "file": "assets/css/suite-base.css",
+      "block": "answer-round",
+      "canonical": "answer-round.css",
+      "sha256": "32c88eba78e53641ca462634af99b5cea5412184b11d75fb084dfe6977651bf7"
+    },
+    {
+      "file": "assets/css/suite-base.css",
+      "block": "carousel",
+      "canonical": "carousel.css",
+      "sha256": "d344ddb3af157eb9a82a7a037da6bbd1b67120867b529b3ee3cdc2f0a0b5d5ab"
+    },
+    {
+      "file": "assets/css/suite-base.css",
+      "block": "celebrate",
+      "canonical": "celebrate.css",
+      "sha256": "698c2410e5e110d09efe13d9b4db42102d256d776554a87061528dda03c1d38a"
+    },
+    {
+      "file": "assets/css/suite-base.css",
+      "block": "recall-card",
+      "canonical": "recall-card.css",
+      "sha256": "329811cb319d0195cc1f37dcf818e8e2c50c862ad8baa2239bb24de605ff20dc"
+    },
+    {
+      "file": "assets/js/feedback.js",
+      "block": "answer-round",
+      "canonical": "answer-round.js",
+      "sha256": "6957155784fb43afe761de447da7e9f014ff0ef12beaf4fe778e72978ed6b5b2"
+    },
+    {
+      "file": "assets/js/feedback.js",
+      "block": "buttons",
+      "canonical": "buttons.js",
+      "sha256": "8157201b8bf534562d023bb5e36bece0c004205e21559e33cab8905a5d75e7f9"
+    },
+    {
+      "file": "assets/js/feedback.js",
+      "block": "celebrate",
+      "canonical": "celebrate.js",
+      "sha256": "25abc2a241c159b9499b4a2f87980c8b86df109f2bb5314bbf1b6589e680f90e"
+    },
+    {
+      "file": "assets/js/feedback.js",
+      "block": "reward-screen",
+      "canonical": "reward-screen.js",
+      "sha256": "ab00d7672bdc8bce125cfdfc857e8dfcdbac0c4fbfabc3027f27312f1cf360ca"
+    },
+    {
+      "file": "assets/js/suite-chrome.js",
+      "block": null,
+      "canonical": "suite-chrome.js",
+      "sha256": "852bf72e00e77bb8a77e05a37f351aef52efd9070bfa272d662622de6bca786a"
+    },
+    {
+      "file": "scripts/checks/check-suite-css.js",
+      "block": null,
+      "canonical": "check-suite-css.js",
+      "sha256": "f629a46a14e3c19077e497909a7315b88decd0c00d08fd890a7ddb173504bb7f"
+    }
+  ]
+}

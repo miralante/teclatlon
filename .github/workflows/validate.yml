@@ -37,9 +37,15 @@ jobs:
   check:
     name: npm run lint
     runs-on: ubuntu-latest
+    env:
+      SUITE_CANON_DIR: ${{ runner.temp }}/apptonomia/scripts/suite
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Fetch the suite canonical sources (apptonomia, public)
+        # Cloned outside the workspace, so the lint never scans it. SUITE_CANON_DIR points here.
+        run: git clone --depth 1 https://github.com/miralante/apptonomia.git "$RUNNER_TEMP/apptonomia"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
