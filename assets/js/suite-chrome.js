@@ -96,16 +96,16 @@
       'core.chrome.about': 'Sobre la app',
       'core.chrome.legal': 'Protección de datos',
       'core.chrome.byline': 'Una app de',
-      'core.chrome.menu': '← Menú',
-      'core.chrome.menuAria': 'Volver al menú',
+      'core.chrome.menu': 'Salir',
+      'core.chrome.menuAria': 'Salir',
       'core.chrome.skip': 'Ir al contenido'
     },
     en: {
       'core.chrome.about': 'About the app',
       'core.chrome.legal': 'Data protection',
       'core.chrome.byline': 'An app by',
-      'core.chrome.menu': '← Menu',
-      'core.chrome.menuAria': 'Back to the menu',
+      'core.chrome.menu': 'Exit',
+      'core.chrome.menuAria': 'Exit',
       'core.chrome.skip': 'Skip to content'
     }
   };
@@ -499,9 +499,10 @@
      button: the app attaches its own handler to its id (a screen's step inside a single-page app).
      Its target is the template's; its look is the app's own .btn (the caller adds the class), so
      the menu takes the app's branding like every other button of the suite. */
-  /* The standard exit sign: an arrow leaving a bracket, drawn in the button's own colour
-     (stroke="currentColor"), so it takes the app's branding and needs no emoji font. */
-  var MENU_ICON = '<svg class="suite-chrome-menu-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h11"/><path d="M10 8l4 4-4 4"/><path d="M16 5h4v14h-4"/></svg>';
+  /* The standard exit sign: a door bracket on the right and an arrow leaving it to the left,
+     drawn in the button's own colour (stroke="currentColor"), so it takes the app's branding and
+     needs no emoji font. The label "Salir" (core.chrome.menu) sits after it. */
+  var MENU_ICON = '<svg class="suite-chrome-menu-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 12H4"/><path d="M8 8l-4 4 4 4"/><path d="M10 5h10v14H10"/></svg>';
   function menuButton(id, href) {
     var attrs = { 'data-suite-aria-label': 'core.chrome.menuAria' };
     if (id) attrs.id = id;
@@ -519,6 +520,10 @@
       node = make('button', 'suite-chrome-menu', attrs);
     }
     node.innerHTML = MENU_ICON;
+    /* The visible name, redrawn on a locale change like the other labels (data-suite-label). */
+    var label = make('span', 'suite-chrome-menu-text', { 'data-suite-label': 'core.chrome.menu' });
+    label.textContent = translate('core.chrome.menu');
+    node.appendChild(label);
     node.setAttribute('aria-label', translate('core.chrome.menuAria'));
     return node;
   }

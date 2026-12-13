@@ -1014,6 +1014,19 @@
   margin-inline-end: auto;
 }
 
+/* The menu is an exit sign and its name ("Salir"): the sign is sized in the button's own type, so
+   the button keeps the height and the padding of the other .btn of the row, and the name stays on
+   one line. Only the size is set here; the paint stays the app's .btn. */
+.suite-chrome-menu-icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.suite-chrome-menu-text {
+  white-space: nowrap;
+}
+
 /* The size and the paint of the row's buttons (the menu and the screen's) are the template's .btn
    in suite-base.css, the same in every app. The row only lets them be as wide as their text,
    instead of an app's full-width .btn, so they sit side by side. */
