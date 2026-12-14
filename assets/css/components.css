@@ -1035,9 +1035,17 @@
   --suite-button-width: 160px;
 }
 
+/* The height is the sample's exactly (--button-height, set by the script), so the row's buttons take
+   the screen's button height, not a minimum. With a sample, the vertical padding is released and the
+   label is centred in that height; with none, the button keeps the suite's own padding. */
 .suite-chrome-flow > .btn {
+  box-sizing: border-box;
   width: var(--button-width, var(--suite-button-width));
-  min-height: var(--button-height, 0);
+}
+
+.suite-chrome-flow-sized > .btn {
+  height: var(--button-height);
+  padding-block: 0;
 }
 
 /* A moved button is hidden while the screen it came from is hidden (see suite-chrome.js). */

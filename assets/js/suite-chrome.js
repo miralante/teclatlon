@@ -597,10 +597,8 @@
     sizeFlowButtons();
   }
 
-  /* The row's buttons take the size of the element just above them in the screen (the sample,
-     see visibleSample). Its width and its height are set on the row as --button-width and
-     --button-height. With no sample, the width is the page's content width and the height is
-     the CSS default. The sample is read again when <main> changes size, when it finishes a transition,
+  /* The row's buttons are set on the row as --button-width and --button-height (the CSS reads
+     them). The sample is read again when <main> changes size, when it finishes a transition,
      and on resize. The row's own style is the only thing written, so the observer cannot loop. */
   var sizeWatched = null;
   var sizeObserver = null;
@@ -627,29 +625,27 @@
     return null;
   }
 
-  /* With no sample, the row takes the width of the page's content: <main> less its own padding. */
-  function contentWidth(body) {
-    var cs = window.getComputedStyle(body);
-    return body.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  /* The width of a box's content: its client width less its own horizontal padding. */
+  function contentWidth(box) {
+    var cs = window.getComputedStyle(box);
+    return box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   }
 
+  /* Width: every button of the row takes the width of the row's own content box, the block the
+     buttons sit in, in every app. Height: the sample's height when the screen has one, else the
+     CSS default. */
   function sizeFlowButtons() {
     var mount = document.querySelector('[data-suite-flow-block]');
     if (!mount || !mount.classList.contains('suite-chrome-flow')) return;
     var body = document.querySelector('main');
     var sample = body ? visibleSample(body, mount) : null;
     watchFlowSample(sample || body);
-    if (sample) {
-      var r = sample.getBoundingClientRect();
-      mount.style.setProperty('--button-width', Math.round(r.width) + 'px');
-      mount.style.setProperty('--button-height', Math.round(r.height) + 'px');
-    } else if (body && contentWidth(body) > 0) {
-      mount.style.setProperty('--button-width', Math.round(contentWidth(body)) + 'px');
-      mount.style.removeProperty('--button-height');
-    } else {
-      mount.style.removeProperty('--button-width');
-      mount.style.removeProperty('--button-height');
-    }
+    var width = contentWidth(mount);
+    if (width > 0) mount.style.setProperty('--button-width', Math.round(width) + 'px');
+    else mount.style.removeProperty('--button-width');
+    if (sample) mount.style.setProperty('--button-height', Math.round(sample.getBoundingClientRect().height) + 'px');
+    else mount.style.removeProperty('--button-height');
+    mount.classList.toggle('suite-chrome-flow-sized', Boolean(sample));
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sizeFlowButtons);

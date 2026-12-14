@@ -421,5 +421,29 @@ test('a page that is not the home draws its menu in the flow block above the foo
       return { menu: menu ? getComputedStyle(menu).backgroundColor : null, brand };
     });
     expect(fill.menu, url).toBe(fill.brand);
+    /* The size of the row's buttons: every one is as wide as the row's content box, and as high as the
+       screen's sample (its first marked element, else its last visible control), when there is one. */
+    const size = await page.evaluate(() => {
+      const visible = (el) => el.getBoundingClientRect().width > 0;
+      const row = document.querySelector('[data-suite-flow-block]');
+      const cs = getComputedStyle(row);
+      const content = row.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      const main = document.querySelector('main');
+      const marked = [...main.querySelectorAll('[data-suite-sample]')].find(visible);
+      const controls = [...main.querySelectorAll('.btn, button, .key')].filter((el) => !row.contains(el) && visible(el));
+      const sample = marked || controls[controls.length - 1] || null;
+      const buttons = [...row.querySelectorAll(':scope > .btn')].filter((b) => visible(b) && !b.classList.contains('suite-chrome-flow-away'));
+      return {
+        content: Math.round(content),
+        widths: buttons.map((b) => Math.round(b.getBoundingClientRect().width)),
+        heights: buttons.map((b) => Math.round(b.getBoundingClientRect().height)),
+        sample: sample ? Math.round(sample.getBoundingClientRect().height) : null,
+      };
+    });
+    expect(size.widths.length, url).toBeGreaterThan(0);
+    for (const width of size.widths) expect(Math.abs(width - size.content), url).toBeLessThanOrEqual(1);
+    if (size.sample !== null) {
+      for (const height of size.heights) expect(Math.abs(height - size.sample), url).toBeLessThanOrEqual(1);
+    }
   }
 });
