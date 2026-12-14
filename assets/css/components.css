@@ -1027,12 +1027,16 @@
   white-space: nowrap;
 }
 
-/* The size and the paint of the row's buttons (the menu and the screen's) are the template's .btn
-   in suite-base.css, the same in every app. Their width is the suite's one button width,
-   --button-width (100% by default: the width of the body's option buttons, which fill their
-   column). An app sets --button-width in its tokens to change it for slides, games and the row. */
+/* The size and the paint of the row's buttons (the menu and the screen's) are the .btn of the
+   suite (suite-base.css), the same in every app. Their width is one value for the whole suite,
+   --suite-button-width. An app that needs another width sets that variable once in its own
+   stylesheet; nothing is measured on the page. */
+:root {
+  --suite-button-width: 160px;
+}
+
 .suite-chrome-flow > .btn {
-  width: var(--button-width, 100%);
+  width: var(--suite-button-width);
 }
 
 /* A moved button is hidden while the screen it came from is hidden (see suite-chrome.js). */
