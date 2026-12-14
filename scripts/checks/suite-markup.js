@@ -739,12 +739,17 @@ function flowButtonProblems(clean) {
   return out;
 }
 
-/* The flow block takes the screen's NAVIGATION: its next or more button. A button of the activity
-   (start, repeat, clear, the answer) stays in <main>. A navigation button is recognised by its id
-   (btnNext, btnMore), by its text key (core.next, next, nextScene, core.more, more) or by the class
-   btn-next. */
-const NAVIGATION_IDS = ['btnNext', 'btnMore'];
-const NAVIGATION_KEYS = ['core.next', 'next', 'nextScene', 'core.more', 'more'];
+/* The flow block takes the screen's NAVIGATION: its next or more button, and the buttons that
+   move the screen to the next stage of the activity: the start of practice («Empezar a practicar»),
+   the real-life examples («Ver ejemplos reales», «Verlo en la vida real») and the restart («Empezar
+   otra vez»). The rest of the activity's buttons (repeat, clear, the answer) stay in <main>.
+   A flow button is recognised by its id, by its text key (data-i18n) or by the class btn-next. */
+const NAVIGATION_IDS = ['btnNext', 'btnMore',
+  'btnStart', 'btnStartLesson', 'learnStart', 'realContinue', 'referenceNext', 'reminderNext',
+  'introContinue', 'introReal', 'btnRealExamples', 'introRestart', 'realRestart', 'slideRestart', 'counterReset'];
+const NAVIGATION_KEYS = ['core.next', 'next', 'nextScene', 'core.more', 'more',
+  'startButton', 'startTest', 'ui.startTest', 'learnStart', 'groupsStart', 'referenceNext',
+  'seeReal', 'ui.seeReal', 'startOver', 'ui.startOver'];
 function isNavigationButton(tag) {
   const id = attrOf(tag, 'id');
   if (id !== null && NAVIGATION_IDS.includes(id)) return true;

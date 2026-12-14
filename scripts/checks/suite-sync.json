@@ -77,7 +77,7 @@
       "file": "assets/js/suite-chrome.js",
       "block": null,
       "canonical": "suite-chrome.js",
-      "sha256": "881580f47b87b6cd4aea4b653cc72effc48f6a0b2336bcc0d47edc8542397053"
+      "sha256": "02e86566774855a7812fef18c3cb9967a1f42c863498dd323ac168a21bdf1dfc"
     },
     {
       "file": "scripts/checks/check-suite-css.js",
