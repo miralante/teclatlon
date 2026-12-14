@@ -245,9 +245,60 @@
       }
     });
 
-    $('#notebookSummary').textContent = App.i18n.t('notebookSummary')
-      .replace('{stars}', S.state.stars)
-      .replace('{done}', done);
+    renderNotebookSummary(done, total);
+  }
+
+  /* Two cards above the list: the stars earned in total, and how many of the
+     activities are done, with a bar. The numbers are the same ones the list
+     below shows, so the reader can check them against each row. */
+  function summaryCard(className) {
+    var card = document.createElement('div');
+    card.className = 'notebook-card ' + className;
+    return card;
+  }
+
+  function renderNotebookSummary(done, total) {
+    var box = $('#notebookSummary');
+    box.innerHTML = '';
+
+    var stars = summaryCard('notebook-card-stars');
+    var starsValue = document.createElement('span');
+    starsValue.className = 'notebook-card-value';
+    starsValue.textContent = String(S.state.stars);
+    var starsLabel = document.createElement('span');
+    starsLabel.className = 'notebook-card-label';
+    var starIcon = document.createElement('span');
+    starIcon.setAttribute('aria-hidden', 'true');
+    starIcon.textContent = '⭐ ';
+    starsLabel.appendChild(starIcon);
+    starsLabel.appendChild(document.createTextNode(App.i18n.t('notebookStarsLabel')));
+    stars.appendChild(starsValue);
+    stars.appendChild(starsLabel);
+
+    var doneCard = summaryCard('notebook-card-done');
+    var doneValue = document.createElement('span');
+    doneValue.className = 'notebook-card-value';
+    doneValue.textContent = String(done);
+    var doneOf = document.createElement('span');
+    doneOf.className = 'notebook-card-of';
+    doneOf.textContent = ' ' + App.i18n.t('notebookDoneOf').replace('{total}', total);
+    doneValue.appendChild(doneOf);
+    var doneLabel = document.createElement('span');
+    doneLabel.className = 'notebook-card-label';
+    doneLabel.textContent = App.i18n.t('notebookDoneLabel');
+    var bar = document.createElement('progress');
+    bar.className = 'notebook-progress';
+    bar.max = Math.max(total, 1);
+    bar.value = done;
+    bar.setAttribute('aria-label', App.i18n.t('notebookProgressAria')
+      .replace('{done}', done)
+      .replace('{total}', total));
+    doneCard.appendChild(doneValue);
+    doneCard.appendChild(doneLabel);
+    doneCard.appendChild(bar);
+
+    box.appendChild(stars);
+    box.appendChild(doneCard);
   }
 
   function goNotebook() {

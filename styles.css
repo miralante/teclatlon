@@ -424,6 +424,38 @@ html[data-app-blocked="mobile"] .container { display: none !important; }
 .notebook-status.is-done { color: var(--color-success); }
 .notebook-stars { font-weight: 700; color: var(--color-star); white-space: nowrap; }
 
+/* The two summary cards above the list: stars in total, and activities done
+   with a bar. They wrap to one column on a narrow screen. */
+.notebook-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 1.25rem;
+}
+.notebook-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 18px;
+  background: var(--color-surface);
+  border: 3px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.notebook-card-value {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-text);
+}
+.notebook-card-of { font-size: 1.25rem; font-weight: 600; }
+.notebook-card-label { font-weight: 600; color: var(--color-text); }
+.notebook-progress {
+  width: 100%;
+  height: 16px;
+  margin-top: 8px;
+  accent-color: var(--color-success);
+}
+
 /* Rest notice: a small box at the bottom of the screen. It does not cover the
    activity or take the focus; "Seguir" only removes it. */
 .rest-notice {

@@ -22,8 +22,11 @@ test('the notebook icon sits beside the star counter and opens the notebook', as
   await page.locator('#btnNotebook').click();
   await expect(page.locator('#screenNotebook')).toBeVisible();
   await expect(page.locator('#screenMenu')).toBeHidden();
-  await expect(page.locator('#notebookSummary')).toContainText('Estrellas: 2');
-  await expect(page.locator('#notebookSummary')).toContainText('Hechas: 1');
+  const summary = page.locator('#notebookSummary');
+  await expect(summary.locator('.notebook-card-stars .notebook-card-value')).toHaveText('2');
+  await expect(summary.locator('.notebook-card-stars')).toContainText('Estrellas ganadas');
+  await expect(summary.locator('.notebook-card-done')).toContainText(/^1 de \d+/);
+  await expect(summary.locator('.notebook-card-done progress')).toHaveAttribute('value', '1');
 });
 
 test('each lesson shows done or pending, and the stars it has', async ({ page }) => {

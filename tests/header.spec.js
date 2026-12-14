@@ -47,7 +47,7 @@ test('every activity shows its own title', async ({ page }) => {
   await openAt(page, 'screenNotebook');
   await expect(page.locator('#screenNotebook')).toBeVisible();
   await expect(page.locator('#activityTitle')).toHaveText('Mi cuaderno de estrellas');
-  await expect(page.locator('.suite-chrome-details')).toContainText('Estrellas:');
+  await expect(page.locator('.suite-chrome-details')).toContainText('Esto es lo que llevas hecho hasta ahora.');
 
   await page.locator('#btnBackToMenu').click();
   await page.locator('[data-mode="templates"]').click();

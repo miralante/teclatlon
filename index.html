@@ -311,7 +311,8 @@
     <!-- Screen: star notebook (notebook). Read-only: what is done, what is pending
          and the stars each activity has. Filled by menu.js renderNotebook. -->
     <section id="screenNotebook" data-suite-screen="notebook" data-suite-parent="home" class="hidden stack screen-body">
-      <p class="instruction" id="notebookSummary" aria-live="polite"></p>
+      <p class="instruction" data-i18n="notebookInstruction">Esto es lo que llevas hecho hasta ahora.</p>
+      <div class="notebook-summary" id="notebookSummary" aria-live="polite"></div>
       <div id="notebookList"></div>
     </section>
 
