@@ -725,13 +725,33 @@ function flowButtonProblems(clean) {
   const mainStart = clean.search(/<main\b/);
   const mainEnd = clean.search(/<\/main>/);
   const re = /<[a-z]+\b[^>]*\bdata-suite-flow-button\b/g;
+  const out = [];
   let m;
   while ((m = re.exec(clean))) {
     if (mainStart === -1 || m.index < mainStart || (mainEnd !== -1 && m.index > mainEnd)) {
       return ['a flow button (data-suite-flow-button) is outside <main>: the flow block moves only the ones inside it'];
     }
+    const tag = clean.slice(m.index, clean.indexOf('>', m.index) + 1);
+    if (!isNavigationButton(tag)) {
+      out.push(`a flow button ${tag.slice(0, 120)} is not a navigation button: only the screen's own next or more button goes to the flow block; an activity button stays in <main>`);
+    }
   }
-  return [];
+  return out;
+}
+
+/* The flow block takes the screen's NAVIGATION: its next or more button. A button of the activity
+   (start, repeat, clear, the answer) stays in <main>. A navigation button is recognised by its id
+   (btnNext, btnMore), by its text key (core.next, next, nextScene, core.more, more) or by the class
+   btn-next. */
+const NAVIGATION_IDS = ['btnNext', 'btnMore'];
+const NAVIGATION_KEYS = ['core.next', 'next', 'nextScene', 'core.more', 'more'];
+function isNavigationButton(tag) {
+  const id = attrOf(tag, 'id');
+  if (id !== null && NAVIGATION_IDS.includes(id)) return true;
+  const key = attrOf(tag, 'data-i18n');
+  if (key !== null && NAVIGATION_KEYS.includes(key)) return true;
+  const cls = attrOf(tag, 'class');
+  return cls !== null && /\bbtn-next\b/.test(cls);
 }
 
 /* THE ACHIEVEMENT SCREEN has NEITHER a flow block NOR a progress bar. It is the end of the way:
