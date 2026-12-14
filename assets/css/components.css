@@ -1036,7 +1036,8 @@
 }
 
 .suite-chrome-flow > .btn {
-  width: var(--suite-button-width);
+  width: var(--button-width, var(--suite-button-width));
+  min-height: var(--button-height, 0);
 }
 
 /* A moved button is hidden while the screen it came from is hidden (see suite-chrome.js). */
