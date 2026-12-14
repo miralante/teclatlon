@@ -238,6 +238,20 @@ button.blocked {
   gap: 12px;
 }
 
+/* An empty response zone takes no room until its message is written: the zone stays in the
+   page (its live region stays in the accessibility tree), but its 64px floor (.feedback) does
+   not leave a hole of empty paper above the flow row. */
+.response-block:has(> .feedback:empty) {
+  height: 0;
+  overflow: hidden;
+}
+
+/* A message zone that is still empty (also when it is not inside a .response-block) has no
+   floor either: the 64px floor only holds the room of a written message. */
+.feedback:empty {
+  min-height: 0;
+}
+
 /* The help block: the hint, or the explanation after a second miss, with its acknowledgement button. */
 .help-block {
   display: flex;
