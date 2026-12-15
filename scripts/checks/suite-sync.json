@@ -74,6 +74,12 @@
       "sha256": "ab00d7672bdc8bce125cfdfc857e8dfcdbac0c4fbfabc3027f27312f1cf360ca"
     },
     {
+      "file": "assets/js/i18n.js",
+      "block": "i18n-core",
+      "canonical": "i18n-core.js",
+      "sha256": "d27d530a2f834370794240d9d51eb83e079ac69f87231e766c53197b6a592824"
+    },
+    {
       "file": "assets/js/suite-chrome.js",
       "block": null,
       "canonical": "suite-chrome.js",
