@@ -15,6 +15,8 @@
   var $$ = App.utils.$$;
 
   var SLUG = 'keyboard';
+  /* Key of the session board in sessionStorage (see readDoneThisSession). */
+  var SESSION_KEY = 'session-done';
   var SCREENS = ['screenName', 'screenMenu', 'screenLessons', 'screenTemplates', 'screenNotebook', 'screenGame', 'screenFree'];
   /* ---------- State and progress ---------- */
   /* One-time migration from the legacy Spanish-keyed shape (nombre,
@@ -112,12 +114,41 @@
      drop that leftover so nothing of them stays on disk. */
   delete S.state.metrics;
 
-  /* Activities finished in THIS page load. Only the ⭐ badges and the
+  /* Activities finished in THIS session. Only the ⭐ badges and the
      "done" counts read it: a new session starts with a clean board so
-     nobody thinks an activity is already finished and skips it. It is
-     deliberately not saved. `state.completed` still holds the permanent
-     record, because it unlocks the next lesson and awards the star. */
-  S.doneThisSession = {};
+     nobody thinks an activity is already finished and skips it.
+
+     It is kept in sessionStorage, not only in memory: the board has to
+     survive a reload -- pressing the browser's back button and then
+     coming forward reloads the page -- so the stars a person has just
+     earned are still on the cards when they come back to them.
+     sessionStorage dies with the tab, so a new visit still starts
+     clean. `state.completed` holds the permanent record: it unlocks
+     the next lesson and awards the star. */
+  S.doneThisSession = readDoneThisSession();
+
+  /* The session board is a flat map of activity keys, so only the keys
+     whose value is true are kept: a half-written or hand-edited value
+     can never put a star on a card whose activity was not finished. */
+  function readDoneThisSession() {
+    var saved = App.storage.getSession(SESSION_KEY);
+    var out = {};
+    Object.keys(saved).forEach(function (key) {
+      if (saved[key]) out[key] = true;
+    });
+    return out;
+  }
+
+  function saveDoneThisSession() {
+    App.storage.setSession(SESSION_KEY, S.doneThisSession);
+  }
+
+  /* "Borrar mi progreso" clears the board as well: the stars of this
+     session go with the rest of the progress. */
+  function clearDoneThisSession() {
+    S.doneThisSession = {};
+    App.storage.removeSession(SESSION_KEY);
+  }
 
   function readSuiteSounds() {
     try {
@@ -200,6 +231,7 @@
      is what unlocks the next lesson. */
   function award(key) {
     S.doneThisSession[key] = true;
+    saveDoneThisSession();
     S.state.completed[key] = true;
     S.state.starsBy[key] = (S.state.starsBy[key] || 0) + 1;
     S.state.stars += 1;
@@ -396,6 +428,7 @@
   T.SLUG = SLUG;
   T.award = award;
   T.capitalize = capitalize;
+  T.clearDoneThisSession = clearDoneThisSession;
   T.finalMessage = finalMessage;
   T.freshState = freshState;
   T.isExtended = isExtended;

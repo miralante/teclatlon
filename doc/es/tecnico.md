@@ -232,10 +232,13 @@ partida. Interacciones con el motor:
   `state.completed` (persistente; desbloquea la lección siguiente), en
   `state.starsBy[key]` (persistente; suma una estrella en cada
   completado, también en las repeticiones, y es lo que lee el cuaderno)
-  y en `doneThisSession` (en memoria,
-  se pierde al recargar). Son las ⭐ y los contadores «hechas X de Y»
-  del menú los que leen `doneThisSession`, así que cada sesión nueva
-  empieza sin marcas y nadie cree que una actividad ya está hecha.
+  y en `doneThisSession` (sessionStorage; sobrevive a una recarga —el
+  botón de atrás del navegador y luego adelante, o un refresco— pero no
+  al final de la sesión). Son las ⭐ y los contadores «hechas X de Y»
+  del menú los que leen `doneThisSession`, así que las estrellas recién
+  ganadas siguen en las tarjetas cuando se vuelve a ellas, y a la vez
+  cada sesión nueva empieza sin marcas y nadie cree que una actividad
+  ya está hecha.
 - `feedback.success(zone, detail, pan)` acepta una explicación opcional
   (`detail`) y un paneo estéreo opcional. Lo
   calcula el llamador desde la columna de la tecla

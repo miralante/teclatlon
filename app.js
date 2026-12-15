@@ -49,7 +49,9 @@
     /* The unlocked logros live under their own key ('teclatlon:achievements',
        see assets/js/achievements.js). They are progress too, so they go. */
     App.storage.remove('achievements');
-    S.doneThisSession = {};
+    /* The session board (the ⭐ of the cards of the menu) goes too: it
+       is progress of this session, and it is kept in sessionStorage. */
+    T.clearDoneThisSession();
     S.state = T.freshState();
     T.save();
     btn.textContent = App.i18n.t('btnClearProgress');

@@ -224,10 +224,12 @@ Interactions with the engine:
   `state.completed` (persistent; unlocks the next lesson), in
   `state.starsBy[key]` (persistent; adds one star on every completion,
   repeats included, and is what the star notebook reads) and in
-  `doneThisSession` (in memory,
-  lost on reload). The menu's ⭐ marks and "done X of Y" counts read
-  `doneThisSession`, so every new session starts with a clean board and
-  nobody thinks an activity is already finished.
+  `doneThisSession` (sessionStorage; survives a reload — the browser's
+  back button and forward, or a refresh — but not the end of the
+  session). The menu's ⭐ marks and "done X of Y" counts read
+  `doneThisSession`, so the stars a person has just earned are still on
+  the cards when they come back to them, while every new session starts
+  with a clean board and nobody thinks an activity is already finished.
 - `feedback.success(zone, detail, pan)` accepts an optional explanation
   (`detail`) and an optional stereo pan. The
   caller computes it from the column of the key

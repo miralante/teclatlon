@@ -3,6 +3,10 @@
 // show its ⭐ (or the "done" count) when the app opens again, but it stays
 // unlocked, so the next lesson is still reachable. See doc/*/technical.md
 // (award / doneThisSession).
+//
+// The session is the browser tab: the board survives a reload (the
+// browser's back button and then forward), but a new tab starts clean.
+// The reload case is covered by session-stars-reload.spec.js.
 const { test, expect } = require('./playwright.js');
 
 test('a new session shows no ⭐ for old completions but keeps the next lesson unlocked', async ({ page }) => {
