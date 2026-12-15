@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /*
- * Suite i18n contract. Canonical source: apptonomia/doc/templates/scripts/checks/i18n.js
+ * Suite i18n contract. Canonical source: apptonomia/scripts/suite/check-i18n.js
+ * (copied to every app and to doc/templates by scripts/suite/sync-whole-files.js).
  *
  * Checks every strings.<locale>.js pair, not just the landing page:
  *   - Spanish and English are present and register a dictionary.
