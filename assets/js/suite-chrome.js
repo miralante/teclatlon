@@ -569,9 +569,13 @@
       if (old.nodeType !== 1 || !old._suiteOrigin) continue;
       if (old._suiteOrigin !== body && origins.indexOf(old._suiteOrigin) !== -1) mount.removeChild(old);
     }
+    /* The exit («Salir», the menu) is always the LAST button of the row: the screen's buttons go
+       before it, in their order. */
+    var exit = mount.querySelector(':scope > .suite-chrome-menu');
     for (var n = 0; n < marked.length; n++) {
       marked[n]._suiteOrigin = marked[n].parentNode;
-      mount.appendChild(marked[n]);
+      if (exit) mount.insertBefore(marked[n], exit);
+      else mount.appendChild(marked[n]);
     }
     syncFlowButtons();
   }
