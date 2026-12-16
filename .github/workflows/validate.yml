@@ -135,3 +135,6 @@ jobs:
 
       - name: Check the shared README sections against the template
         run: node .suite-template/scripts/suite/readme-sections.js --check --app . --app-id teclatlon
+
+      - name: Check the shared CLAUDE.md sections against the template
+        run: node .suite-template/scripts/suite/claude-sections.js --check --app . --app-id teclatlon
