@@ -52,9 +52,7 @@ Cada objetivo está respaldado por una sección de [`doc/es/SPEC.md`](doc/es/SPE
 
 ## 👥 Audiencia y roles
 
-Teclatlon está pensada para el usuario/persona tipo: quien quiera aprender mecanografía táctil en un
-teclado real, a su ritmo, en su propio dispositivo, sin cuenta ni presión. Los tres roles están definidos
-una sola vez, en [`doc/es/roles.md`](doc/es/roles.md). Para este repositorio:
+Teclatlon está pensada para el usuario/persona tipo: quien quiera aprender mecanografía táctil en un teclado real, a su ritmo, en su propio dispositivo, sin cuenta ni presión. Los tres roles están definidos una sola vez, en [`doc/es/roles.md`](doc/es/roles.md). Para este repositorio:
 
 | Rol | Qué hace aquí |
 |---|---|

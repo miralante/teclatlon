@@ -51,10 +51,7 @@ Each goal is backed by a section of [`doc/en/SPEC.md`](doc/en/SPEC.md).
 
 ## 👥 Audience & roles
 
-Teclatlon is designed for the **typical user profile** (usuario/persona tipo): anyone who
-wants to learn touch typing on a real keyboard, at their own pace, with no account and no
-pressure. The three roles are defined once, in [`doc/en/roles.md`](doc/en/roles.md). For
-this repository:
+Teclatlon is designed for the **typical user profile** (usuario/persona tipo): anyone who wants to learn touch typing on a real keyboard, at their own pace, with no account and no pressure. The three roles are defined once, in [`doc/en/roles.md`](doc/en/roles.md). For this repository:
 
 | Role | What they do here |
 |---|---|
