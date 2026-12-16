@@ -121,16 +121,13 @@ No hace falta `npm install`: el script solo usa la biblioteca estándar de Node.
 
 ## ☁️ Despliegue
 
-Teclatlon es un sitio estático en **Cloudflare Workers (static assets)**. La publicación, el rollback y la
-recuperación están descritos en [`CI-CD.md`](CI-CD.md).
+Este proyecto es un sitio totalmente estático (HTML/CSS/JS, sin necesidad de paso de build para ejecutarlo), por lo que se publica directamente en **[Cloudflare Workers (static assets)](https://developers.cloudflare.com/workers/static-assets/)** mediante su integración nativa con GitHub. Las cabeceras de seguridad HTTP están en [`_headers`](_headers) y los metadatos del proyecto en [`wrangler.toml`](wrangler.toml). Consulta [`CI-CD.md`](CI-CD.md) para el runbook completo (rebuild, rollback, dominio propio, rotación de credenciales).
 
 ---
 
 ## 🛡️ Seguridad
 
-Teclatlon es totalmente del lado del cliente: sin servidor, sin backend, sin base de datos y sin telemetría.
-Para reportar una sospecha de forma privada, consulta [`SECURITY.es.md`](SECURITY.es.md) (o
-[`SECURITY.md`](SECURITY.md)).
+Este proyecto es un sitio estático puramente del lado del cliente: sin backend, sin base de datos, sin telemetría y sin runtime de terceros. El modelo de amenaza es, esencialmente, «lo que una página maliciosa sin conexión podría hacer sobre el mismo origen», algo que el navegador ya aísla. Consulta [`SECURITY.es.md`](SECURITY.es.md) (o [`SECURITY.md`](SECURITY.md)) para saber cómo reportar de forma privada un posible problema.
 
 ---
 
@@ -142,18 +139,15 @@ GNU AGPL v3.0 — ver [`LICENSE`](LICENSE).
 
 ## 🤝 Contribuir
 
-Issues y pull requests son bienvenidos. Ver [`CONTRIBUTING.es.md`](CONTRIBUTING.es.md) (en inglés:
-[`CONTRIBUTING.md`](CONTRIBUTING.md)). Todas las personas participantes deben seguir el
-[`CODE_OF_CONDUCT.es.md`](CODE_OF_CONDUCT.es.md).
+Las issues y las pull requests son bienvenidas. Consulta [`CONTRIBUTING.es.md`](CONTRIBUTING.es.md) para el flujo de trabajo (y [`CONTRIBUTING.md`](CONTRIBUTING.md) para la versión en inglés). Se espera que todas las personas participantes sigan [`CODE_OF_CONDUCT.es.md`](CODE_OF_CONDUCT.es.md).
 
 ---
 
 ## 🧹 Mantenimiento
 
-Este repo no tiene `node_modules` ni artefactos de build. Para limpiar la caché local de la PWA durante el
-desarrollo, desregistra el SW desde DevTools (`Application → Service workers → Unregister`) y borra los datos
-del sitio. El SW de Teclatlon es network-first: un hard refresh toma el código nuevo con buena conexión; la
-caché solo importa sin red.
+`node_modules` y los artefactos de compilación están ignorados por git y nunca se suben al repositorio. Para limpiar la caché PWA local durante el desarrollo, desregistra el service worker desde DevTools (`Application → Service workers → Unregister`) y borra los datos del sitio.
+
+El SW de Teclatlon es network-first: un hard refresh toma el código nuevo con buena conexión; la caché solo importa sin red.
 
 ---
 
