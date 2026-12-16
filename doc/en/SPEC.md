@@ -135,7 +135,11 @@ Where it applies and where it doesn't:
 This rule is checked automatically: `node scripts/checks/check.js` fails if
 any of those terms show up in the files the end user sees.
 
-### 4.1 Public-facing wording: "persona tipo" euphemism
+### 4.1 Public-facing wording: "usuario/persona tipo" euphemism
+
+**Interface rule (for agents and people):** the end user has an intellectual disability. The words "discapacidad intelectual" and "intellectual disability" must not appear in any text the user can see or hear: UI, `strings.*.js`, `about/` and `legal/` pages, settings, error messages, visible titles and metadata, alt text, text-to-speech and activity content. Those surfaces use only the euphemism "usuario/persona tipo". Apply this whenever product is created or changed; internal documentation uses the real term.
+
+**Product orientation:** the product is built for people with intellectual disability. Every decision on content, navigation, reading and accessibility is first judged by whether that person can understand and use it autonomously.
 
 When presenting Teclatlon to **the general public** (press, talks,
 public READMEs that anyone can read, the metaproject landing at
@@ -143,8 +147,8 @@ public READMEs that anyone can read, the metaproject landing at
 **"intellectual disability" / "discapacidad intelectual"** must not be
 used as a way to describe the audience of the app — even when the
 surrounding text would otherwise be public. The accepted euphemism for
-that audience in those surfaces is **"persona tipo"** (plural
-"personas tipo"), used as a generic profile marker, not as a label
+that audience in those surfaces is **"usuario/persona tipo"** (plural
+"usuarios/personas tipo"), used as a generic profile marker, not as a label
 for any real person.
 
 Where the euphemism applies and where it doesn't:
@@ -153,7 +157,7 @@ Where the euphemism applies and where it doesn't:
   without authentication: `README.md`, `README.es.md`, the portal at
   `apptonomia.uk`, public talks, social media copy, press notes,
   marketing material. In these surfaces, refer to the audience as
-  "la persona tipo" or "las personas tipo" of the app.
+  "el usuario/persona tipo" or "los usuarios/personas tipo" of the app.
 - **Does NOT apply** to this repo's internal documentation
   (`CLAUDE.md`, `doc/en/spec.md`, `doc/es/spec.md`, `technical.md`,
   [`roles.md`](roles.md), `CONTRIBUTING.md`, `CONTRIBUTING.es.md`) —
@@ -167,7 +171,7 @@ Where the euphemism applies and where it doesn't:
   bureaucratic procedure related to disability): that is content, not
   labelling of an audience.
 - **Does NOT apply** to the UI of the app itself: §4 above continues
-  to forbid **any** mention, including "persona tipo", in
+  to forbid **any** mention, including "usuario/persona tipo", in
   `index.html`, `app.js`, `data.js`, `styles.css`,
   `strings.<locale>.js`, `legal/`, and any other user-facing surface.
   The euphemism is for the outside world, not for what the visitor
@@ -176,7 +180,7 @@ Where the euphemism applies and where it doesn't:
 Rationale: presenting the project's real objective in maintainer docs
 is useful and necessary; presenting it in marketing or landing
 surfaces is neither necessary nor respectful of the audience —
-"persona tipo" lets public material describe what the app is for
+"usuario/persona tipo" lets public material describe what the app is for
 (who the typical profile is) without publicly naming a clinical group.
 
 ## 5. Accessibility rules (mandatory for any UI change)

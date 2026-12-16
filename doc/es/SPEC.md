@@ -140,7 +140,11 @@ Esta regla se comprueba automáticamente: `node scripts/checks/check.js`
 falla si cualquiera de esos términos aparece en los archivos que ve
 quien usa la app.
 
-### 4.1 Eufemismo público: "persona tipo"
+### 4.1 Eufemismo público: "usuario/persona tipo"
+
+**Regla de interfaz (para agentes y personas):** la persona usuaria tiene discapacidad intelectual. Las palabras «discapacidad intelectual» y «discapacitado/a intelectual» no pueden aparecer en ningún texto que ella pueda ver u oír: interfaz, `strings.*.js`, páginas `about/` y `legal/`, ajustes, mensajes de error, títulos y metadatos visibles, texto alternativo, lectura en voz alta ni contenido de las actividades. En esas superficies se usa solo el eufemismo «usuario/persona tipo». Esta regla se cumple al crear o cambiar producto; la documentación interna sí usa «discapacidad intelectual».
+
+**Orientación del producto:** el producto se construye para personas con discapacidad intelectual. Cada decisión sobre contenido, navegación, lectura y accesibilidad se evalúa primero según si esa persona la entiende y la puede usar de forma autónoma.
 
 Cuando se presenta Teclatlon de cara al **público general** (prensa,
 charlas, READMEs públicos que cualquiera pueda leer, el portal
@@ -148,7 +152,7 @@ charlas, READMEs públicos que cualquiera pueda leer, el portal
 "discapacidad intelectual" **no debe usarse** para describir la
 audiencia de la app, ni siquiera cuando el texto que lo rodea sería
 público. El eufemismo aceptado en esas superficies para referirse a la
-audiencia es **"persona tipo"** (plural "personas tipo"),
+audiencia es **"usuario/persona tipo"** (plural "usuarios/personas tipo"),
 entendido como marcador genérico de perfil, no como etiqueta para
 ninguna persona real.
 
@@ -158,7 +162,7 @@ Dónde se aplica y dónde no:
   proyecto pueda leer sin autenticarse: `README.es.md`, `README.md`,
   el portal en `apptonomia.uk`, charlas públicas, copy en redes, notas
   de prensa, material de marketing. En estas superficies se habla de
-  la audiencia como "la persona tipo" o "las personas tipo"
+  la audiencia como "el usuario/persona tipo" o "los usuarios/personas tipo"
   de la app.
 - **No se aplica** a la documentación interna de este repositorio
   (`CLAUDE.md`, `doc/es/spec.md`, `doc/en/spec.md`, `tecnico.md`,
@@ -172,7 +176,7 @@ Dónde se aplica y dónde no:
   trámite administrativo real relacionado con discapacidad): eso es
   contenido, no etiquetado de la audiencia.
 - **No se aplica** a la UI de la propia app: la regla de §4 sigue
-  prohibiendo **cualquier** mención, incluida "persona tipo", en
+  prohibiendo **cualquier** mención, incluida "usuario/persona tipo", en
   `index.html`, `app.js`, `data.js`, `styles.css`,
   `strings.<locale>.js`, `legal/` y cualquier otra superficie
   visible. El eufemismo es para el exterior, no para lo que lee
@@ -180,7 +184,7 @@ Dónde se aplica y dónde no:
 
 Razón: presentar el objetivo real del proyecto en documentación interna
 es útil y necesario; presentarlo en superficies de marketing o landing
-no es necesario ni respetuoso con la audiencia — "persona tipo"
+no es necesario ni respetuoso con la audiencia — "usuario/persona tipo"
 permite describir en público para qué sirve la app (qué perfil tiene
 quien la usa) sin nombrar públicamente un grupo clínico.
 

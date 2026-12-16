@@ -54,3 +54,8 @@ The root `package.json` contains development-only Playwright checks; the app has
 - [`.github/workflows/validate.yml`](.github/workflows/validate.yml) — validation; Cloudflare Git connector handles production deployment.
 - [`CLAUDE.md`](CLAUDE.md) — agent workflow and, where applicable, the canonical service-worker cache contract (§B.1).
 - [Miralante's shared Cloudflare runbook](https://github.com/miralante/apptonomia/blob/main/CI-CD.md) — common setup and recovery steps.
+
+## Housekeeping notes
+
+The service worker is
+network-first, so a hard refresh picks up new code on a good connection; the cache matters only offline.
