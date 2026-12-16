@@ -754,9 +754,49 @@ function isNavigationButton(tag) {
   const id = attrOf(tag, 'id');
   if (id !== null && NAVIGATION_IDS.includes(id)) return true;
   const key = attrOf(tag, 'data-i18n');
-  if (key !== null && NAVIGATION_KEYS.includes(key)) return true;
+  if (key !== null && (NAVIGATION_KEYS.includes(key) || LEVEL_BACK_KEYS.includes(key))) return true;
   const cls = attrOf(tag, 'class');
   return cls !== null && /\bbtn-next\b/.test(cls);
+}
+
+/* THE LEVEL BACK BUTTON ("← Chats" in the digital activities) takes the screen one level up,
+   to the list it came from. It is navigation, like "← Menú", so the flow block takes it
+   (data-suite-flow-button), and it does not stay in <main>. */
+const LEVEL_BACK_KEYS = ['backChats'];
+function levelBackProblems(clean) {
+  const mainStart = clean.search(/<main\b/);
+  const mainEnd = clean.search(/<\/main>/);
+  const re = /<button\b[^>]*>/g;
+  const out = [];
+  let m;
+  while ((m = re.exec(clean))) {
+    if (mainStart === -1 || m.index < mainStart || (mainEnd !== -1 && m.index > mainEnd)) continue;
+    const tag = m[0];
+    const key = attrOf(tag, 'data-i18n');
+    if (key !== null && LEVEL_BACK_KEYS.includes(key) && !/\bdata-suite-flow-button\b/.test(tag)) {
+      out.push(`the level-back button ${tag.slice(0, 120)} stays in <main>: "← Chats" goes on the flow block (data-suite-flow-button)`);
+    }
+  }
+  return out;
+}
+
+/* A BUTTON IS IN THE BODY OR IN THE FLOW BLOCK. The screen's buttons are written inside <main>
+   (the body). The flow block, the row above the footer, takes only the navigation that the screen
+   marks with data-suite-flow-button, and it is empty in the markup. So no <button> may sit before
+   <main>, after </main> (the header, the footer, the flow block) or outside the body in any other
+   way. Read from the markup, without comments and scripts. */
+function buttonPlacementProblems(clean) {
+  const mainStart = clean.search(/<main\b/);
+  const mainEnd = clean.search(/<\/main>/);
+  const re = /<button\b[^>]*>/g;
+  let m;
+  while ((m = re.exec(clean))) {
+    const outside = mainStart === -1 || m.index < mainStart || (mainEnd !== -1 && m.index > mainEnd);
+    if (outside) {
+      return [`a button ${m[0].slice(0, 120)} is outside <main> and outside the flow block: buttons are written in the body (<main>), and the flow block takes only the navigation marked data-suite-flow-button`];
+    }
+  }
+  return [];
 }
 
 /* THE ACHIEVEMENT SCREEN has NEITHER a flow block NOR a progress bar. It is the end of the way:
@@ -842,6 +882,8 @@ function pageProblems(file, appRoot, appName, isActivity = () => false) {
   out.push(...flowBlockProblems(clean, kind, footerMount, appName, achievement));
   out.push(...singlePageProblems(clean, kind));
   out.push(...flowButtonProblems(clean));
+  out.push(...levelBackProblems(clean));
+  out.push(...buttonPlacementProblems(clean));
   out.push(...shellProblems(clean, kind, appName));
   out.push(...headerElementProblems(clean));
   out.push(...bodyBlocksProblems(html, kind));
