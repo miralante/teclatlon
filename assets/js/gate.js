@@ -27,7 +27,7 @@
   var lang = detectLocale();
   document.documentElement.lang = lang;
 
-  /* Device gate: Teclatlon is computer-only (see SPEC.md §2).
+  /* Device gate: Teclatlon is computer-only (see spec.md §2).
      Detection combines UA + coarse pointer + touch capability +
      viewport width + platform hint. iPadOS 13+ and modern iOS
      Safari in 'Request Desktop Site' mode lie about every signal:

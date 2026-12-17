@@ -17,7 +17,7 @@
    - Optional error audio: when state.options.errorSound is true,
      a short low-pitch tone plays on a wrong key press.
    (Vibration was removed: navigator.vibrate() only works on touch
-   devices, and Teclatlon is computer-only — see SPEC.md §2.)
+   devices, and Teclatlon is computer-only — see spec.md §2.)
    ========================================================================== */
 (function () {
   'use strict';
