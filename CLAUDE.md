@@ -259,7 +259,7 @@ Every app follows the same general rewards policy; only what is rewarded and the
 - Achievements are milestones calculated from saved progress, from the app's own catalogue passed to `ApptonomiaAchievements.create`.
 - No pressure: no timers, day streaks, deadlines, lives or losses.
 - No comparison between people.
-- A new achievement is announced once, when the activity ends, with a neutral notice. The About page may list them, read-only, and never pushes towards the next one.
+- A new achievement is announced once, when the activity ends, with a neutral notice. There is no page to chase them.
 - Saved only on the device, with the date of the first time.
 - Shared engine: `assets/js/achievements-engine.js` (`window.ApptonomiaAchievements`), a byte-identical copy of `apptonomia/scripts/suite/achievements-engine.js`. Keep the copies in sync with `node apptonomia/scripts/suite/sync-achievements-engine.js --apply`.
 
