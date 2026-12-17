@@ -32,7 +32,7 @@ Teclatlon is **computer only**. There is no touch / tap input mode;
 the on-screen keyboard is always decorative. If the page is opened
 on a phone or tablet, the app shows a full-screen notice explaining
 that a physical keyboard is needed and why the on-screen keyboard
-cannot be tapped (see [`SPEC.md`](SPEC.md) §2).
+cannot be tapped (see [`spec.md`](spec.md) §2).
 
 This is a deliberate choice and is not a missing feature. **Do not
 add a tappable mobile-keyboard mode back** — that scope was dropped
@@ -85,7 +85,7 @@ questions:
 #### Pacing
 
 The learner sets the rhythm. Teclatlon has **no timers and no
-negative feedback** — see [`SPEC.md`](SPEC.md) §3.2. A wrong key
+negative feedback** — see [`spec.md`](spec.md) §3.2. A wrong key
 produces an encouraging message and the learner can try again.
 
 #### Visual adjustments

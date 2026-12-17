@@ -33,7 +33,7 @@ version:
 
 > ⚠️ **Teclatlon does not work on a phone or tablet.** If you open
 > it on a mobile device, you'll see a full-screen notice explaining
-> why. This is deliberate — see [`SPEC.md`](SPEC.md) §2.
+> why. This is deliberate — see [`spec.md`](spec.md) §2.
 >
 > 💡 If you just want to **try the app**, use method **A** or **B**.
 > For the **full experience** (PWA, offline mode, "Install"), use
@@ -69,7 +69,7 @@ writing). Tap any mode to open it. See [`activities.md`](activities.md)
 The on-screen keyboard is **always** `pointer-events: none`. It
 shows you which key to press next, but **the only real input is the
 physical keyboard**. There is no tappable mobile-keyboard mode (see
-[`SPEC.md`](SPEC.md) §2). Don't try to click the on-screen keys —
+[`spec.md`](spec.md) §2). Don't try to click the on-screen keys —
 they are there for visual guidance.
 
 ## 5. Response messages
@@ -77,7 +77,7 @@ they are there for visual guidance.
 Correct key → key marks as typed; wrong key → a brief shake of the
 on-screen key, a friendly encouraging message, and you keep going.
 There is **no timer, no score, no game over** (see
-[`SPEC.md`](SPEC.md) §3.2). Mistakes never deduct progress.
+[`spec.md`](spec.md) §3.2). Mistakes never deduct progress.
 
 ## 6. Adding your own name
 
@@ -129,7 +129,7 @@ apply identically to Teclatlon. Two Teclatlon-specific items:
 
 ## 12. More help
 
-- Product: [`SPEC.md`](SPEC.md).
+- Product: [`spec.md`](spec.md).
 - Architecture: [`technical.md`](technical.md).
 - Modes and lessons catalogue: [`activities.md`](activities.md).
 - For families and teachers: [`team.md`](team.md).

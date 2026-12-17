@@ -62,7 +62,7 @@ hermano coherente.
 |---|---|---|
 | 1 | 👤 **Persona usuaria** | La app — nunca este fichero. |
 | 2 | 🤝 **Apoyo** (familia / docente / terapeuta) | El `doc/es/roles.md` y la `doc/es/guia-rapida.md`. |
-| 3 | 💻 **Persona constructora** (contenido o código) | Este fichero, más el `doc/es/SPEC.md`, el `doc/es/tecnico.md` y el `CLAUDE.md`. |
+| 3 | 💻 **Persona constructora** (contenido o código) | Este fichero, más el `doc/es/spec.md`, el `doc/es/tecnico.md` y el `CLAUDE.md`. |
 
 > Las decisiones puramente técnicas viven en el rol de persona
 > constructora, **no porque se ignore a la persona usuaria, sino
@@ -110,7 +110,7 @@ teclado numérico) va en `data.js`.
 
 ### Mejora de accesibilidad
 
-Lee primero el `doc/es/SPEC.md` §3 — las restricciones innegociables
+Lee primero el `doc/es/spec.md` §3 — las restricciones innegociables
 viven ahí (botones ≥ 64×64 px, contraste WCAG AA con AAA como
 objetivo de diseño, copy en lectura fácil, feedback sin presión).
 Teclatlon además **no soporta entrada táctil / tap** — la restricción
@@ -145,7 +145,7 @@ casi nunca lo es — abre un issue antes.
 - **Relajar la CSP** (`script-src 'self'` se queda estricto).
 - **Nuevas dependencias de runtime** — solo HTML / CSS / JS vanilla.
 - **Entrada táctil / tap** — Teclatlon es solo teclado físico. Ver
-  `doc/es/SPEC.md`.
+  `doc/es/spec.md`.
 - **Añadir analítica / telemetría / llamadas a terceros.**
 - **Datos personales** de cualquier tipo.
 - **Una SPA, un router o un paso de build.**

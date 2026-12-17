@@ -1,7 +1,7 @@
 # Guía para crear actividades
 
 > **Cómo diseñar y añadir lecciones, palabras y modos nuevos a
-> Teclatlon, aplicando las reglas de producto de [`SPEC.md`](SPEC.md)
+> Teclatlon, aplicando las reglas de producto de [`spec.md`](spec.md)
 > §3, las reglas de accesibilidad de [`tecnico.md`](tecnico.md), la
 > receta técnica de §"Lecciones", y un conjunto de técnicas
 > **didácticas**, de **gamificación**, de **persuasión** y de
@@ -95,7 +95,7 @@ un idioma nuevo:
   espaciadora y al menos los signos de puntuación habituales** del
   diseño.
 - Mantenlo en lectura fácil (ver las reglas del suite en
-  [`SPEC.md`](SPEC.md) §3.3).
+  [`spec.md`](spec.md) §3.3).
 - Valida la cobertura con la lista de comprobación de
   [`tecnico.md`](tecnico.md) §"Todas las teclas".
 
@@ -105,14 +105,14 @@ Algunas cosas que parecen "actividades nuevas" están fuera de
 alcance:
 
 - **Sin modo de teclado táctil móvil** — Teclatlon es solo para
-  ordenador (ver [`SPEC.md`](SPEC.md) §2).
+  ordenador (ver [`spec.md`](spec.md) §2).
 - **Sin clasificaciones / marcador** — sin servidor, sin ranking
   público.
 - **Sin modo de "velocidad" o "carrera"** — la velocidad de
   escritura **no** es el objetivo del proyecto. El proyecto
   optimiza para **precisión y comodidad**, no para escribir
   rápido.
-- **Sin retos con tiempo** — ver [`SPEC.md`](SPEC.md) §3.2.
+- **Sin retos con tiempo** — ver [`spec.md`](spec.md) §3.2.
 
 ## 3. La receta técnica
 
@@ -149,4 +149,4 @@ worker forma parte de la receta; ver [`tecnico.md`](tecnico.md)
 - Receta técnica:
   [`tecnico.md`](tecnico.md) §"Lecciones".
 - Reglas innegociables del producto:
-  [`SPEC.md`](SPEC.md) §3.
+  [`spec.md`](spec.md) §3.

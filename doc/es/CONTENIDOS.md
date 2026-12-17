@@ -21,7 +21,7 @@ rebalancear el corpus de práctica, este es el documento a leer
 primero.
 
 > **Fuente de verdad de las reglas de producto**:
-> [`SPEC.md`](SPEC.md).
+> [`spec.md`](spec.md).
 > **Fuente de verdad de la pedagogía**:
 > [`guia-crear-elementos.md`](guia-crear-elementos.md).
 > **Fuente de verdad del layout del teclado, colores por
@@ -45,7 +45,7 @@ primero.
 
 > **Nota**: Teclatlon trabaja **solo con el teclado físico de
 > ordenador**. Se descartó deliberadamente un teclado en pantalla
-> táctil — ver [`SPEC.md`](SPEC.md) para la justificación y qué se
+> táctil — ver [`spec.md`](spec.md) para la justificación y qué se
 > rechazó. No reintroducir un modo de teclado táctil móvil.
 
 ---
@@ -110,7 +110,7 @@ app.
 ## 5. Restricciones y contenido prohibido
 
 - **Ninguna mención clínica o de discapacidad en ninguna
-  superficie visible para el usuario** (ver [`SPEC.md`](SPEC.md)
+  superficie visible para el usuario** (ver [`spec.md`](spec.md)
   § "Regla obligatoria: cero menciones en el producto visible").
   `scripts/checks/check.js` lo aplica sobre `index.html` y
   `strings.<locale>.js`.

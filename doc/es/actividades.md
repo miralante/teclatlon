@@ -10,7 +10,7 @@ lección/modo.
 
 > La descripción canónica del producto (audiencia, regla de "solo
 > teclado físico", decisión de "no teclado táctil móvil") está en
-> [`SPEC.md`](SPEC.md). La arquitectura del fichero de datos y del
+> [`spec.md`](spec.md). La arquitectura del fichero de datos y del
 > runtime está en [`tecnico.md`](tecnico.md).
 
 ---
@@ -22,11 +22,11 @@ la sesión o lista de lecciones que le corresponde.
 
 | Modo | Qué entrena | Referencia |
 |---|---|---|
-| **Posición de los dedos** | Las anclas de la fila base y el mapeo dedo-tecla. | [`SPEC.md`](SPEC.md) §4. |
+| **Posición de los dedos** | Las anclas de la fila base y el mapeo dedo-tecla. | [`spec.md`](spec.md) §4. |
 | **Letras** | Lecciones letra a letra en el orden fijo definido en `data.js` (ver [`tecnico.md`](tecnico.md) §"Lecciones"). | [`tecnico.md`](tecnico.md) §"Modo letras". |
 | **Palabras** | Mecanografía de palabras, con palabras personalizadas opcionales (incluido el nombre propio de la persona). | [`tecnico.md`](tecnico.md) §"Modo palabras". |
 | **Números (juego del teclado numérico)** | Práctica del teclado numérico con la posición base de la mano derecha. | [`tecnico.md`](tecnico.md) §"Modo números". |
-| **Todas las teclas** | Práctica mixta que ejercita el **teclado completo** del diseño activo — todas las letras, todos los números cuando el diseño los muestra, la barra espaciadora y todas las teclas de puntuación. | [`SPEC.md`](SPEC.md) §3.7. |
+| **Todas las teclas** | Práctica mixta que ejercita el **teclado completo** del diseño activo — todas las letras, todos los números cuando el diseño los muestra, la barra espaciadora y todas las teclas de puntuación. | [`spec.md`](spec.md) §3.7. |
 | **Escritura libre** | Texto libre + lectura en voz alta de lo que se ha escrito. | [`tecnico.md`](tecnico.md) §"Modo escritura libre". |
 | **Dictado** | Dicta cada letra del teclado una vez, en orden aleatorio, y pide pulsarla en el teclado físico. Una barra de progreso cuenta las letras hechas; al terminar todo el teclado da una estrella. El teclado en pantalla y la guía de manos permanecen ocultos; los aciertos y errores tienen sonidos distintos. La pantalla explica en qué consiste la actividad y ofrece volver a oír la letra. | `playDictation()` en `js/dictation.js`. |
 
@@ -127,7 +127,7 @@ son en Teclatlon:
 - **Sin clasificaciones** — no hay servidor, ni puntuaciones, ni
   rankings públicos.
 - **Sin teclado táctil móvil** — Teclatlon es **solo para
-  ordenador** (ver [`SPEC.md`](SPEC.md) §2). En un móvil o tablet
+  ordenador** (ver [`spec.md`](spec.md) §2). En un móvil o tablet
   aparece un aviso a pantalla completa explicando por qué hace
   falta un teclado físico.
 
@@ -154,7 +154,7 @@ los datos y sus restricciones.
 
 ## Ver también
 
-- Producto: [`SPEC.md`](SPEC.md).
+- Producto: [`spec.md`](spec.md).
 - Arquitectura: [`tecnico.md`](tecnico.md).
 - Idiomas: [`I18N.md`](I18N.md).
 - Cómo crear lecciones nuevas:

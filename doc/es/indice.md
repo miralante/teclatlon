@@ -16,7 +16,7 @@ doc/
 ├── es/
 │   ├── indice.md                ← Esta carpeta (punto de entrada, ES)
 │   ├── roles.md                 ← Roles del proyecto
-│   ├── SPEC.md
+│   ├── spec.md
 │   ├── README.md                ← Introducción en lectura fácil (orientada a la audiencia)
 │   ├── tecnico.md
 │   ├── I18N.md
@@ -27,7 +27,7 @@ doc/
 └── en/
     ├── index.md                 ← Punto de entrada (EN)
     ├── roles.md
-    ├── SPEC.md
+    ├── spec.md
     ├── technical.md
     ├── I18N.md
     ├── activities.md
@@ -48,7 +48,7 @@ la raíz y en [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
 
 | Si quieres… | Empieza por |
 |---|---|
-| Entender qué es Teclatlon y para quién es | [`SPEC.md`](SPEC.md) |
+| Entender qué es Teclatlon y para quién es | [`spec.md`](spec.md) |
 | 👤 Persona usuaria o familiar | [`README.md`](README.md) |
 | **Abrir la app y usarla (4 métodos: internet, ZIP, Python, Node)** | [`guia-rapida.md`](guia-rapida.md) |
 | Ver la arquitectura y recetas técnicas | [`tecnico.md`](tecnico.md) |

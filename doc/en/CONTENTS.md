@@ -18,7 +18,7 @@ lesson is proposed, when the keyboard layout or hand-color system
 is reviewed, or when the practice corpus needs to be rebalanced,
 this is the document to read first.
 
-> **Source of truth for product rules**: [`SPEC.md`](SPEC.md).
+> **Source of truth for product rules**: [`spec.md`](spec.md).
 > **Source of truth for pedagogy**:
 > [`creating-elements-guide.md`](creating-elements-guide.md).
 > **Source of truth for keyboard layout, finger/hand colors and the
@@ -42,7 +42,7 @@ this is the document to read first.
 
 > **Note**: Teclatlon targets the **physical computer keyboard only**.
 > A tappable on-screen keyboard was deliberately dropped — see
-> [`SPEC.md`](SPEC.md) for the rationale and what was rejected. Do
+> [`spec.md`](spec.md) for the rationale and what was rejected. Do
 > not reintroduce a tappable mobile-keyboard mode.
 
 ---
@@ -100,7 +100,7 @@ mirrored across the locales the app ships.
 ## 5. Restrictions and forbidden content
 
 - **No clinical / disability mention in any user-facing surface**
-  (see [`SPEC.md`](SPEC.md) § "Mandatory rule: zero mentions in
+  (see [`spec.md`](spec.md) § "Mandatory rule: zero mentions in
   the user-facing product"). `scripts/checks/check.js` enforces this on
   `index.html` and `strings.<locale>.js`.
 - **No tappable on-screen keyboard** — see note above.

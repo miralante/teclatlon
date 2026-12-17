@@ -60,7 +60,7 @@ set of recipes that keep every sibling consistent.
 |---|---|---|
 | 1 | 👤 **End user** | The app — never this file. |
 | 2 | 🤝 **Support** (family / teacher / therapist) | `doc/en/roles.md` and `doc/en/quick-guide.md`. |
-| 3 | 💻 **Contributor** (content or code) | This file, plus `doc/en/SPEC.md`, `doc/en/technical.md`, and `CLAUDE.md`. |
+| 3 | 💻 **Contributor** (content or code) | This file, plus `doc/en/spec.md`, `doc/en/technical.md`, and `CLAUDE.md`. |
 
 > Technical decisions live with the contributor role, **not because
 > the end user is ignored, but because that is each role's domain.**
@@ -101,7 +101,7 @@ content (lessons, words, number-pad steps) goes into `data.js`.
 
 ### Accessibility fix
 
-Read `doc/en/SPEC.md` §3 first — non-negotiable product constraints
+Read `doc/en/spec.md` §3 first — non-negotiable product constraints
 live there (buttons ≥ 64×64 px, WCAG AA contrast with AAA as the
 design target, easy-read copy, no-pressure feedback). Teclatlon also
 deliberately does **not** support touch / tap input — the mobile gate
@@ -135,7 +135,7 @@ never is — open an issue first.
 - **Loosening the CSP** (`script-src 'self'` stays strict).
 - **New runtime dependencies** — vanilla HTML / CSS / JS only.
 - **Touch / tap input** — Teclatlon targets the physical keyboard
-  only. See `doc/en/SPEC.md`.
+  only. See `doc/en/spec.md`.
 - **Analytics / telemetry / third-party calls of any kind.**
 - **Personal data** of any kind.
 - **A SPA, a router, or a build step.**
