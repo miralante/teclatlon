@@ -18,7 +18,7 @@
      nativeName, prev)`. Se llama SIEMPRE, tenga o no `App.i18n`:
      hay páginas cuyo contenido no son tablas sino pares de bloques
      `[data-lang-block]` que se muestran u ocultan moviendo un
-     atributo en <html> (about/, legal/ y about-app/ de Sinonimia).
+     atributo en <html> (about/ y legal/, por ejemplo en Sinonimia).
 
    Accesibilidad:
    - Botón con `aria-haspopup="listbox"`, `aria-expanded`, `aria-label`
