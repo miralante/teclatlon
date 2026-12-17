@@ -251,6 +251,7 @@ Keep the phrases in the app's locale strings and render the goal line with `Appt
 The achievement screen uses the phrase `core.starEarned` ("You earned a star!") as its congratulation. Define it in the locale strings.
 
 ### B.7 Rewards (common policy)
+
 If the app gives rewards, it follows this policy. An app without rewards says so in its Project-specific rules.
 
 Every app follows the same general rewards policy; only what is rewarded and the milestones differ. The full policy is in [`apptonomia/doc/en/spec.md` §2.6](../apptonomia/doc/en/spec.md#26-rewards-one-common-policy-per-app-particularities). In short:
