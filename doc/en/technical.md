@@ -6,12 +6,12 @@
 |---|---|---|
 | [`doc/en/spec.md`](spec.md) | Product scope, audience and non-negotiable rules | When changing what the app does or for whom |
 | [`doc/en/technical.md`](technical.md) (this) | Architecture, shared core, contracts and development recipes | When modifying the codebase |
-| [`doc/en/i18n.md`](I18N.md) | How to add a new supported language | When adding a translation |
+| [`doc/en/i18n.md`](i18n.md) | How to add a new supported language | When adding a translation |
 | [`doc/en/spec.md` §2](spec.md) | "Computer only" rule, mobile-blocker gate | When touching the on-screen keyboard or the gate |
 | `CLAUDE.md` at the repo root | Operational workflow for AI agents | Only when an AI agent performs a change |
 | `git log` | Project history | When asking "why" about a past decision |
 
-Each subject has one canonical source: product in `spec.md`, technical matters in this document, i18n in `I18N.md`. The closed project roadmap lives in `git log`. `CLAUDE.md` only defines the workflow for AI agents and does not redefine these rules.
+Each subject has one canonical source: product in `spec.md`, technical matters in this document, i18n in `i18n.md`. The closed project roadmap lives in `git log`. `CLAUDE.md` only defines the workflow for AI agents and does not redefine these rules.
 
 ---
 
@@ -841,7 +841,7 @@ Multilingual architecture shipped today with the **base pair**
 i18n runtime (`App.i18n`) is designed to support **N languages** — the
 shapes that would change (`SUPPORTED`, the pre-paint detector,
 `lang()`, `scripts/checks/check.js`, `sw.js#FILES`, the language selector
-buttons) and the full step-by-step recipe live in [`I18N.md`](I18N.md),
+buttons) and the full step-by-step recipe live in [`i18n.md`](i18n.md),
 which is the canonical reference for extending the app to additional
 languages. Read it together with `spec.md` §6 (language policy) and
 this section.
@@ -867,7 +867,7 @@ call `App.i18n.setLocale('es' | 'en')`. `setLocale` persists the choice
 to `localStorage` (`teclatlon:locale`, read by `i18n.js#locale()` ahead
 of detection) and reloads the page — there is no in-place re-render.
 
-To add a new language: see [`I18N.md` §5](I18N.md) for the full
+To add a new language: see [`i18n.md` §5](i18n.md) for the full
 recipe. At a glance it means updating both `SUPPORTED` arrays
 (`i18n.js` and the `index.html` pre-paint script) plus the internal
 `lang()` map, `sw.js#FILES` and `VERSION`, adding `strings.<locale>.js`
@@ -1015,7 +1015,7 @@ The other apps of the suite:
 | "Why `wrangler.toml` exists, no `_redirects`" | [`CI-CD.md`](../../CI-CD.md) "Why `wrangler.toml`?" and "Why no `_redirects`?" |
 | "Cross-repo suite pattern, what is forbidden across all apps" | [§8.5 below](#85-what-is-forbidden-across-the-suite) |
 | "How to migrate the rare SPA-merge leftover if it shows up" | [§8.5 below](#85-what-is-forbidden-across-the-suite) |
-| "Bilingual by default (`es` + `en`); how to add a third language" | [`I18N.md`](I18N.md) |
+| "Bilingual by default (`es` + `en`); how to add a third language" | [`i18n.md`](i18n.md) |
 | "Zero mentions of disability / occupational therapy / minors in user-facing files" | [`spec.md`](spec.md) §4 and `scripts/checks/check.js` §5 |
 
 If any of those "trimmed" or "absent" items above looks like a bug to
@@ -1043,7 +1043,7 @@ in this file is project-specific and stays there.
 
 > **Source of truth for product rules** in this repo:
 > [`spec.md`](spec.md).
-> **Source of truth for i18n**: [`I18N.md`](I18N.md).
+> **Source of truth for i18n**: [`i18n.md`](i18n.md).
 > This section does **not** redefine those; it codifies the
 > pattern they all share.
 
@@ -1387,7 +1387,7 @@ incomplete until **every** file in this list is updated:
    the script still passes after the locale is added.
 
 The full step-by-step recipe (with example code) is in
-[`I18N.md`](I18N.md).
+[`i18n.md`](i18n.md).
 
 ### 8.5 What is **forbidden** (across the suite)
 
@@ -1484,7 +1484,7 @@ in one repo, mirror it across the others in the same PR.
 
 - §2 above — Teclatlon-specific recipes and contracts that
   build on this pattern.
-- [`I18N.md`](I18N.md) — how to add a new language while keeping
+- [`i18n.md`](i18n.md) — how to add a new language while keeping
   the i18n invariants intact.
 - [`CI-CD.md`](../../CI-CD.md) — deploy and SW/header
   contracts at the Cloudflare Workers level.

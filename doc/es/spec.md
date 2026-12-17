@@ -291,7 +291,7 @@ mantiene paridad de claves y traducción en cada cambio de producto.
 una clave en otro idioma. La **arquitectura i18n (`App.i18n`) está
 diseñada para soportar N idiomas** — la forma de registrar un idioma
 nuevo, los puntos con lógica binaria `es`/`en` que hay que generalizar
-primero y la receta paso a paso viven en [`I18N.md`](I18N.md), que debe
+primero y la receta paso a paso viven en [`i18n.md`](i18n.md), que debe
 leerse junto a este `spec.md` y a [`tecnico.md`](tecnico.md).
 
 Reglas que aplican en **todos** los idiomas soportados, no solo en

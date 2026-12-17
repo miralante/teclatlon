@@ -82,7 +82,7 @@ Practice content lives in `data.js` as locale-split arrays:
 - English (`en`) — lessons, words, number-pad steps.
 
 See [`technical.md`](technical.md) for the `data.js` schema, and
-[`I18N.md`](I18N.md) for the rule that every locale change must be
+[`i18n.md`](i18n.md) for the rule that every locale change must be
 mirrored across the locales the app ships.
 
 ---

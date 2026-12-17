@@ -90,7 +90,7 @@ por idioma:
   numérico.
 
 Ver [`tecnico.md`](tecnico.md) para el esquema de `data.js`, y
-[`I18N.md`](I18N.md) para la regla de que todo cambio de idioma
+[`i18n.md`](i18n.md) para la regla de que todo cambio de idioma
 debe reflejarse en todos los idiomas en los que se publica la
 app.
 

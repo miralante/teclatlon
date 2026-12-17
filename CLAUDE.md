@@ -58,7 +58,7 @@ location.
 | Product, audience, accessibility rules, non-negotiable principles | [`doc/en/spec.md`](doc/en/spec.md) ↔ [`doc/es/spec.md`](doc/es/spec.md) |
 | Project roles (user, support, build) and who reads what first | *((user, support, build) and who reads what first)* [`doc/en/roles.md`](doc/en/roles.md) ↔ [`doc/es/roles.md`](doc/es/roles.md) |
 | Architecture, structure, APIs, tests, deploy | *(structure, activity anatomy, APIs, contracts, tests, deploy (Teclatlon: keyboard layout, PWA contract, shared-core trim list))* [`doc/en/technical.md`](doc/en/technical.md) ↔ [`doc/es/tecnico.md`](doc/es/tecnico.md) |
-| Internationalization | *(App.i18n core, formatting, recipe to add a third language)* [`doc/en/I18N.md`](doc/en/I18N.md) ↔ [`doc/es/I18N.md`](doc/es/I18N.md) |
+| Internationalization | *(App.i18n core, formatting, recipe to add a third language)* [`doc/en/i18n.md`](doc/en/i18n.md) ↔ [`doc/es/i18n.md`](doc/es/i18n.md) |
 | Human contribution flow | [`CONTRIBUTING.md`](CONTRIBUTING.md) ↔ [`CONTRIBUTING.es.md`](CONTRIBUTING.es.md) |
 | Cloudflare deploy and CI | *(service worker cache contract (network-first with cache fallback))* [`CI-CD.md`](CI-CD.md) |
 | AI agent operational flow | `CLAUDE.md` (this file) |
@@ -187,7 +187,7 @@ serving the old version after a deploy". Full contract:
 - **Content language: Spanish (`es`).** Spanish is the source of truth for the content (copy, lessons, activities, didactic text). The English version exists because the project is multilingual, and it must keep parity with Spanish.
 - **UI**: multilingual. Every visible string must exist in both `es` and `en`; UI text lives in `strings.<locale>.js` (or the equivalent locale files) and is never hardcoded in `app.js` or `index.html`.
 - **Product changes apply to all locales by default**: any change to product content must be applied to every supported locale, at minimum `es` and `en`. Never ship a product change that exists only in one language.
-- Full policy (App.i18n core, number/time formatting, recipe to add a locale): [`doc/en/I18N.md`](doc/en/I18N.md) ↔ [`doc/es/I18N.md`](doc/es/I18N.md) and [`doc/en/technical.md`](doc/en/technical.md) §6.
+- Full policy (App.i18n core, number/time formatting, recipe to add a locale): [`doc/en/i18n.md`](doc/en/i18n.md) ↔ [`doc/es/i18n.md`](doc/es/i18n.md) and [`doc/en/technical.md`](doc/en/technical.md) §6.
 
 ### B.3 Accessibility and public-facing wording
 **Interface rule (agents):** never write "discapacidad intelectual" or "intellectual disability" in anything the end user sees or hears: UI, strings, about and legal pages, voice, alt text, activity content. Use only the euphemism "usuario/persona tipo" there. The full term may appear in internal documents.
@@ -426,7 +426,7 @@ Bump `VERSION` in `sw.js` after every commit that touches a file in `FILES`, and
 - **Per-locale practice content** (lessons, words, number-pad steps) lives in `data.js` locale-split arrays.
 - **Product changes** (lessons, words, accessibility labels, catalog entries) must reach every supported locale. Spanish (`es`) is the source of truth for the content.
 - **Self-test**: change the `es` file, then mirror in the `en` file before opening the PR. `scripts/checks/check.js` enforces key parity but not translation quality, so proofread both.
-- Full reference (App.i18n core, number/time formatting, recipe to add a third language): [`doc/en/I18N.md`](doc/en/I18N.md) · [`doc/es/I18N.md`](doc/es/I18N.md).
+- Full reference (App.i18n core, number/time formatting, recipe to add a third language): [`doc/en/i18n.md`](doc/en/i18n.md) · [`doc/es/i18n.md`](doc/es/i18n.md).
 
 ### Contrast and public-facing wording (this app)
 

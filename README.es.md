@@ -83,7 +83,7 @@ Empieza por este índice y abre el documento que responde a tu pregunta.
 | Saber quién hace qué | [`doc/es/roles.md`](doc/es/roles.md) |
 | Ver cómo está construida la app | [`doc/es/tecnico.md`](doc/es/tecnico.md) |
 | Añadir o cambiar una lección | [`doc/es/guia-crear-elementos.md`](doc/es/guia-crear-elementos.md) |
-| Añadir o cambiar un idioma | [`doc/es/I18N.md`](doc/es/I18N.md) |
+| Añadir o cambiar un idioma | [`doc/es/i18n.md`](doc/es/i18n.md) |
 | Saber cómo se despliega | [`CI-CD.md`](CI-CD.md) |
 | Ver todos los documentos | [`doc/es/indice.md`](doc/es/indice.md) |
 
@@ -103,7 +103,7 @@ La versión en inglés de cada documento está en `doc/en/` (índice: [`doc/en/i
 
 Teclatlon es una app de una sola actividad. El contenido práctico por idioma (lecciones, palabras y pasos del teclado numérico) está en `data.js`, en arrays divididos por idioma. Cada cambio debe mantener la paridad entre español e inglés.
 Sigue [`doc/es/tecnico.md`](doc/es/tecnico.md) para el formato de las lecciones y
-[`doc/es/I18N.md`](doc/es/I18N.md) antes de partir `data.js`. Sube `VERSION` en `sw.js` en cada cambio publicado.
+[`doc/es/i18n.md`](doc/es/i18n.md) antes de partir `data.js`. Sube `VERSION` en `sw.js` en cada cambio publicado.
 
 ---
 

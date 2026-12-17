@@ -156,6 +156,6 @@ los datos y sus restricciones.
 
 - Producto: [`spec.md`](spec.md).
 - Arquitectura: [`tecnico.md`](tecnico.md).
-- Idiomas: [`I18N.md`](I18N.md).
+- Idiomas: [`i18n.md`](i18n.md).
 - Cómo crear lecciones nuevas:
   [`guia-crear-elementos.md`](guia-crear-elementos.md).

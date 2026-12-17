@@ -152,6 +152,6 @@ and the constraints.
 
 - Product: [`spec.md`](spec.md).
 - Architecture: [`technical.md`](technical.md).
-- Languages: [`I18N.md`](I18N.md).
+- Languages: [`i18n.md`](i18n.md).
 - How to create new lessons:
   [`creating-elements-guide.md`](creating-elements-guide.md).

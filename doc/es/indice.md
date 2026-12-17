@@ -19,7 +19,7 @@ doc/
 │   ├── spec.md
 │   ├── README.md                ← Introducción en lectura fácil (orientada a la audiencia)
 │   ├── tecnico.md
-│   ├── I18N.md
+│   ├── i18n.md
 │   ├── actividades.md           ← Catálogo de lecciones y modos
 │   ├── equipo.md                ← Guía para familias / docentes
 │   ├── guia-crear-elementos.md
@@ -29,7 +29,7 @@ doc/
     ├── roles.md
     ├── spec.md
     ├── technical.md
-    ├── I18N.md
+    ├── i18n.md
     ├── activities.md
     ├── team.md
     ├── creating-elements-guide.md
@@ -55,7 +55,7 @@ la raíz y en [`CONTRIBUTING.md`](../../CONTRIBUTING.md).
 | **Crear una lección / actividad nueva (diseño + técnicas didácticas, de gamificación y neuromarketing)** | [`guia-crear-elementos.md`](guia-crear-elementos.md) |
 | Recorrer el catálogo de lecciones y modos | [`actividades.md`](actividades.md) |
 | Apoyar a una persona usuaria (familia/docente) | [`equipo.md`](equipo.md) |
-| Añadir un idioma | [`I18N.md`](I18N.md) |
+| Añadir un idioma | [`i18n.md`](i18n.md) |
 | Entender los roles del proyecto y cómo se decide | [`roles.md`](roles.md) |
 | Entender el patrón transversal de la suite (cómo se construye cada app de Miralante, qué está prohibido) | [`tecnico.md` §8](tecnico.md#8-patrón-de-la-suite-cómo-se-construye-cada-app-de-miralante) |
 

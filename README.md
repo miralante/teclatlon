@@ -82,7 +82,7 @@ Start from this index and open the document that answers your question.
 | Know who does what | [`doc/en/roles.md`](doc/en/roles.md) |
 | See how the app is built | [`doc/en/technical.md`](doc/en/technical.md) |
 | Add or change a lesson | [`doc/en/creating-elements-guide.md`](doc/en/creating-elements-guide.md) |
-| Add or change a language | [`doc/en/I18N.md`](doc/en/I18N.md) |
+| Add or change a language | [`doc/en/i18n.md`](doc/en/i18n.md) |
 | Know how it is deployed | [`CI-CD.md`](CI-CD.md) |
 | Browse every document | [`doc/en/index.md`](doc/en/index.md) |
 
@@ -102,7 +102,7 @@ The Spanish version of every document is in `doc/es/` (index: [`doc/es/indice.md
 ## 🛠️ Adding or expanding content
 
 Teclatlon is a single-activity app. Per-locale practice content (lessons, words, number-pad steps) lives in `data.js` as locale-split arrays. Each change must keep the Spanish and English versions in parity. Follow [`doc/en/technical.md`](doc/en/technical.md) for the lesson format and
-[`doc/en/I18N.md`](doc/en/I18N.md) before splitting `data.js`. Bump `VERSION` in `sw.js` for every shipped change.
+[`doc/en/i18n.md`](doc/en/i18n.md) before splitting `data.js`. Bump `VERSION` in `sw.js` for every shipped change.
 
 ---
 

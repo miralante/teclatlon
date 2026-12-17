@@ -6,12 +6,12 @@
 |---|---|---|
 | [`doc/es/spec.md`](spec.md) | Alcance de producto, audiencia y reglas no negociables | Cuando cambie qué hace la app o para quién |
 | [`doc/es/tecnico.md`](tecnico.md) (este) | Arquitectura, núcleo compartido, contratos y recetas de desarrollo | Cuando modifiques el código |
-| [`doc/es/i18n.md`](I18N.md) | Cómo añadir un idioma soportado | Cuando añadas una traducción |
+| [`doc/es/i18n.md`](i18n.md) | Cómo añadir un idioma soportado | Cuando añadas una traducción |
 | [`doc/es/spec.md` §2](spec.md) | Regla "solo ordenador", gate de móvil | Cuando toques el teclado en pantalla o el gate |
 | `CLAUDE.md` en la raíz del repo | Flujo operativo para agentes de IA | Solo cuando un agente de IA haga el cambio |
 | `git log` | Historial del proyecto | Cuando se pregunte "¿por qué?" sobre una decisión pasada |
 
-Cada tema tiene una fuente canónica: producto en `spec.md`, cuestiones técnicas en este documento, i18n en `I18N.md`. La hoja de ruta cerrada del proyecto vive en `git log`. `CLAUDE.md` solo define el flujo para agentes de IA y no redefine estas reglas.
+Cada tema tiene una fuente canónica: producto en `spec.md`, cuestiones técnicas en este documento, i18n en `i18n.md`. La hoja de ruta cerrada del proyecto vive en `git log`. `CLAUDE.md` solo define el flujo para agentes de IA y no redefine estas reglas.
 
 ---
 
@@ -874,7 +874,7 @@ Arquitectura multilingüe que sale al mercado con el **par base**
 núcleo i18n (`App.i18n`) está diseñado para soportar **N idiomas** —
 los puntos que cambian (`SUPPORTED`, el detector pre-paint, `lang()`,
 `scripts/checks/check.js`, `sw.js#FILES`, los botones del selector de idioma)
-y la receta paso a paso viven en [`I18N.md`](I18N.md), la referencia
+y la receta paso a paso viven en [`i18n.md`](i18n.md), la referencia
 canónica para extender la app a idiomas adicionales. Léase junto a
 `spec.md` §6 (política de idioma) y esta sección.
 
@@ -901,7 +901,7 @@ que `i18n.js#locale()` lee antes de detectar) y recarga la página — no
 hay re-render en caliente.
 
 Para añadir un idioma nuevo: ver la receta completa en
-[`I18N.md` §5](I18N.md). En resumen, hay que actualizar los dos arrays
+[`i18n.md` §5](i18n.md). En resumen, hay que actualizar los dos arrays
 `SUPPORTED` (`i18n.js` y el script de `index.html`) más el mapa
 interno de `lang()`, `sw.js#FILES` y su `VERSION`, crear
 `strings.<locale>.js` y `legal/strings.<locale>.js`, añadir los arrays
@@ -1052,7 +1052,7 @@ Las otras apps de la suite:
 | "`tools/<slug>/` por actividad se eliminó a propósito" | Este archivo §2 párrafo "Arquitectura" |
 | "`assets/js/` recortado a lo que esta única actividad usa" | Este archivo §2.1 "núcleo compartido" y `CLAUDE.md` |
 | "Por qué existe `wrangler.toml`, sin `_redirects`" | [`CI-CD.md`](../../CI-CD.md) "Why `wrangler.toml`?" y "Why no `_redirects`?" |
-| "Bilingüe por defecto (`es` + `en`); cómo añadir un tercer idioma" | [`I18N.md`](I18N.md) |
+| "Bilingüe por defecto (`es` + `en`); cómo añadir un tercer idioma" | [`i18n.md`](i18n.md) |
 | "Cero menciones de discapacidad / terapia ocupacional / menores en archivos visibles al usuario" | [`spec.md`](spec.md) §4 y `scripts/checks/check.js` §5 |
 | "Patrón transversal de la suite, qué está prohibido en todas las apps" | [§8.5 más abajo](#85-lo-que-está-prohibido-en-toda-la-suite) |
 | "Cómo migrar un residuo raro de la fusión SPA si aparece" | [§8.5 más abajo](#85-lo-que-está-prohibido-en-toda-la-suite) |
@@ -1083,7 +1083,7 @@ se queda ahí.
 
 > **Fuente de verdad de las reglas de producto** en este
 > repo: [`spec.md`](spec.md).
-> **Fuente de verdad del i18n**: [`I18N.md`](I18N.md).
+> **Fuente de verdad del i18n**: [`i18n.md`](i18n.md).
 > Esta sección **no** redefine esas; codifica el patrón que
 > todas comparten.
 
@@ -1437,7 +1437,7 @@ esta lista estén actualizados:
    tras añadir el locale.
 
 La receta paso a paso completa (con código de ejemplo) está
-en [`I18N.md`](I18N.md).
+en [`i18n.md`](i18n.md).
 
 ### 8.5 Lo que está **prohibido** (en toda la suite)
 
@@ -1542,7 +1542,7 @@ demás en el mismo PR.
 
 - §2 arriba — Recetas y contratos específicos de Teclatlon
   que se construyen sobre este patrón.
-- [`I18N.md`](I18N.md) — Cómo añadir un idioma manteniendo
+- [`i18n.md`](i18n.md) — Cómo añadir un idioma manteniendo
   las invariantes de i18n intactas.
 - [`CI-CD.md`](../../CI-CD.md) — Contratos de
   deploy y SW/headers a nivel de Cloudflare Workers.

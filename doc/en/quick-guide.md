@@ -97,7 +97,7 @@ destructive and requires confirmation.
 Open the language menu from the header (globe icon 🌐). Available:
 **Spanish (default)** and **English**. Each language has its own
 keyboard layout and its own word list. See
-[`I18N.md`](I18N.md) for how to add a new locale.
+[`i18n.md`](i18n.md) for how to add a new locale.
 
 ## 9. Personal settings
 

@@ -13,8 +13,8 @@
 //
 // The rules, per language (en, es), for the file doc/<lang>/i18n.md (any letter case):
 //   1. Shared validation. The section "Shared validation" / "Validación compartida" must begin with the
-//      canonical paragraph: the first paragraph of apptonomia's own section. Paragraphs after it are the
-//      app's addendum and are kept.
+//      canonical paragraph: the first paragraph of the same section in the suite template
+//      (doc/templates/doc/<lang>/i18n.md). Paragraphs after it are the app's addendum and are kept.
 //   2. Modification lock. scripts/checks/i18n-doc.lock.json records the sha256 of each guide as reviewed.
 //      A guide that differs from its record was edited without being recorded: review the change, then run
 //      --lock to record it. Line endings do not count.
@@ -83,9 +83,12 @@ function firstParagraph(bodyLines) {
   return squash(paragraph.join(' '));
 }
 
+// The canonical paragraph is the one in the suite template (doc/templates/doc/<lang>/i18n.md), not in the
+// landing's own guide: the template is what every app starts from.
 function canonParagraph(lang) {
-  const guide = guideOf(CANON_ROOT, lang);
-  const body = guide ? sectionOf(guide.text, lang) : null;
+  const file = path.join(CANON_ROOT, 'doc', 'templates', 'doc', lang, 'i18n.md');
+  if (!fs.existsSync(file)) return null;
+  const body = sectionOf(eolFree(fs.readFileSync(file, 'utf8')), lang);
   return body ? firstParagraph(body) : null;
 }
 
@@ -184,7 +187,7 @@ function main() {
   if (problems.length) {
     console.error(`suite i18n doc: ${problems.length} problem(s):`);
     for (const problem of problems) console.error(`  - ${problem}`);
-    console.error('Do not edit the shared paragraph by hand: copy it from apptonomia/doc/{en,es}/i18n.md. After an intended change, run --lock.');
+    console.error('Do not edit the shared paragraph by hand: copy it from apptonomia/doc/templates/doc/{en,es}/i18n.md. After an intended change, run --lock.');
     process.exitCode = 1;
     return;
   }

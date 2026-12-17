@@ -17,7 +17,7 @@ doc/
 │   ├── roles.md                 ← Project roles
 │   ├── spec.md
 │   ├── tecnico.md
-│   ├── I18N.md
+│   ├── i18n.md
 │   ├── actividades.md           ← Lessons and modes catalogue
 │   ├── equipo.md                ← Guide for families / teachers
 │   ├── guia-crear-elementos.md
@@ -28,7 +28,7 @@ doc/
     ├── spec.md
     ├── README.md                ← Easy-read intro (audience-first)
     ├── technical.md
-    ├── I18N.md
+    ├── i18n.md
     ├── activities.md            ← Lessons and modes catalogue
     ├── team.md                  ← Guide for families / teachers
     ├── creating-elements-guide.md
@@ -54,6 +54,6 @@ license…) live in the root [`README.md`](../../README.md) and
 | **Create a new lesson / activity (design + didactic, gamification and neuromarketing techniques)** | [`creating-elements-guide.md`](creating-elements-guide.md) |
 | Browse the lessons and modes catalogue | [`activities.md`](activities.md) |
 | Support an end user (family/teacher) | [`team.md`](team.md) |
-| Add a language | [`I18N.md`](I18N.md) |
+| Add a language | [`i18n.md`](i18n.md) |
 | Understand project roles and how decisions are made | [`roles.md`](roles.md) |
 | Understand the cross-repo suite pattern (how every app of Miralante is built, what is forbidden) | [`technical.md` §8](technical.md#8-suite-pattern-how-every-app-of-miralante-is-built) |

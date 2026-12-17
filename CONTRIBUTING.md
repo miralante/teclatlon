@@ -74,7 +74,7 @@ set of recipes that keep every sibling consistent.
 
 - **Copy fixes** — typos, clearer wording, accessibility tweaks in
   `strings.es.js` / `strings.en.js`.
-- **New language** — see `doc/en/I18N.md` for the full recipe.
+- **New language** — see `doc/en/i18n.md` for the full recipe.
 - **New lesson content** — see `doc/en/technical.md` for the
   keyboard-layout / lesson data shape.
 - **Accessibility** — contrast, focus order, focus visibility, reduced
@@ -95,7 +95,7 @@ set of recipes that keep every sibling consistent.
 
 ### New language
 
-See `doc/en/I18N.md` for the full step-by-step. Adding a language
+See `doc/en/i18n.md` for the full step-by-step. Adding a language
 requires **no changes** to the bootstrap or app code; new practice
 content (lessons, words, number-pad steps) goes into `data.js`.
 

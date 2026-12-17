@@ -77,7 +77,7 @@ hermano coherente.
 
 - **Correcciones de copy** — typos, redacción más clara, ajustes de
   accesibilidad en `strings.es.js` / `strings.en.js`.
-- **Nuevo idioma** — consulta el `doc/es/I18N.md` para la receta
+- **Nuevo idioma** — consulta el `doc/es/i18n.md` para la receta
   completa.
 - **Nuevo contenido de lección** — consulta el `doc/es/tecnico.md`
   para la forma de los datos de layout de teclado / lección.
@@ -103,7 +103,7 @@ hermano coherente.
 
 ### Nuevo idioma
 
-Consulta el `doc/es/I18N.md` para el paso a paso completo. Añadir un
+Consulta el `doc/es/i18n.md` para el paso a paso completo. Añadir un
 idioma **no requiere cambios** en el bootstrap ni en el código de la
 app; el nuevo contenido de práctica (lecciones, palabras, pasos del
 teclado numérico) va en `data.js`.
