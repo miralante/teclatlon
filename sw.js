@@ -72,8 +72,9 @@ var FILES = [
   './assets/img/logo.svg'
 ];
 
-/* Cloudflare answers EVERY "/x.html" URL with a 307 to its extensionless form
-   (/index.html -> /, /404.html -> /404, /offline.html -> /offline). fetch()
+/* Cloudflare answers every EXISTING "/x.html" URL with a 307 to its extensionless
+   form (checked on the live Worker: /index.html -> /, /404.html -> /404; a missing
+   /nope.html is a plain 404). fetch()
    follows that redirect before we ever see it, so the response arrives with
    status 200 AND redirected === true. The Cache API PRESERVES that flag across
    a store/load round trip, so the entry is stored poisoned, and Chrome refuses

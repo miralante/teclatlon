@@ -133,6 +133,9 @@ jobs:
       - name: Compare all shared suite components with the template
         run: node .suite-template/scripts/suite/check-drift.js --app . --project teclatlon
 
+      - name: Check CI-CD.md against the template (sync-ci-cd --check)
+        run: node .suite-template/scripts/suite/sync-ci-cd.js --app . --app-id teclatlon
+
       - name: Check the shared README sections against the template
         run: node .suite-template/scripts/suite/readme-sections.js --check --app . --app-id teclatlon
 

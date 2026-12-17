@@ -1,0 +1,31 @@
+# Teclatlon — production smoke test (scheduled).
+#
+# Checks the LIVE site, not the repository. Generated from
+# apptonomia/doc/templates/.github/workflows/smoke-prod.yml: edit the template.
+# It does not gate merges. Manual run: Actions → "Smoke test (production)" → Run workflow.
+# The URL is the repository variable PRODUCTION_URL when set, otherwise https://teclatlon.miralante.workers.dev.
+
+name: Smoke test (production)
+
+on:
+  schedule:
+    # Every 6 hours, offset 17 minutes past the hour.
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run production smoke against the live URL
+        env:
+          PROD_URL: ${{ vars.PRODUCTION_URL || 'https://teclatlon.miralante.workers.dev' }}
+        run: node scripts/checks/smoke-prod.js
