@@ -191,7 +191,7 @@
   </div>
   <div class="container suite-home">
     <header>
-      <div data-suite-header data-suite-logo="assets/img/icono.svg" data-suite-name="Teclatlon" data-suite-heading data-suite-byline data-suite-portal="https://apptonomia.uk/"></div>
+      <div data-suite-header data-suite-logo="assets/img/logo.svg" data-suite-name="Teclatlon" data-suite-heading data-suite-byline data-suite-portal="https://apptonomia.uk/"></div>
       <!-- The activity block: the shared header moves it to the middle of the header row,
            between the brand and the controls, exactly as it does in the other apps of the
            suite (calculia, okeymoney, routime). It holds the one "← Menú" button that every
@@ -206,10 +206,11 @@
            (suite-chrome.js moves the stars; app.js moves the clock right before
            them). The clock is role="timer" with aria-live="off" on purpose: a number
            that moves every second must not be read out on every change. -->
-      <span class="stars" data-suite-stars id="stars"><span id="starsCount">⭐ 0</span><button type="button" class="btn-notebook" id="btnNotebook" data-i18n-aria="notebookOpenAria" aria-label="Mi cuaderno de estrellas"><span aria-hidden="true">📓</span></button></span>
+      <span class="stars" data-suite-stars id="stars"><span id="starsCount">⭐ 0</span></span>
       <span class="session-timer hidden" id="sessionTimer" role="timer" aria-live="off"></span>
     </header>
     <main id="content" class="suite-main">
+      <button type="button" class="btn-notebook" id="btnNotebook" data-i18n-aria="notebookOpenAria" aria-label="Mi cuaderno de estrellas"><span aria-hidden="true">📓</span></button>
     <div data-suite-block="catalogue">
 
     <!-- Screen: your name -->
@@ -421,13 +422,6 @@
       </div>
     </section>
         </div>
-  </main>
-    <div>
-      <div data-suite-flow-block data-suite-menu-id="btnBackToMenu"></div>
-  <footer data-suite-footer data-suite-base="./" data-suite-portal="https://apptonomia.uk/" data-suite-contact="hello@apptonomia.uk"></footer>
-    </div>
-  </div>
-
   <div id="settingsExtra">
     <div class="setting-row">
       <span class="setting-label" data-i18n="textSizeAria">Tamaño del texto</span>
@@ -560,6 +554,13 @@
 
     <p class="help-text" data-i18n="settingsHelp">Estos ajustes se guardan en este dispositivo.</p>
   </div>
+  </main>
+    <div>
+      <div data-suite-flow-block data-suite-menu-id="btnBackToMenu"></div>
+  <footer data-suite-footer data-suite-base="./" data-suite-portal="https://apptonomia.uk/" data-suite-contact="hello@apptonomia.uk"></footer>
+    </div>
+  </div>
+
 
   <script src="assets/js/utils.js"></script>
   <script src="assets/js/i18n.js"></script>

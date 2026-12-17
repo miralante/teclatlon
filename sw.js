@@ -69,7 +69,7 @@ var FILES = [
      settings drawer) and register-sw (the PWA). */
   './assets/js/locale-picker-config.js',
   './assets/js/register-sw.js',
-  './assets/img/icono.svg'
+  './assets/img/logo.svg'
 ];
 
 /* Cloudflare answers EVERY "/x.html" URL with a 307 to its extensionless form
@@ -158,7 +158,7 @@ self.addEventListener('fetch', function (event) {
          serve to a navigation. deRedirect() rebuilds it so the stored
          copy is usable. For navigations to "/" specifically, also cache
          under "/index.html" so the next offline open of the root URL
-         finds a copy: Cloudflare Pages issues a 307 for
+         finds a copy: Cloudflare issues a 307 for
          `/index.html -> /`, so we never get a clean 200 to cache under
          that exact key otherwise. That alias is deliberate and stores a
          response fetched from "/", which is already redirect-free. */
