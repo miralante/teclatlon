@@ -12,11 +12,14 @@
 
   function detectLocale() {
     try {
-      var navLang = navigator.languages && navigator.languages.length
-        ? navigator.languages[0]
-        : (navigator.language || '');
-      var prefix = (navLang || '').split(/[-_]/)[0].toLowerCase();
-      if (SUPPORTED.indexOf(prefix) !== -1) return prefix;
+      /* The browser's languages in order: the first one we support wins (suite
+         standard §2, decision 5). */
+      var list = navigator.languages && navigator.languages.length
+        ? navigator.languages : [navigator.language || ''];
+      for (var i = 0; i < list.length; i++) {
+        var prefix = String(list[i] || '').split(/[-_]/)[0].toLowerCase();
+        if (SUPPORTED.indexOf(prefix) !== -1) return prefix;
+      }
     } catch (e) { /* ignore */ }
     return DEFAULT_LOCALE;
   }

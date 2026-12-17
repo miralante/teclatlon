@@ -457,7 +457,7 @@
     trigger.setAttribute('aria-haspopup', 'dialog');
     trigger.setAttribute('aria-expanded', 'false');
     trigger.setAttribute('aria-controls', 'accessibility-settings');
-    trigger.setAttribute('aria-label', settingsLocale() === 'en' ? 'Settings' : 'Ajustes');
+    trigger.setAttribute('aria-label', (SETTINGS_COPY[settingsLocale()] || SETTINGS_COPY.en).title);
     trigger.textContent = '⚙️';
     /* La fila de cabecera se captura ANTES de mover nada: con
        `languageInDrawer` el contenedor del desplegable se va al cajón y
@@ -777,9 +777,10 @@
 
   /* ============================================================
      Bootstrap: detectar locale actual y construir UI.
-     La detección sigue el mismo orden que el bootstrap de la app:
-       1) localStorage guardado
-       2) prefix del navigator.language
+     Orden de detección (el mismo que el motor compartido, js/i18n.js,
+     salvo ?lang=, que el motor resuelve antes de llegar aquí):
+       1) elección guardada en localStorage
+       2) idiomas del navegador (navigator.languages), en orden
        3) DEFAULT_LOCALE
      ============================================================ */
   function detectLocale() {
@@ -787,9 +788,15 @@
       var saved = localStorage.getItem(STORAGE_KEY);
       if (SUPPORTED_LOCALES.indexOf(saved) !== -1) return saved;
     } catch (e) {}
-    var navLang = (navigator.languages && navigator.languages[0]) || navigator.language || '';
-    var prefix = navLang.split(/[-_]/)[0].toLowerCase();
-    return SUPPORTED_LOCALES.indexOf(prefix) !== -1 ? prefix : DEFAULT_LOCALE;
+    /* Same rule as the engine (standard §2, decision 5): the first browser language
+       we support, scanning the whole list in the reader's order of preference. */
+    var list = (navigator.languages && navigator.languages.length)
+      ? navigator.languages : [navigator.language || ''];
+    for (var i = 0; i < list.length; i++) {
+      var prefix = String(list[i] || '').split(/[-_]/)[0].toLowerCase();
+      if (SUPPORTED_LOCALES.indexOf(prefix) !== -1) return prefix;
+    }
+    return DEFAULT_LOCALE;
   }
 
   function init() {

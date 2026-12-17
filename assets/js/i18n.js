@@ -97,11 +97,17 @@
      (STORAGE_KEY, DEFAULT_LOCALE, TITLE_SUFFIX, TEXT_FIELDS, DICT) belong to each app. */
   var SUPPORTED = ["es", "en"];
   var BCP47 = { es: "es-ES", en: "en-US" };
+  /* The browser's languages in its order of preference: the first one we support wins
+     (standard §2, decision 5). A reader whose first language is not supported still gets
+     a supported one from the next entry. */
   function detect() {
     try {
-      var first = (navigator.languages && navigator.languages[0]) || navigator.language || "";
-      var prefix = first.split(/[-_]/)[0].toLowerCase();
-      if (SUPPORTED.indexOf(prefix) !== -1) return prefix;
+      var list = (navigator.languages && navigator.languages.length)
+        ? navigator.languages : [navigator.language || ""];
+      for (var i = 0; i < list.length; i++) {
+        var prefix = String(list[i] || "").split(/[-_]/)[0].toLowerCase();
+        if (SUPPORTED.indexOf(prefix) !== -1) return prefix;
+      }
     } catch (e) { /* ignore */ }
     return DEFAULT_LOCALE;
   }
