@@ -156,19 +156,11 @@
     freeArea.focus();
   });
 
-  /* ---------- Language selector ---------- */
-  /* Manual override for the browser-language auto-detection done in
-     index.html's pre-paint script and i18n.js#detect. Persists to
-     the same 'teclatlon:locale' key i18n.js already reads, so once
-     set it wins over auto-detection on every future visit.
-     App.i18n.setLocale() reloads the page — there's no in-place
-     re-render of already-painted text. */
-  $$('.btn-language').forEach(function (b) {
-    b.setAttribute('aria-pressed', String(b.dataset.locale === App.i18n.locale()));
-    b.addEventListener('click', function () {
-      App.i18n.setLocale(b.dataset.locale);
-    });
-  });
+  /* ---------- Language selector ----------
+     The language is the shared locale-picker (assets/js/locale-picker.js),
+     mounted in the ⚙️ drawer by the component itself. No app code wires
+     language buttons: the former .btn-language listener here never ran,
+     because no element with that class exists. */
 
   /* ---------- Header layout ---------- */
   /* The shared suite chrome (assets/js/suite-chrome.js) draws the header
@@ -197,7 +189,7 @@
   window.addEventListener('load', placeSessionTimer);
 
   /* ---------- Boot ---------- */
-  /* Computer-only gate (SPEC.md section 2): the pre-paint script
+  /* Computer-only gate (spec.md section 2): the pre-paint script
      in index.html sets <html data-app-blocked="mobile"> on
      phones/tablets. In that case we surface the overlay (already
      in the DOM) with the right i18n strings and abort the rest

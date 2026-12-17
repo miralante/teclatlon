@@ -37,7 +37,7 @@ The root app and `legal/` each have an `index.html`; implicit lookup handles dee
 
 ## Deploy, rollback, and domains
 
-Push to `main` to deploy automatically. Workers Builds handles production deploys, so no local `wrangler login` or GitHub deploy secret is needed. For a manual deployment or preview, run `npx wrangler deploy` (Wrangler reads `wrangler.toml`). To rebuild in the dashboard, open **Workers & Pages → teclatlon → Create deployment**. Roll back in **Deployments** by retrying or rolling back to a prior successful version.
+Push to `main` to deploy automatically. Workers Builds handles production deploys, so no local `wrangler login` or GitHub deploy secret is needed. To rebuild in the dashboard, open **Workers & Pages → teclatlon → Create deployment**. Roll back in **Deployments** by retrying or rolling back to a prior successful version.
 
 To add a custom domain, use **Workers & Pages → `teclatlon` → Custom domains → Set up a custom domain**. Cloudflare configures DNS for a zone in the account; otherwise follow the wizard's DNS instructions. Current setup: No custom domain; the `workers.dev` URL is the live origin.
 

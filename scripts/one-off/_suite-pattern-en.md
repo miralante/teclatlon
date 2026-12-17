@@ -16,7 +16,7 @@ applied to every repo. A change to a project's other sections
 in this file is project-specific and stays there.
 
 > **Source of truth for product rules** in this repo:
-> [`SPEC.md`](SPEC.md).
+> [`spec.md`](spec.md).
 > **Source of truth for i18n**: [`I18N.md`](I18N.md).
 > This section does **not** redefine those; it codifies the
 > pattern they all share.
@@ -129,7 +129,7 @@ the **template**; deviations are called out where they apply.
         <button type="button" class="btn-language-switch" id="btnIdiomaEn"
                 data-locale="en" aria-pressed="false">🇬🇧 English</button>
       </div>
-      <img src="../assets/img/icono.svg" alt="" width="80" height="80"
+      <img src="../assets/img/logo.svg" alt="" width="80" height="80"
            class="logo-{legal|about}">
       <h1>…</h1>
       <p class="motto" data-i18n="tagline">…</p>
@@ -319,7 +319,7 @@ var FILES = [
   './assets/js/tts.js',
   './assets/js/storage.js',
   './assets/js/feedback.js',
-  './assets/img/icono.svg'
+  './assets/img/logo.svg'
 ];
 ```
 
@@ -467,7 +467,7 @@ in one repo, mirror it across the others in the same PR.
   the i18n invariants intact.
 - [`CI-CD.md`](../../CI-CD.md) — deploy and SW/header
   contracts at the Cloudflare Workers level.
-- [`SPEC.md`](SPEC.md) §"Mandatory rule" — the accessibility and
+- [`spec.md`](spec.md) §"Mandatory rule" — the accessibility and
   no-clinical-mention invariants every page must respect.
 
 ---

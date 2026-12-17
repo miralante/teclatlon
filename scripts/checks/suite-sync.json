@@ -77,13 +77,13 @@
       "file": "assets/js/i18n.js",
       "block": "i18n-core",
       "canonical": "i18n-core.js",
-      "sha256": "d27d530a2f834370794240d9d51eb83e079ac69f87231e766c53197b6a592824"
+      "sha256": "e3debe895d47b95e92099f899b90151906bb9e0af65445df0bca83d78e72ac3a"
     },
     {
       "file": "assets/js/suite-chrome.js",
       "block": null,
       "canonical": "suite-chrome.js",
-      "sha256": "02e86566774855a7812fef18c3cb9967a1f42c863498dd323ac168a21bdf1dfc"
+      "sha256": "f8706d444b95ea4cdb2d24150fa7b4b9e6caa626084dc7b779ab613452611a20"
     },
     {
       "file": "scripts/checks/check-suite-css.js",

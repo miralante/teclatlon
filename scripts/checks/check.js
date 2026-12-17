@@ -206,7 +206,7 @@ function checkUsageAgainstRegistration(usedEntries, builtinObj, registeredDicts,
   checkUsageAgainstRegistration(usedLegal, builtin, registeredLegal, 'legal/strings.<locale>.js');
 })();
 
-/* 8 and 9. Cloudflare Pages limits for _redirects and _headers */
+/* 8 and 9. Cloudflare limits for _redirects and _headers */
 common.checkRedirects(report, ROOT);
 common.checkHeaders(report, ROOT);
 

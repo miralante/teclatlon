@@ -6,7 +6,7 @@
 
    USAGE (in the page, inside <body>):
 
-     <div data-suite-header data-suite-logo="assets/img/icono.svg" data-suite-byline></div>
+     <div data-suite-header data-suite-logo="assets/img/logo.svg" data-suite-byline></div>
      <div class="progress-bar" data-suite-progress>             (optional: moved under the header)
        <div class="progress-fill" id="..."></div>
      </div>

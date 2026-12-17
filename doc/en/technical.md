@@ -4,14 +4,14 @@
 
 | Document | What it contains | When to read it |
 |---|---|---|
-| [`doc/en/spec.md`](SPEC.md) | Product scope, audience and non-negotiable rules | When changing what the app does or for whom |
+| [`doc/en/spec.md`](spec.md) | Product scope, audience and non-negotiable rules | When changing what the app does or for whom |
 | [`doc/en/technical.md`](technical.md) (this) | Architecture, shared core, contracts and development recipes | When modifying the codebase |
 | [`doc/en/i18n.md`](I18N.md) | How to add a new supported language | When adding a translation |
-| [`doc/en/spec.md` §2](SPEC.md) | "Computer only" rule, mobile-blocker gate | When touching the on-screen keyboard or the gate |
+| [`doc/en/spec.md` §2](spec.md) | "Computer only" rule, mobile-blocker gate | When touching the on-screen keyboard or the gate |
 | `CLAUDE.md` at the repo root | Operational workflow for AI agents | Only when an AI agent performs a change |
 | `git log` | Project history | When asking "why" about a past decision |
 
-Each subject has one canonical source: product in `SPEC.md`, technical matters in this document, i18n in `I18N.md`. The closed project roadmap lives in `git log`. `CLAUDE.md` only defines the workflow for AI agents and does not redefine these rules.
+Each subject has one canonical source: product in `spec.md`, technical matters in this document, i18n in `I18N.md`. The closed project roadmap lives in `git log`. `CLAUDE.md` only defines the workflow for AI agents and does not redefine these rules.
 
 ---
 
@@ -49,7 +49,7 @@ Each subject has one canonical source: product in `SPEC.md`, technical matters i
   content in `data.js`) stays in the language it represents.
 - **Computer keyboard only.** The on-screen keyboard is always
   decorative (`pointer-events: none` in CSS); there is no tappable
-  input mode. Don't reintroduce one — see [`SPEC.md` §2](SPEC.md).
+  input mode. Don't reintroduce one — see [`spec.md` §2](spec.md).
 
 ### 1.1 Hosting and deployment
 
@@ -116,13 +116,13 @@ teclatlon/
 │   ├── js/storage.js      #   window.App.storage
 │   ├── js/feedback.js     #   window.App.feedback
 │   ├── fonts/              #   self-hosted woff2 (Atkinson Hyperlegible, Nunito)
-│   └── img/icono.svg       #   app icon (also the PWA icon)
+│   └── img/logo.svg       #   app icon (also the PWA icon)
 ├── legal/                 # Data-protection page (linked from the footer)
 ├── manifest.json           # PWA
 ├── sw.js                    # Service worker: cache list + VERSION
 ├── 404.html                  # Friendly fallback for stale paths (matches calculia/sinonimia)
 ├── robots.txt                # Allows all, points to sitemap.xml
-├── sitemap.xml               # Indexable pages (app, legal, doc/{en,es}/SPEC.md)
+├── sitemap.xml               # Indexable pages (app, legal, doc/{en,es}/spec.md)
 ├── CONTRIBUTING.es.md         # How to contribute (Spanish, source of truth)
 ├── CONTRIBUTING.md            # English translation
 ├── SECURITY.es.md             # Security policy (Spanish, source of truth)
@@ -205,7 +205,7 @@ there is no click-to-type path. The functions named in the sections
 below live in the module this table lists.
 
 The settings panel (`#accessibility-settings`, a lateral drawer opened from the
-`.locale-settings-trigger` gear icon in the header — see SPEC.md §4.1) is read
+`.locale-settings-trigger` gear icon in the header — see spec.md §4.1) is read
 from `state.options` and applied by `applyOptions()`, called at
 boot and after every toggle. `openSettings()`/`closeSettings()` handle
 the open/close animation, backdrop click and focus management
@@ -843,7 +843,7 @@ shapes that would change (`SUPPORTED`, the pre-paint detector,
 `lang()`, `scripts/checks/check.js`, `sw.js#FILES`, the language selector
 buttons) and the full step-by-step recipe live in [`I18N.md`](I18N.md),
 which is the canonical reference for extending the app to additional
-languages. Read it together with `SPEC.md` §6 (language policy) and
+languages. Read it together with `spec.md` §6 (language policy) and
 this section.
 
 Same multi-file pattern as Apptonomia: `strings.es.js` and
@@ -925,7 +925,7 @@ walk through the name screen, each game mode (lessons, words, number
 pad, all-keys challenge) and free writing, in both `es` and `en`,
 verifying the physical-keyboard flow (no click-to-type), audio
 buttons, and that "🗑️ Borrar mi progreso" actually resets state. See
-`SPEC.md` for the full manual checklist and `§1.2` above for the
+`spec.md` for the full manual checklist and `§1.2` above for the
 cross-browser expectation.
 
 ---
@@ -994,7 +994,7 @@ The other apps of the suite:
 | `legal/` (data-protection page) | ✅ | ✅ | ✅ | ✅ | ❌ |
 | `assets/css/{tokens,base,components}.css` | ✅ | ✅ | ✅ | ✅ | ❌ (flat `css/styles.css`) |
 | `assets/fonts/` (Atkinson + Nunito) | ✅ | ✅ | ✅ | ✅ | ❌ |
-| `assets/img/icono.svg` | ✅ | ✅ | ✅ | ✅ | ✅ (`img/logo.svg`) |
+| `assets/img/logo.svg` | ✅ | ✅ | ✅ | ✅ | ✅ (`assets/img/logo.svg`) |
 | `scripts/checks/check.js` (no deps, Node stdlib) | ✅ N-locales | ✅ N-locales | ✅ sprawling (`tools/`, …) | ✅ with catalog-parity lock | ❌ `scripts/validar.js` |
 | `scripts/checks/check.js` identifier language | English | English | Spanish (older convention) | English | Spanish (different file) |
 | `sw.js` (network-first PWA with cache fallback) | ✅ | ✅ | ✅ | ✅ | ❌ |
@@ -1016,7 +1016,7 @@ The other apps of the suite:
 | "Cross-repo suite pattern, what is forbidden across all apps" | [§8.5 below](#85-what-is-forbidden-across-the-suite) |
 | "How to migrate the rare SPA-merge leftover if it shows up" | [§8.5 below](#85-what-is-forbidden-across-the-suite) |
 | "Bilingual by default (`es` + `en`); how to add a third language" | [`I18N.md`](I18N.md) |
-| "Zero mentions of disability / occupational therapy / minors in user-facing files" | [`SPEC.md`](SPEC.md) §4 and `scripts/checks/check.js` §5 |
+| "Zero mentions of disability / occupational therapy / minors in user-facing files" | [`spec.md`](spec.md) §4 and `scripts/checks/check.js` §5 |
 
 If any of those "trimmed" or "absent" items above looks like a bug to
 you, check the cited source before re-adding it: most are
@@ -1042,7 +1042,7 @@ applied to every repo. A change to a project's other sections
 in this file is project-specific and stays there.
 
 > **Source of truth for product rules** in this repo:
-> [`SPEC.md`](SPEC.md).
+> [`spec.md`](spec.md).
 > **Source of truth for i18n**: [`I18N.md`](I18N.md).
 > This section does **not** redefine those; it codifies the
 > pattern they all share.
@@ -1157,7 +1157,7 @@ the **template**; deviations are called out where they apply.
       <div class="suite-controls">
         <div id="locale-picker"></div>
       </div>
-      <img src="../assets/img/icono.svg" alt="" width="80" height="80"
+      <img src="../assets/img/logo.svg" alt="" width="80" height="80"
            class="logo-{legal|about}">
       <h1>…</h1>
       <p class="motto" data-i18n="tagline">…</p>
@@ -1335,7 +1335,7 @@ var FILES = [
   './assets/js/tts.js',
   './assets/js/storage.js',
   './assets/js/feedback.js',
-  './assets/img/icono.svg'
+  './assets/img/logo.svg'
 ];
 ```
 
@@ -1488,7 +1488,7 @@ in one repo, mirror it across the others in the same PR.
   the i18n invariants intact.
 - [`CI-CD.md`](../../CI-CD.md) — deploy and SW/header
   contracts at the Cloudflare Workers level.
-- [`SPEC.md`](SPEC.md) §"Mandatory rule" — the accessibility and
+- [`spec.md`](spec.md) §"Mandatory rule" — the accessibility and
   no-clinical-mention invariants every page must respect.
 
 ---

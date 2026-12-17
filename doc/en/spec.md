@@ -280,7 +280,7 @@ the default and the **source of truth** when a key is missing in another
 language. The **i18n architecture (`App.i18n`) is designed to support N
 languages** — how to register a new language, the binary `es`/`en`
 spots that must be generalized first, and the step-by-step recipe live
-in [`I18N.md`](I18N.md), which should be read alongside this `SPEC.md`
+in [`I18N.md`](I18N.md), which should be read alongside this `spec.md`
 and [`technical.md`](technical.md).
 
 Rules that apply in **every** supported language, not only in `es`/`en`:

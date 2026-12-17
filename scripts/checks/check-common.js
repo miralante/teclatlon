@@ -11,7 +11,7 @@
 
    The helpers encode rules the suite already enforces, so the same file
    gets the same verdict in every app:
-     - Cloudflare Pages limits. _headers: 100 path rules and 2 000
+     - Cloudflare limits. _headers: 100 path rules and 2 000
        characters per line. _redirects: 2 000 static and 100 dynamic, 1 000
        characters per line. Per-file size: warn at 20 MiB, fail at 25 MiB.
      - Inline <script> blocks, which the production CSP silently drops.
@@ -36,7 +36,7 @@ const LIMITS = Object.freeze({
   dynamicRedirects: 100,
   redirectLineChars: 1000,     // same page: 1,000 characters per declaration
   warnBytes: 20 * MiB,
-  failBytes: 25 * MiB,         // per-file limit, Cloudflare Pages
+  failBytes: 25 * MiB,         // per-file limit, Cloudflare
 });
 
 /* Directories that are never shipped or never worth scanning. Matched by
@@ -114,7 +114,7 @@ function checkFileSizes(report, root, files) {
     const bytes = fs.statSync(file).size;
     const mib = (bytes / MiB).toFixed(2);
     if (bytes >= LIMITS.failBytes) {
-      report.failures.push(`${rel(root, file)}: ${mib} MiB; Cloudflare Pages rejects files of 25 MiB or more`);
+      report.failures.push(`${rel(root, file)}: ${mib} MiB; Cloudflare rejects files of 25 MiB or more`);
     } else if (bytes >= LIMITS.warnBytes) {
       report.warnings.push(`${rel(root, file)}: ${mib} MiB; still legal, but close to the 25 MiB per-file limit`);
     }
@@ -144,7 +144,7 @@ function checkHeaders(report, root) {
     }
   });
   if (rules > LIMITS.headerRules) {
-    report.failures.push(`_headers: ${rules} path rules, the limit is ${LIMITS.headerRules} (Cloudflare Pages rejects the file)`);
+    report.failures.push(`_headers: ${rules} path rules, the limit is ${LIMITS.headerRules} (Cloudflare rejects the file)`);
   }
   return true;
 }
@@ -203,10 +203,10 @@ function checkRedirects(report, root) {
     else if (dynamic) dynamicCount++;
   });
   if (staticCount > LIMITS.staticRedirects) {
-    report.failures.push(`_redirects: ${staticCount} static redirects, the limit is ${LIMITS.staticRedirects} (Cloudflare Pages rejects the file)`);
+    report.failures.push(`_redirects: ${staticCount} static redirects, the limit is ${LIMITS.staticRedirects} (Cloudflare rejects the file)`);
   }
   if (dynamicCount > LIMITS.dynamicRedirects) {
-    report.failures.push(`_redirects: ${dynamicCount} dynamic redirects, the limit is ${LIMITS.dynamicRedirects} (Cloudflare Pages rejects the file)`);
+    report.failures.push(`_redirects: ${dynamicCount} dynamic redirects, the limit is ${LIMITS.dynamicRedirects} (Cloudflare rejects the file)`);
   }
   return true;
 }

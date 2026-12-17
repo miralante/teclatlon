@@ -1,4 +1,4 @@
-/* Smoke test for sw.js — simulates Cloudflare Pages' behaviour
+/* Smoke test for sw.js — simulates Cloudflare's behaviour
    (307 from /index.html -> /) on top of a plain static server, then
    drives the SW in a headless context to assert the contract:
      1. Network is reachable and returns 200 for the shell.
@@ -16,7 +16,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const PORT = 49216;
 
 // Minimal static server with one tweak: /index.html responds 307 -> /
-// to mirror the real Cloudflare Pages deploy. Everything else is
+// to mirror the real Cloudflare deploy. Everything else is
 // served as a plain file with a Content-Type sniffed from the
 // extension.
 const TYPES = {

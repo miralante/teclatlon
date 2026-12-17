@@ -1,4 +1,4 @@
-# Cloudflare Pages headers \u2014 applied to every matching path.
+# Cloudflare headers \u2014 applied to every matching path.
 #
 # The HTML entry point and service worker must NOT be long-cached, otherwise
 # the PWA's cache-first strategy gets pinned to an old shell. All assets are revalidated on each request (no-cache).
