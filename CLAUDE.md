@@ -87,7 +87,7 @@ This repo may receive changes from the user and from several parallel
 sessions. Read the affected source files before editing; never
 overwrite in-flight work — re-read the file and reconcile if it
 changed since your last read. Update the canonical source for the
-topic, not a copy in `CLAUDE.md`. Keep `i18n` parity per the I18N
+topic, not a copy in `CLAUDE.md`. Keep `i18n` parity per the i18n
 docs.
 
 #### A.2.1 Session start
@@ -259,7 +259,7 @@ Every app follows the same general rewards policy; only what is rewarded and the
 - Achievements are milestones calculated from saved progress, from the app's own catalogue passed to `ApptonomiaAchievements.create`.
 - No pressure: no timers, day streaks, deadlines, lives or losses.
 - No comparison between people.
-- A new achievement is announced once, when the activity ends, with a neutral notice. There is no page to chase them.
+- A new achievement is announced once, when the activity ends, with a neutral notice. The About page may list them, read-only, and never pushes towards the next one.
 - Saved only on the device, with the date of the first time.
 - Shared engine: `assets/js/achievements-engine.js` (`window.ApptonomiaAchievements`), a byte-identical copy of `apptonomia/scripts/suite/achievements-engine.js`. Keep the copies in sync with `node apptonomia/scripts/suite/sync-achievements-engine.js --apply`.
 
