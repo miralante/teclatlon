@@ -15,14 +15,14 @@ section, **Project-specific rules**, hold this app's own content.
 |---|---|---|---|
 | 1 | About this project | what the app is, in one sentence | product slot |
 | 2 | File index | this table and how the file is organised | fixed |
-| 3 | How to work here | canonical sources (A.1), mandatory steps (A.2), external and destructive operations (A.3), scope of this file (A.4) | fixed; the A.1 table is a product slot |
-| 4 | Scripts layout (suite-wide) | the scripts folder; Commands and Architecture | fixed; the content is a product slot |
-| 5 | CI/CD and browser tests | test commands and the release process | fixed |
-| 6 | After every change | the triggers to run before a change is reported as done, and development practices | fixed |
-| 7 | Suite-wide rules | inherited policies B.1 to B.7 (service worker, languages, accessibility, graphify, search visibility, stars, rewards) | fixed; the app adds only its own rules |
-| 8 | Responsive design contract | the layout standard | fixed |
-| 9 | Shared components: one definition (suite-wide) | where each shared component is defined | fixed |
-| 10 | Other projects in the Apptonomia suite | the seven siblings and their CLAUDE.md files | fixed |
+| 3 | Other projects in the Apptonomia suite | the seven siblings and their CLAUDE.md files | fixed |
+| 4 | How to work here | canonical sources (A.1), mandatory steps (A.2), external and destructive operations (A.3), scope of this file (A.4) | fixed; the A.1 table is a product slot |
+| 5 | Suite-wide rules | inherited policies B.1 to B.7 (service worker, languages, accessibility, graphify, search visibility, stars, rewards) | fixed; the app adds only its own rules |
+| 6 | Responsive design contract | the layout standard | fixed |
+| 7 | Shared components: one definition (suite-wide) | where each shared component is defined | fixed |
+| 8 | Scripts layout (suite-wide) | the scripts folder; Commands and Architecture | fixed; the content is a product slot |
+| 9 | CI/CD and browser tests | test commands and the release process | fixed |
+| 10 | After every change | the triggers to run before a change is reported as done, and development practices | fixed |
 | 11 | Project-specific rules | this app's own rules | app only, always last |
 
 The numbers A.1 to A.4 and B.1 to B.7 are kept, so existing references such as
@@ -32,6 +32,18 @@ grows beyond a short rule belongs in the canonical sources listed in A.1.
 If two rules disagree, the more specific one wins: a rule in Project-specific
 rules overrides a suite-wide rule for this app only, and a rule about one
 topic wins over a general one.
+
+## Other projects in the Apptonomia suite
+This project is one of seven siblings. The rest of the suite (paths relative to this folder, all under `Miralante/`):
+
+- **Apptonomia** — the metaproject root and the public landing at https://apptonomia.uk/, linking out to each sibling app. Folder: [`../apptonomia/`](../apptonomia/) · CLAUDE.md: [`../apptonomia/CLAUDE.md`](../apptonomia/CLAUDE.md)
+- **Calculia** — math and logical reasoning with short, visual activities. Folder: [`../calculia/`](../calculia/) · CLAUDE.md: [`../calculia/CLAUDE.md`](../calculia/CLAUDE.md)
+- **Ludia** — an extensible catalogue of eight games with rules, exercises and matches. Folder: [`../ludia/`](../ludia/) · CLAUDE.md: [`../ludia/CLAUDE.md`](../ludia/CLAUDE.md)
+- **Memofun** — study flashcards for autonomous review, one idea per card. Folder: [`../memofun/`](../memofun/) · CLAUDE.md: [`../memofun/CLAUDE.md`](../memofun/CLAUDE.md)
+- **Okeymoney** — personal finance and everyday financial autonomy, with a personal-finance simulator. Folder: [`../okeymoney/`](../okeymoney/) · CLAUDE.md: [`../okeymoney/CLAUDE.md`](../okeymoney/CLAUDE.md)
+- **Routime** — everyday activities to train mind and daily-life skills between sessions. Folder: [`../routime/`](../routime/) · CLAUDE.md: [`../routime/CLAUDE.md`](../routime/CLAUDE.md)
+- **Sinonimia** — easy-read dictionary of difficult words, with synonyms and ARASAAC pictograms. Folder: [`../sinonimia/`](../sinonimia/) · CLAUDE.md: [`../sinonimia/CLAUDE.md`](../sinonimia/CLAUDE.md)
+- **Teclatlon** *(this project)* — touch typing on the physical computer keyboard, finger by finger. Folder: [`../teclatlon/`](../teclatlon/) · CLAUDE.md: [`../teclatlon/CLAUDE.md`](../teclatlon/CLAUDE.md)
 
 ## How to work here
 ### A.1 Canonical sources
@@ -134,104 +146,6 @@ and stable.
 
 ---
 **Size and placement.** This file holds what an agent must know on every task: the project's identity, its commands, its non-negotiable rules and pointers to the canonical sources. A procedure, a content ruleset or a reference table longer than about 40 lines does not belong here. It moves to the project's technical or internal guide, in both languages, and this file keeps a pointer plus only the rules that must be seen before every action (for example a hard prohibition). Review the file when a section grows past that size.
-
-## Scripts layout (suite-wide)
-The layout of `scripts/` is defined once, in the [Scripts layout section of the Apptonomia CLAUDE.md](../apptonomia/CLAUDE.md#scripts-layout-suite-wide):
-the standard folders, the npm script names, what may stay at the root of `scripts/`, and how the canonical kit is synced.
-Change that section, not a copy here.
-
-#### Commands
-
-There is no app build step or runtime dependency. The root `package.json`
-contains only development test scripts and Playwright; the app remains
-plain HTML/CSS/JS served as static files.
-
-- **Preview**: open `index.html` directly in a browser, or serve the
-  folder with any static server (e.g. `npx serve .`). Everything runs
-  client-side.
-- **Validate everything** (this repo's only "test" step, and what CI
-  runs on every PR via `.github/workflows/validate.yml`):
-  ```
-  node scripts/checks/check.js
-  ```
-  It checks JS syntax, es/en key parity between `strings.es.js` and
-  `strings.en.js` (root app and `legal/`), that every `sw.js` `FILES`
-  path exists on disk, and that `manifest.json` icons exist. Read the
-  script before changing the file layout — it encodes the invariants
-  that layout relies on.
-
-#### Architecture
-
-**See [`doc/en/technical.md`](doc/en/technical.md) for the full
-technical reference** — file-by-file breakdown, the keyboard-layout
-data shape, the finger/hand color system, and the PWA/service-worker
-contract. It also documents the project's language policy (English
-for code/comments, Spanish/English for product content, `es` default
-and source of truth).
-
-Quick orientation: this is a single-activity app, not a multi-tool
-suite like Apptonomia — there is no landing page, no per-tool
-routing, and no `/settings/` hidden route (progress reset lives
-inline in `index.html`, the "🗑️ Borrar mi progreso" button).
-`index.html` is the app itself. The client logic lives in `js/*.js`
-(classic scripts sharing `window.Teclatlon`: core state, keyboard view,
-sequence engine, modes, dictation, challenge, physical input, menu),
-and `app.js` only wires the loose buttons and boots the app; the
-function-to-module table is in `technical.md` §2.2. `data.js` holds
-locale-neutral keyboard layouts and per-locale practice content
-(lessons, words, number-pad steps). `strings.es.js` / `strings.en.js`
-are UI copy only, loaded unconditionally (both files always load;
-`App.i18n` decides which is active). `assets/js/` is the shared core
-(`utils`, `i18n`, `tts`, `storage`, `feedback`), trimmed down from
-Apptonomia's version to only what this single activity actually uses
-— don't re-add the multi-tool features (progress aggregation across
-tools, font-size preference, structured data-tree merging) without a
-concrete need; they were cut deliberately, not by oversight.
-
-## CI/CD and browser tests
-Use this repository's configured test commands. See the
-[project CI/CD guide](CI-CD.md)
-for the full test matrix, release steps, and Cloudflare deployment process.
-
-## After every change
-Every change, however small, runs the triggers that match it before it is
-reported as done. Report only the checks you actually ran (§A.2.3).
-
-### Triggers
-
-| If the change… | Then, before reporting it done |
-|---|---|
-| touches any source file | run `npm run lint` and the tests that cover that file; read the diff once more |
-| changes a file listed in `sw.js` `FILES`, or adds one | bump `VERSION`, add the new shipped file to `FILES`, run `node scripts/checks/check-version-bump.js` (§B.1) |
-| changes user-visible text | change every supported locale in the same change and run the i18n check (§B.2); keep the easy-read and public-wording rules (§B.3) |
-| changes behaviour, a rule or the data format | update the canonical doc first (spec or technical, both languages), then the code; never write the rule into this file |
-| adds, moves or renames a file, folder or script | update the links that point to it and the Scripts layout if a script moved |
-| changes a shared file copied from elsewhere (engines, shared components, checks) | edit the canonical source and run its sync script; never edit the copy by hand |
-| changes the data a derived file is built from | rebuild the derived files with their script and run the manifest check |
-| changes dependencies or server config (`package.json`, `wrangler`, `_headers`, `_redirects`) | run the lint and ask before any deploy (§A.3) |
-| is documentation only | check the links; no code gate is needed |
-
-### Development practices
-
-- **Naming.** Identifiers, comments and commit messages are in English
-  (§B.2). Files and folders are lowercase kebab-case. A translated mirror keeps
-  the stem of its canonical file (the pairs are listed in §A.1). Name things for
-  what they are, not for the task that created them.
-- **Commits.** Commit only when the user asks. Group the changes into coherent
-  commits: one feature, one fix, one documentation update or one dependency
-  bump each. Do not mix unrelated changes. A generated file goes in the same
-  commit as the source change that produced it. Write the subject in the
-  imperative, up to 72 characters, and explain the why in the body when it is
-  not obvious.
-- **Scope.** Keep each change minimal and on target. No refactors or
-  reformatting in code the task does not touch.
-- **Gates.** Never skip a hook or a gate (`--no-verify`, a disabled check). If a
-  gate fails, fix the cause or report it; do not work around it.
-- **Parallel work.** Read a file again before editing it, reconcile with any
-  change made since you read it, and never overwrite work that is not yours (§A.2).
-- **Secrets.** Never commit credentials, tokens or keys. Use environment
-  variables and check `.gitignore` before adding a file.
-- **Push and deploy.** Push and deploy only with explicit approval (§A.3).
 
 ## Suite-wide rules
 > These rules apply to every app of the Miralante suite. The full
@@ -362,17 +276,103 @@ The rule is defined once in [the Shared components section of the Apptonomia CLA
 a component used by two pages is defined once, in the app's shared stylesheet, and never copied into a page's own stylesheet.
 Each app names its own shared stylesheet, if it has one, in its Project-specific rules.
 
-## Other projects in the Apptonomia suite
-This project is one of seven siblings. The rest of the suite (paths relative to this folder, all under `Miralante/`):
+## Scripts layout (suite-wide)
+The layout of `scripts/` is defined once, in the [Scripts layout section of the Apptonomia CLAUDE.md](../apptonomia/CLAUDE.md#scripts-layout-suite-wide):
+the standard folders, the npm script names, what may stay at the root of `scripts/`, and how the canonical kit is synced.
+Change that section, not a copy here.
 
-- **Apptonomia** — the metaproject root and the public landing at https://apptonomia.uk/, linking out to each sibling app. Folder: [`../apptonomia/`](../apptonomia/) · CLAUDE.md: [`../apptonomia/CLAUDE.md`](../apptonomia/CLAUDE.md)
-- **Calculia** — math and logical reasoning with short, visual activities. Folder: [`../calculia/`](../calculia/) · CLAUDE.md: [`../calculia/CLAUDE.md`](../calculia/CLAUDE.md)
-- **Ludia** — an extensible catalogue of eight games with rules, exercises and matches. Folder: [`../ludia/`](../ludia/) · CLAUDE.md: [`../ludia/CLAUDE.md`](../ludia/CLAUDE.md)
-- **Memofun** — study flashcards for autonomous review, one idea per card. Folder: [`../memofun/`](../memofun/) · CLAUDE.md: [`../memofun/CLAUDE.md`](../memofun/CLAUDE.md)
-- **Okeymoney** — personal finance and everyday financial autonomy, with a personal-finance simulator. Folder: [`../okeymoney/`](../okeymoney/) · CLAUDE.md: [`../okeymoney/CLAUDE.md`](../okeymoney/CLAUDE.md)
-- **Routime** — everyday activities to train mind and daily-life skills between sessions. Folder: [`../routime/`](../routime/) · CLAUDE.md: [`../routime/CLAUDE.md`](../routime/CLAUDE.md)
-- **Sinonimia** — easy-read dictionary of difficult words, with synonyms and ARASAAC pictograms. Folder: [`../sinonimia/`](../sinonimia/) · CLAUDE.md: [`../sinonimia/CLAUDE.md`](../sinonimia/CLAUDE.md)
-- **Teclatlon** *(this project)* — touch typing on the physical computer keyboard, finger by finger. Folder: [`../teclatlon/`](../teclatlon/) · CLAUDE.md: [`../teclatlon/CLAUDE.md`](../teclatlon/CLAUDE.md)
+#### Commands
+
+There is no app build step or runtime dependency. The root `package.json`
+contains only development test scripts and Playwright; the app remains
+plain HTML/CSS/JS served as static files.
+
+- **Preview**: open `index.html` directly in a browser, or serve the
+  folder with any static server (e.g. `npx serve .`). Everything runs
+  client-side.
+- **Validate everything** (this repo's only "test" step, and what CI
+  runs on every PR via `.github/workflows/validate.yml`):
+  ```
+  node scripts/checks/check.js
+  ```
+  It checks JS syntax, es/en key parity between `strings.es.js` and
+  `strings.en.js` (root app and `legal/`), that every `sw.js` `FILES`
+  path exists on disk, and that `manifest.json` icons exist. Read the
+  script before changing the file layout — it encodes the invariants
+  that layout relies on.
+
+#### Architecture
+
+**See [`doc/en/technical.md`](doc/en/technical.md) for the full
+technical reference** — file-by-file breakdown, the keyboard-layout
+data shape, the finger/hand color system, and the PWA/service-worker
+contract. It also documents the project's language policy (English
+for code/comments, Spanish/English for product content, `es` default
+and source of truth).
+
+Quick orientation: this is a single-activity app, not a multi-tool
+suite like Apptonomia — there is no landing page, no per-tool
+routing, and no `/settings/` hidden route (progress reset lives
+inline in `index.html`, the "🗑️ Borrar mi progreso" button).
+`index.html` is the app itself. The client logic lives in `js/*.js`
+(classic scripts sharing `window.Teclatlon`: core state, keyboard view,
+sequence engine, modes, dictation, challenge, physical input, menu),
+and `app.js` only wires the loose buttons and boots the app; the
+function-to-module table is in `technical.md` §2.2. `data.js` holds
+locale-neutral keyboard layouts and per-locale practice content
+(lessons, words, number-pad steps). `strings.es.js` / `strings.en.js`
+are UI copy only, loaded unconditionally (both files always load;
+`App.i18n` decides which is active). `assets/js/` is the shared core
+(`utils`, `i18n`, `tts`, `storage`, `feedback`), trimmed down from
+Apptonomia's version to only what this single activity actually uses
+— don't re-add the multi-tool features (progress aggregation across
+tools, font-size preference, structured data-tree merging) without a
+concrete need; they were cut deliberately, not by oversight.
+
+## CI/CD and browser tests
+Use this repository's configured test commands. See the
+[project CI/CD guide](CI-CD.md)
+for the full test matrix, release steps, and Cloudflare deployment process.
+
+## After every change
+Every change, however small, runs the triggers that match it before it is
+reported as done. Report only the checks you actually ran (§A.2.3).
+
+### Triggers
+
+| If the change… | Then, before reporting it done |
+|---|---|
+| touches any source file | run `npm run lint` and the tests that cover that file; read the diff once more |
+| changes a file listed in `sw.js` `FILES`, or adds one | bump `VERSION`, add the new shipped file to `FILES`, run `node scripts/checks/check-version-bump.js` (§B.1) |
+| changes user-visible text | change every supported locale in the same change and run the i18n check (§B.2); keep the easy-read and public-wording rules (§B.3) |
+| changes behaviour, a rule or the data format | update the canonical doc first (spec or technical, both languages), then the code; never write the rule into this file |
+| adds, moves or renames a file, folder or script | update the links that point to it and the Scripts layout if a script moved |
+| changes a shared file copied from elsewhere (engines, shared components, checks) | edit the canonical source and run its sync script; never edit the copy by hand |
+| changes the data a derived file is built from | rebuild the derived files with their script and run the manifest check |
+| changes dependencies or server config (`package.json`, `wrangler`, `_headers`, `_redirects`) | run the lint and ask before any deploy (§A.3) |
+| is documentation only | check the links; no code gate is needed |
+
+### Development practices
+
+- **Naming.** Identifiers, comments and commit messages are in English
+  (§B.2). Files and folders are lowercase kebab-case. A translated mirror keeps
+  the stem of its canonical file (the pairs are listed in §A.1). Name things for
+  what they are, not for the task that created them.
+- **Commits.** Commit only when the user asks. Group the changes into coherent
+  commits: one feature, one fix, one documentation update or one dependency
+  bump each. Do not mix unrelated changes. A generated file goes in the same
+  commit as the source change that produced it. Write the subject in the
+  imperative, up to 72 characters, and explain the why in the body when it is
+  not obvious.
+- **Scope.** Keep each change minimal and on target. No refactors or
+  reformatting in code the task does not touch.
+- **Gates.** Never skip a hook or a gate (`--no-verify`, a disabled check). If a
+  gate fails, fix the cause or report it; do not work around it.
+- **Parallel work.** Read a file again before editing it, reconcile with any
+  change made since you read it, and never overwrite work that is not yours (§A.2).
+- **Secrets.** Never commit credentials, tokens or keys. Use environment
+  variables and check `.gitignore` before adding a file.
+- **Push and deploy.** Push and deploy only with explicit approval (§A.3).
 
 ## Project-specific rules
 ### Other canonical sources (this app)
