@@ -20,6 +20,8 @@
  *   1. The prefix of VERSION (calculia-v, memofun-v, ...) does not change.
  *   2. VERSION is never below the live one: a branch behind origin/main is refused.
  *   3. A change to a cached file needs VERSION above the live one: live + 1.
+ *   4. An uncommitted change to a cached file (staged, unstaged or untracked) needs the same
+ *      bump in the working copy of sw.js, so the gate sees the work before it is committed.
  *
  * Why, with parallel sessions: each commit takes its number from origin/main at the moment
  * it is made (--align, pre-commit hook), and a push whose VERSION is not above the live one
@@ -130,6 +132,15 @@ function committedChanges(base) {
   return lines(git(['diff', '--name-only', base + '...HEAD']));
 }
 
+/* What the working tree changes against HEAD, staged or not, plus the files git does not track
+   yet: the work a commit would take. The verify path reads it so an uncommitted change to a
+   cached file is seen before it is committed. */
+function worktreeChanges() {
+  const tracked = lines(git(['diff', '--name-only', 'HEAD']));
+  const untracked = lines(git(['ls-files', '--others', '--exclude-standard']));
+  return Array.from(new Set(tracked.concat(untracked)));
+}
+
 function replaceVersion(src, next) {
   return src.replace(/(var\s+VERSION\s*=\s*)(['"])[^'"]+\2/, (m, head, quote) => head + quote + next + quote);
 }
@@ -184,6 +195,14 @@ function verify() {
   const touched = cachedTouched(committedChanges(base), head.files);
   if (touched.length && head.number !== null && head.number <= live.number) {
     problems.push('these sw.js-cached files changed but VERSION ' + head.version + ' is not above the live ' + live.version + ':\n    ' + touched.join('\n    '));
+  }
+
+  /* Uncommitted work: the working copy of sw.js is what the next commit takes, so its VERSION
+     decides. In CI the tree is the commit, so this adds nothing there. */
+  const working = swWorking() || head;
+  const pending = cachedTouched(worktreeChanges(), working.files);
+  if (pending.length && working.number !== null && working.number <= live.number) {
+    problems.push('uncommitted changes to sw.js-cached files but VERSION ' + working.version + ' is not above the live ' + live.version + ':\n    ' + pending.join('\n    '));
   }
 
   if (problems.length) {
