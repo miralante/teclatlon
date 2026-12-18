@@ -8,7 +8,7 @@
 //     ../apptonomia next to the app (local layout). With no canon reachable the check is skipped.
 //
 // Protected documents and how each one is compared:
-//   - doc/en/roles.md and doc/es/roles.md: the whole file must equal apptonomia's copy (the canon).
+//   - doc/en/roles.md, doc/es/roles.md and CI-CD.md: the whole file must equal apptonomia's copy (the canon).
 //   - README.md and README.es.md: their shared sections must match the template (readme-sections.js).
 //   - CLAUDE.md: its shared sections must match the template (claude-sections.js).
 // Project text outside those shared sections (audience, role descriptions, addenda) is app-owned.
@@ -31,12 +31,14 @@ const CANON_SCRIPTS = IN_SUITE
 const CANON_ROOT = path.resolve(CANON_SCRIPTS, '..', '..'); // apptonomia
 const SUITE_ROOT = path.resolve(CANON_ROOT, '..');
 const SIBLINGS = ['calculia', 'ludia', 'memofun', 'okeymoney', 'routime', 'sinonimia', 'teclatlon'];
-const ROLES = ['doc/en/roles.md', 'doc/es/roles.md'];
+// Whole-file documents: each must equal the canon. The canon of CI-CD.md is apptonomia/CI-CD.md (its
+// replicate tool is sync-ci-cd-doc.js); the roles documents are replicated by sync-whole-files.js.
+const WHOLE_FILES = ['doc/en/roles.md', 'doc/es/roles.md', 'CI-CD.md'];
 
 const eolFree = (text) => text.replace(/\r\n/g, '\n');
 
-function checkRoles(dir, id, problems) {
-  for (const rel of ROLES) {
+function checkWhole(dir, id, problems) {
+  for (const rel of WHOLE_FILES) {
     const canonFile = path.join(CANON_ROOT, rel);
     if (!fs.existsSync(canonFile)) {
       problems.push(`canonical missing: apptonomia/${rel}`);
@@ -76,7 +78,7 @@ function main() {
   }
   const problems = [];
   for (const t of targets()) {
-    checkRoles(t.dir, t.id, problems);
+    checkWhole(t.dir, t.id, problems);
     checkSections('readme-sections.js', t.dir, t.id, problems);
     checkSections('claude-sections.js', t.dir, t.id, problems);
   }
@@ -85,11 +87,12 @@ function main() {
     console.error(`suite docs: ${problems.length} protected document problem(s):`);
     for (const problem of problems) console.error(`  - ${problem}`);
     console.error('Fix the shared sections from apptonomia/doc/templates/ (the readme/claude scripts with --apply where they can),');
-    console.error('and copy roles.md again from apptonomia/doc/{en,es}/roles.md. Do not edit the shared parts by hand.');
+    console.error('and copy the whole-file documents again from apptonomia: roles.md (sync-whole-files.js), CI-CD.md (sync-ci-cd-doc.js --apply).');
+    console.error('Do not edit the shared parts by hand.');
     process.exitCode = 1;
     return;
   }
-  console.log('OK: protected documents match the template (roles.md whole file; README and CLAUDE.md shared sections)');
+  console.log('OK: protected documents match the template (roles.md and CI-CD.md whole file; README and CLAUDE.md shared sections)');
 }
 
 main();

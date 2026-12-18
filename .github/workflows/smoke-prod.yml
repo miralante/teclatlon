@@ -3,7 +3,7 @@
 # Checks the LIVE site, not the repository. Generated from
 # apptonomia/doc/templates/.github/workflows/smoke-prod.yml: edit the template.
 # It does not gate merges. Manual run: Actions → "Smoke test (production)" → Run workflow.
-# The URL is the repository variable PRODUCTION_URL when set, otherwise https://teclatlon.miralante.workers.dev.
+# The URL is the repository variable PRODUCTION_URL when set, otherwise https://teclatlon.apptonomia.uk.
 
 name: Smoke test (production)
 
@@ -27,5 +27,5 @@ jobs:
 
       - name: Run production smoke against the live URL
         env:
-          PROD_URL: ${{ vars.PRODUCTION_URL || 'https://teclatlon.miralante.workers.dev' }}
+          PROD_URL: ${{ vars.PRODUCTION_URL || 'https://teclatlon.apptonomia.uk' }}
         run: node scripts/checks/smoke-prod.js
