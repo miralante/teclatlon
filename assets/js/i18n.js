@@ -19,10 +19,6 @@
   var STORAGE_KEY = "teclatlon:locale";
   var DEFAULT_LOCALE = "en";
   var TITLE_SUFFIX = " | Teclatlon";
-  var TEXT_FIELDS = {
-    title: 1, text: 1, notice: 1, safeNotice: 1,
-    confirmation: 1, rule: 1, contact: 1, relation: 1
-  };
 
   /* Built-in shell strings. strings.<locale>.js may override any of them:
      register() deep-merges over this table. */
@@ -94,7 +90,7 @@
   /* suite:i18n-core:begin */
   /* Shared i18n engine: one definition for every suite app (suite:i18n-core).
      Canonical source: apptonomia/scripts/suite/i18n-core.js. The constants above the block
-     (STORAGE_KEY, DEFAULT_LOCALE, TITLE_SUFFIX, TEXT_FIELDS, DICT) belong to each app. */
+     (STORAGE_KEY, DEFAULT_LOCALE, TITLE_SUFFIX, DICT) belong to each app. */
   /* ---- 1. Resolution: which locale is active. ---- */
   var SUPPORTED = ["es", "en"];
   var BCP47 = { es: "es-ES", en: "en-US" };
@@ -253,58 +249,6 @@
     return lookupRaw(key);
   }
 
-  /* Locale-neutral structure (ids, types, flags) registered once; the text
-     for each locale is merged over it by dataByLocale(). */
-  function registerStructure(structure) {
-    SUPPORTED.forEach(function (loc) {
-      DICT[loc].__structure__ = structure;
-    });
-  }
-
-  /* Deep-merges structure + text: text fields (TEXT_FIELDS) come from the text
-     tree when present; everything else stays in the structure side. */
-  function mergeStructureAndText(structure, text) {
-    if (!structure && !text) return null;
-    if (!text) return structure;
-    if (!structure) return text;
-    if (Array.isArray(structure)) {
-      return structure.map(function (item, i) {
-        return mergeStructureAndText(item, Array.isArray(text) ? text[i] : null);
-      });
-    }
-    if (typeof structure === "object") {
-      var out = {};
-      var keys = {};
-      Object.keys(structure).forEach(function (k) { keys[k] = true; });
-      Object.keys(text).forEach(function (k) { keys[k] = true; });
-      Object.keys(keys).forEach(function (k) {
-        var sVal = structure[k];
-        var tVal = text[k];
-        if (TEXT_FIELDS[k]) {
-          out[k] = (tVal !== undefined) ? tVal : sVal;
-        } else if (Array.isArray(sVal) || Array.isArray(tVal) || (sVal && typeof sVal === "object")) {
-          out[k] = mergeStructureAndText(sVal, tVal);
-        } else {
-          out[k] = (tVal !== undefined) ? tVal : sVal;
-        }
-      });
-      return out;
-    }
-    return text !== undefined ? text : structure;
-  }
-
-  /* Returns the per-locale data tree: { es: {...}, en: {...} }, rebuilt from
-     the registered structure plus each locale's text tree. */
-  function dataByLocale() {
-    var out = {};
-    SUPPORTED.forEach(function (loc) {
-      var text = (DICT[loc] && DICT[loc].data) || null;
-      var structure = DICT[loc] && DICT[loc].__structure__;
-      out[loc] = mergeStructureAndText(structure, text);
-    });
-    return out;
-  }
-
   /* ---- 3. DOM binding: writes translated text into the page. ---- */
   function apply(root) {
     root = root || document;
@@ -339,11 +283,9 @@
     lang: lang,
     register: register,
     addResolver: addResolver,
-    registerStructure: registerStructure,
     t: t,
     pick: pick,
     data: data,
-    dataByLocale: dataByLocale,
     apply: apply,
     applyTo: applyTo,
     starsWord: starsWord,
