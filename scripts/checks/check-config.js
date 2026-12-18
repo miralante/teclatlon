@@ -92,6 +92,8 @@ if (!configPath) {
   process.exit(process.exitCode || 1);
 }
 const pickerJs = path.join(path.dirname(configPath), 'locale-picker.js');
+/* The shared picker and the drawer it loads: byte-identical copies of the template's. */
+const SHARED_PICKER_FILES = ['locale-picker.js', 'locale-settings.js'];
 const pickerCss = CSS_CANDIDATES.map((p) => path.join(ROOT, p)).find((f) => fs.existsSync(f));
 
 /* Strips block comments and line comments, so prose such as "No settingsHref: ..."
@@ -152,7 +154,7 @@ if (cfg) {
   if (typeof cfg.storageKey === 'string' && cfg.storageKey) {
     report.checks++;
     const hits = common.walk(ROOT, common.skipDirs('tests', 'scripts', 'doc', 'dev', 'celebration-src'))
-      .filter((f) => f.endsWith('.js') && f !== configPath && path.basename(f) !== 'locale-picker.js')
+      .filter((f) => f.endsWith('.js') && f !== configPath && !SHARED_PICKER_FILES.includes(path.basename(f)))
       .filter((f) => fs.readFileSync(f, 'utf8').includes(cfg.storageKey))
       .map(rel);
     if (!hits.length) fail(`${rel(configPath)}: storageKey "${cfg.storageKey}" is a DEAD key: no app JS reads or writes it`);
@@ -261,10 +263,16 @@ common.walk(ROOT, common.skipDirs('tests', 'scripts', 'doc', 'dev', 'celebration
   });
 
 /* ---------- 7. the shared picker is the template's copy ---------- */
-if (fs.existsSync(path.join(TEMPLATE_ROOT, 'js', 'locale-picker.js')) && fs.existsSync(pickerJs)) {
-  report.checks++;
-  if (md5(pickerJs) !== md5(path.join(TEMPLATE_ROOT, 'js', 'locale-picker.js'))) {
-    fail(`${rel(pickerJs)} differs from the template's copy; run apptonomia/scripts/suite/sync-suite-test-kit.js --apply`);
+/* The picker loads the drawer file (locale-settings.js) next to itself, so both
+   must match the template. */
+for (const name of SHARED_PICKER_FILES) {
+  const copy = path.join(path.dirname(configPath), name);
+  const canon = path.join(TEMPLATE_ROOT, 'js', name);
+  if (fs.existsSync(canon) && fs.existsSync(copy)) {
+    report.checks++;
+    if (md5(copy) !== md5(canon)) {
+      fail(`${rel(copy)} differs from the template's copy; copy it from apptonomia/doc/templates/js/`);
+    }
   }
 }
 const templateCss = path.join(TEMPLATE_ROOT, 'assets', 'css', 'locale-picker.css');
