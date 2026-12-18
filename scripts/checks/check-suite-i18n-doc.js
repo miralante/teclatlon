@@ -12,12 +12,15 @@
 //     is skipped.
 //
 // The rules, per language (en, es), for the file doc/<lang>/i18n.md (any letter case):
+//   0. Shared block. The text between <!-- suite:i18n-doc:begin --> and <!-- suite:i18n-doc:end --> is identical
+//      to the same block of the suite template (doc/templates/doc/<lang>/i18n.md). Everything outside the
+//      markers is the project's own ("Project specifics") and is not compared. Rewrite the block with
+//      scripts/suite/sync-i18n-doc.js --apply (apptonomia only); a sibling copies it from the template.
 //   1. Shared validation. The section "Shared validation" / "Validación compartida" must begin with the
-//      canonical paragraph: the first paragraph of the same section in the suite template
-//      (doc/templates/doc/<lang>/i18n.md). Paragraphs after it are the app's addendum and are kept.
+//      canonical paragraph: the first paragraph of the same section in the suite template.
 //   2. Modification lock. scripts/checks/i18n-doc.lock.json records the sha256 of each guide as reviewed.
 //      A guide that differs from its record was edited without being recorded: review the change, then run
-//      --lock to record it. Line endings do not count.
+//      --lock to record it. Line endings do not count. --lock --only <app>[,...] records only those apps.
 //
 // EXEMPT apps keep the lock but not rule 1 (the reason is written here, not in the file). None today:
 // every app runs the shared i18n contract (test:i18n, and scripts/checks/i18n.js in lint).
@@ -64,7 +67,9 @@ function sectionOf(text, lang) {
   const at = lines.findIndex((l) => HEADING[lang].test(l));
   if (at < 0) return null;
   let end = at + 1;
-  while (end < lines.length && !/^## /.test(lines[end])) end++;
+  // The section ends at the next "## " heading or at the end marker of the shared block, which can sit
+  // right under the shared paragraph; the marker is not part of the paragraph.
+  while (end < lines.length && !/^## /.test(lines[end]) && lines[end].trim() !== END) end++;
   return lines.slice(at + 1, end);
 }
 
@@ -94,6 +99,51 @@ function canonParagraph(lang) {
 
 function sha256(text) {
   return crypto.createHash('sha256').update(text, 'utf8').digest('hex');
+}
+
+const BEGIN = '<!-- suite:i18n-doc:begin -->';
+const END = '<!-- suite:i18n-doc:end -->';
+
+// The shared block of a guide: the lines between the markers, blank edges removed. The state is 'unmarked'
+// (no marker at all), 'malformed' (not exactly one begin before one end) or 'ok'.
+function sharedBlockOf(text) {
+  const lines = eolFree(text).split('\n');
+  const begins = [];
+  const ends = [];
+  lines.forEach((line, i) => {
+    if (line.trim() === BEGIN) begins.push(i);
+    if (line.trim() === END) ends.push(i);
+  });
+  if (begins.length === 0 && ends.length === 0) return { state: 'unmarked' };
+  if (begins.length !== 1 || ends.length !== 1 || ends[0] <= begins[0]) return { state: 'malformed' };
+  const inner = lines.slice(begins[0] + 1, ends[0]);
+  let start = 0;
+  let end = inner.length;
+  while (start < end && inner[start].trim() === '') start++;
+  while (end > start && inner[end - 1].trim() === '') end--;
+  return { state: 'ok', block: inner.slice(start, end).join('\n') };
+}
+
+// The shared block of the suite template for one language, or null when the template has none.
+function canonBlock(lang) {
+  const file = path.join(CANON_ROOT, 'doc', 'templates', 'doc', lang, 'i18n.md');
+  if (!fs.existsSync(file)) return null;
+  const parsed = sharedBlockOf(fs.readFileSync(file, 'utf8'));
+  return parsed.state === 'ok' && parsed.block.trim() !== '' ? parsed.block : null;
+}
+
+function checkBlock(dir, id, lang, canon, problems) {
+  if (EXEMPT[id]) return;
+  const guide = guideOf(dir, lang);
+  if (!guide) return; // reported by the lock rule
+  const parsed = sharedBlockOf(guide.text);
+  if (parsed.state === 'unmarked') {
+    problems.push(`${id}/${guide.rel}: no shared block markers (${BEGIN} ... ${END}); the project part must sit outside them`);
+  } else if (parsed.state === 'malformed') {
+    problems.push(`${id}/${guide.rel}: broken shared block markers (need exactly one begin before one end)`);
+  } else if (parsed.block !== canon) {
+    problems.push(`${id}/${guide.rel}: the shared block differs from the suite template (copy it from apptonomia/doc/templates/doc/${lang}/i18n.md, or run apptonomia's sync-i18n-doc.js --apply)`);
+  }
 }
 
 function checkSection(dir, id, lang, canon, problems) {
@@ -154,14 +204,23 @@ function writeLock(dir, id) {
   console.log(`locked   ${id}/${LOCK_REL.split(path.sep).join('/')} (${Object.keys(docs).length} guide(s))`);
 }
 
+// --only <app>[,<app>...] limits the run to those apps (the ids of targets()).
+function onlyList() {
+  const at = process.argv.indexOf('--only');
+  if (at === -1) return null;
+  return String(process.argv[at + 1] || '').split(',').filter(Boolean);
+}
+
 function targets() {
-  if (!IN_SUITE) return [{ dir: APP, id: path.basename(APP) }];
-  const list = [{ dir: CANON_ROOT, id: 'apptonomia' }];
-  for (const id of SIBLINGS) {
-    const dir = path.join(SUITE_ROOT, id);
-    if (fs.existsSync(dir)) list.push({ dir, id });
+  const only = onlyList();
+  const all = IN_SUITE ? [{ dir: CANON_ROOT, id: 'apptonomia' }] : [{ dir: APP, id: path.basename(APP) }];
+  if (IN_SUITE) {
+    for (const id of SIBLINGS) {
+      const dir = path.join(SUITE_ROOT, id);
+      if (fs.existsSync(dir)) all.push({ dir, id });
+    }
   }
-  return list;
+  return only ? all.filter((t) => only.includes(t.id)) : all;
 }
 
 function main() {
@@ -173,6 +232,12 @@ function main() {
     for (const t of targets()) writeLock(t.dir, t.id);
     return;
   }
+  const blocks = Object.fromEntries(LANGS.map((lang) => [lang, canonBlock(lang)]));
+  if (LANGS.some((lang) => !blocks[lang])) {
+    console.error(`suite i18n doc: the template has no usable shared block (${BEGIN} ... ${END}) in doc/templates/doc/<lang>/i18n.md`);
+    process.exitCode = 1;
+    return;
+  }
   const canon = Object.fromEntries(LANGS.map((lang) => [lang, canonParagraph(lang)]));
   if (LANGS.some((lang) => !canon[lang])) {
     console.error('suite i18n doc: apptonomia has no "Shared validation" paragraph to compare with');
@@ -181,7 +246,10 @@ function main() {
   }
   const problems = [];
   for (const t of targets()) {
-    for (const lang of LANGS) checkSection(t.dir, t.id, lang, canon[lang], problems);
+    for (const lang of LANGS) {
+      checkBlock(t.dir, t.id, lang, blocks[lang], problems);
+      checkSection(t.dir, t.id, lang, canon[lang], problems);
+    }
     checkLock(t.dir, t.id, problems);
   }
   if (problems.length) {
