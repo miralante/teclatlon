@@ -77,7 +77,7 @@
       "file": "assets/js/i18n.js",
       "block": "i18n-core",
       "canonical": "i18n-core.js",
-      "sha256": "6f1c7032f8b0609a5727b851eaeeef67b5a82766e4f4b27d47e2079ebdc86bb1"
+      "sha256": "147b1fbeeeebe20e8b6be033f713cc7f4c804105e25dfb30dcf71e2a4e1980df"
     },
     {
       "file": "assets/js/suite-chrome.js",
