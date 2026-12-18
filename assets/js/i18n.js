@@ -95,6 +95,7 @@
   /* Shared i18n engine: one definition for every suite app (suite:i18n-core).
      Canonical source: apptonomia/scripts/suite/i18n-core.js. The constants above the block
      (STORAGE_KEY, DEFAULT_LOCALE, TITLE_SUFFIX, TEXT_FIELDS, DICT) belong to each app. */
+  /* ---- 1. Resolution: which locale is active. ---- */
   var SUPPORTED = ["es", "en"];
   var BCP47 = { es: "es-ES", en: "en-US" };
   /* The browser's languages in its order of preference: the first one we support wins
@@ -162,6 +163,12 @@
     return BCP47[locale()] || BCP47[DEFAULT_LOCALE];
   }
 
+  /* The language's own name ("Español", "English"), for pickers. */
+  var NATIVE_NAMES = { es: "Español", en: "English" };
+  function labelOf(loc) {
+    return NATIVE_NAMES[loc] || "";
+  }
+
   /* Deep merge, so several files (a page's own strings and the app's shared
      strings) can register keys under the same branch. */
   function merge(into, from) {
@@ -190,6 +197,7 @@
     merge(DICT[loc], table);
   }
 
+  /* ---- 2. Dictionary: registration, lookup and text (no DOM). ---- */
   function lookup(table, key) {
     var parts = key.split(".");
     var current = table;
@@ -200,7 +208,7 @@
     return current;
   }
 
-  function raw(key) {
+  function lookupRaw(key) {
     if (typeof key !== "string") return undefined;
     var loc = locale();
     var value = lookup(DICT[loc], key);
@@ -211,7 +219,7 @@
   /* params (optional): replaces each {name} with params.name; a placeholder
      without a value is left as it is. */
   function t(key, params) {
-    var value = raw(key);
+    var value = lookupRaw(key);
     if (value === undefined || value === null) {
       if (window.console && console.warn) console.warn("[i18n] missing key:", key, "(locale=" + locale() + ")");
       return "";
@@ -228,7 +236,7 @@
 
   /* A random entry of an array key (e.g. feedback.success). */
   function pick(key) {
-    var value = raw(key);
+    var value = lookupRaw(key);
     if (!Array.isArray(value) || !value.length) return "";
     return value[Math.floor(Math.random() * value.length)];
   }
@@ -242,7 +250,7 @@
      they are, not flattened: register them with register({data: {...}}, loc)
      and read them with App.i18n.data("data"). */
   function data(key) {
-    return raw(key);
+    return lookupRaw(key);
   }
 
   /* Locale-neutral structure (ids, types, flags) registered once; the text
@@ -297,6 +305,7 @@
     return out;
   }
 
+  /* ---- 3. DOM binding: writes translated text into the page. ---- */
   function apply(root) {
     root = root || document;
     var i;
@@ -338,8 +347,7 @@
     apply: apply,
     applyTo: applyTo,
     starsWord: starsWord,
-    LABEL: { es: "Español", en: "English" },
-    FLAG: { es: "🇪🇸", en: "🇬🇧" }
+    labelOf: labelOf
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

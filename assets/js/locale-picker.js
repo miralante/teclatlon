@@ -107,10 +107,14 @@
   /* Mapa de etiquetas nativas (cómo se llama cada idioma en sí
      mismo). Si la app pasa su propio `localeLabels`, se usa ese;
      si no, usamos este fallback para los idiomas soportados. */
-  var NATIVE_LABELS = LOCALE_LABELS || {
-    es: 'Español',
-    en: 'English'
-  };
+  /* Name shown for a locale: the app's override, else the engine's (App.i18n.labelOf),
+     else the code in capitals. */
+  function nativeLabel(loc) {
+    if (LOCALE_LABELS && LOCALE_LABELS[loc]) return LOCALE_LABELS[loc];
+    var api = window.App && window.App.i18n;
+    var fromEngine = api && typeof api.labelOf === 'function' ? api.labelOf(loc) : '';
+    return fromEngine || loc.toUpperCase();
+  }
 
   /* ============================================================
      Descubrimiento de locales disponibles.
@@ -123,7 +127,9 @@
      js/i18n.js en vez de un archivo por locale.
      ============================================================ */
   var COMMON_LOCALES = ['es', 'en'];
-  var SUPPORTED_LOCALES = ['es', 'en'];
+  /* The engine's list (App.i18n.SUPPORTED) is the source; this is only the
+     fallback for a page that has no engine. */
+  var SUPPORTED_LOCALES = (window.App && window.App.i18n && window.App.i18n.SUPPORTED) || ['es', 'en'];
 
   function filterSupportedLocales(locales) {
     return SUPPORTED_LOCALES.filter(function (loc) { return locales.indexOf(loc) !== -1; });
@@ -164,7 +170,7 @@
 
     var active = locales.indexOf(activeLocale) !== -1 ? activeLocale
       : (locales.indexOf(DEFAULT_LOCALE) !== -1 ? DEFAULT_LOCALE : locales[0]);
-    var activeLabel = NATIVE_LABELS[active] || active.toUpperCase();
+    var activeLabel = nativeLabel(active);
 
     /* Botón trigger */
     var btn = document.createElement('button');
@@ -185,7 +191,7 @@
     panel.setAttribute('aria-label', 'Idiomas disponibles');
 
     locales.forEach(function (loc) {
-      var label = NATIVE_LABELS[loc] || loc.toUpperCase();
+      var label = nativeLabel(loc);
       var li = document.createElement('li');
       li.setAttribute('role', 'option');
       li.setAttribute('data-locale', loc);
@@ -725,27 +731,15 @@
     /* 1) Si la app expone App.i18n.locale(), úsalo para re-aplicar
           las traducciones en caliente. */
     if (window.App && window.App.i18n && typeof window.App.i18n.locale === 'function') {
-      /* Detección automática del método de cambio. Las apps de la
-         suite exponen `set(loc)`, `setLocale(loc)` o simplemente
-         recargan la página al cambiar. Cubrimos las tres formas. */
+      /* Every suite app exposes App.i18n.setLocale (the engine). It recarga la página
+         o repinta, según tenga o no un repintado registrado. */
       var api = window.App.i18n;
-      if (typeof api.set === 'function') {
-        api.set(chosen);
-      } else if (typeof api.setLocale === 'function') {
-        api.setLocale(chosen);
-      } else {
-        /* Fallback genérico: emitir un CustomEvent. La app debe
-           suscribirse si quiere reaccionar (ver ON_CHANGE abajo). */
-        document.documentElement.lang = chosen;
-        document.dispatchEvent(new CustomEvent('localechange', {
-          detail: { locale: chosen, prev: prev }
-        }));
-      }
+      if (typeof api.setLocale === 'function') api.setLocale(chosen);
     }
 
     /* 2) Callback custom (para apps que no usan App.i18n). */
     if (typeof ON_CHANGE === 'function') {
-      ON_CHANGE(chosen, NATIVE_LABELS[chosen] || chosen.toUpperCase());
+      ON_CHANGE(chosen, nativeLabel(chosen));
     }
 
     /* 2b) Hook público `window.LocalePicker.onChange`. Va DESPUÉS del
@@ -757,7 +751,7 @@
     if (typeof window.LocalePicker.onChange === 'function') {
       window.LocalePicker.onChange(
         chosen,
-        NATIVE_LABELS[chosen] || chosen.toUpperCase(),
+        nativeLabel(chosen),
         prev
       );
     }
@@ -766,7 +760,7 @@
     var btn = document.querySelector('.locale-picker-btn');
     if (btn) {
       btn.querySelector('.locale-picker-current').textContent = chosen.toUpperCase();
-      btn.setAttribute('aria-label', 'Idioma: ' + (NATIVE_LABELS[chosen] || chosen.toUpperCase()));
+      btn.setAttribute('aria-label', 'Idioma: ' + (nativeLabel(chosen)));
     }
     if (settingsState && typeof settingsState._refresh === 'function') settingsState._refresh();
     document.querySelectorAll('.locale-picker-panel li[data-locale]').forEach(function (li) {
@@ -784,6 +778,10 @@
        3) DEFAULT_LOCALE
      ============================================================ */
   function detectLocale() {
+    /* With the engine loaded, ask it: it already applies ?lang, the saved choice and
+       the browser languages in the same order. */
+    var engine = window.App && window.App.i18n;
+    if (engine && typeof engine.locale === 'function') return engine.locale();
     try {
       var saved = localStorage.getItem(STORAGE_KEY);
       if (SUPPORTED_LOCALES.indexOf(saved) !== -1) return saved;
