@@ -7,6 +7,17 @@
   'use strict';
 
   App.i18n.register({
+    core: {
+      understood: 'Got it',
+      chrome: {
+        about: 'About the app',
+        legal: 'Data protection',
+        byline: 'An app by',
+        menu: 'Exit',
+        menuAria: 'Exit',
+        skip: 'Skip to content'
+      }
+    },
     suiteBy: 'An app by',
     "title": "⌨️ Teclatlon",
     "nameScreenText": "Hi! What is your name? Type your name on the keyboard.",

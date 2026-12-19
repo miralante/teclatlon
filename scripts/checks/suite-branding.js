@@ -127,7 +127,7 @@ function pageProblems(file, appRoot) {
    sheet) and the shared chrome (the header and footer, which exist before any app script runs). Every
    other script asks App.buttons.create (the shared block scripts/suite/buttons.js), so all the suite's
    buttons carry the class "btn" and take the app's branding from there. */
-const BUTTON_OWNERS = new Set(['locale-picker.js', 'suite-chrome.js']);
+const BUTTON_OWNERS = new Set(['locale-picker.js', 'locale-settings.js', 'suite-chrome.js']);
 
 function jsFiles(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

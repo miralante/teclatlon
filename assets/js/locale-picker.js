@@ -178,6 +178,10 @@
         if (r.ok) found.push(loc);
         if (--pending === 0) cb(found.sort());
       }).catch(function () {
+        /* A failed probe is not a missing file: on a first visit the service worker can take
+           the page while this HEAD is in flight, and the browser cancels it. The engine supports
+           the locale and its strings come from their own script tag, so keep it. */
+        if (SUPPORTED_LOCALES.indexOf(loc) !== -1) found.push(loc);
         if (--pending === 0) cb(found.sort());
       });
     });
