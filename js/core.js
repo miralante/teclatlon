@@ -221,8 +221,8 @@
     var total = S.state.stars;
     if (!window.ApptonomiaStars) return '';
     window.ApptonomiaStars.mark(total);
-    var reached = total === 1 ? App.i18n.t('starsReachedOne') : App.i18n.t('starsReached');
-    return reached.replace('{n}', total) + ' · ' +
+    var reached = App.i18n.t('starsReached', { count: total, n: total });
+    return reached + ' · ' +
       App.i18n.t('starsGoal').replace('{n}', window.ApptonomiaStars.goalFor(total));
   }
 

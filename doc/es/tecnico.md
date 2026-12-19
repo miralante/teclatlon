@@ -794,8 +794,9 @@ total real, así que esta también. La regla del hito sigue vigente para
 los *logros* (`assets/js/achievements.js`): la insignia «Diez estrellas»
 se desbloquea con diez, no con doce.
 
-`starsReachedOne` es la forma en singular («Ya tienes 1 estrella»), que
-se usa cuando el total es exactamente uno.
+`starsReached` es una entrada en plural (`one` / `other`): «Ya tienes 1 estrella»
+cuando el total es exactamente uno, y «Ya tienes {n} estrellas» en el resto de
+casos. El código llama a `App.i18n.t("starsReached", { count, n })`.
 
 **«A por más» no reinicia la app.** El comportamiento por defecto del
 bloque compartido es salir de la actividad como en una app de varias

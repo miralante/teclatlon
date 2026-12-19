@@ -148,7 +148,21 @@ function mergedFlatKeys(builtinForLocale, registeredForLocale) {
   const merged = {};
   Object.keys(builtinForLocale || {}).forEach((k) => { merged[k] = builtinForLocale[k]; });
   Object.keys(registeredForLocale || {}).forEach((k) => { merged[k] = registeredForLocale[k]; });
-  return common.flattenKeys(merged, '');
+  /* A plural entry ({ one, other }) is a key too: t('key', { count }) picks its form. */
+  return common.flattenKeys(merged, '').concat(pluralPaths(merged, ''));
+}
+
+/* Paths of the plural entries ({ one, other }) in a dictionary. */
+function pluralPaths(obj, prefix) {
+  let out = [];
+  Object.keys(obj || {}).forEach((k) => {
+    const v = obj[k];
+    if (!v || typeof v !== 'object' || Array.isArray(v)) return;
+    const key = prefix ? prefix + '.' + k : k;
+    if ('one' in v || 'other' in v) out.push(key);
+    out = out.concat(pluralPaths(v, key));
+  });
+  return out;
 }
 
 function extractHtmlKeys(file) {

@@ -763,8 +763,9 @@ real total, so this one does too. The milestone rule still applies to
 the *achievements* (`assets/js/achievements.js`): the badge "Diez
 estrellas" is unlocked at ten, not at twelve.
 
-`starsReachedOne` is the singular form ("Ya tienes 1 estrella"), used
-when the total is exactly one.
+`starsReached` is a plural entry (`one` / `other`): "Ya tienes 1 estrella" when
+the total is exactly one, and "Ya tienes {n} estrellas" otherwise. The code calls
+`App.i18n.t("starsReached", { count, n })`.
 
 **"A por más" does not restart the app.** The shared block's default
 leaves the activity the way a multi-page app does: it looks for a
