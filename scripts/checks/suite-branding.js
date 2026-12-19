@@ -124,7 +124,8 @@ function pageProblems(file, appRoot) {
 }
 
 /* The scripts that may create a <button> themselves: the locale picker (its own control, with its own
-   sheet) and the shared chrome (the header and footer, which exist before any app script runs). Every
+   sheet), the locale settings drawer (its own trigger, added by the 2026-12-19 locale-picker fix) and
+   the shared chrome (the header and footer, which exist before any app script runs). Every
    other script asks App.buttons.create (the shared block scripts/suite/buttons.js), so all the suite's
    buttons carry the class "btn" and take the app's branding from there. */
 const BUTTON_OWNERS = new Set(['locale-picker.js', 'locale-settings.js', 'suite-chrome.js']);

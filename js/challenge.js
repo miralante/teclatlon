@@ -194,7 +194,7 @@
     T.markTarget(ch);
     T.renderHands(finger, null);
     var keyText;
-    if (ch === ' ') keyText = App.i18n.t('keyLabel.space') || ch;
+    if (ch === ' ') keyText = App.i18n.has('keyLabel.space') ? App.i18n.t('keyLabel.space') : ch;
     else if (ch.length === 1 && /[a-zA-Z]/.test(ch)) keyText = ch.toUpperCase();
     else keyText = ch;
     var text;

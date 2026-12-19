@@ -87,13 +87,20 @@
     }
   };
 
+  /* Declared by the app for the shared engine (suite:i18n-core). */
+  var SUPPORTED_LOCALES = ["es", "en"];
+  var LOCALE_TAGS = { es: "es-ES", en: "en-US" };
+  var NATIVE_NAMES = { es: "Español", en: "English" };
   /* suite:i18n-core:begin */
   /* Shared i18n engine: one definition for every suite app (suite:i18n-core).
      Canonical source: apptonomia/scripts/suite/i18n-core.js. The constants above the block
-     (STORAGE_KEY, DEFAULT_LOCALE, TITLE_SUFFIX, DICT) belong to each app. */
+     (STORAGE_KEY, DEFAULT_LOCALE, TITLE_SUFFIX, DICT, SUPPORTED_LOCALES, LOCALE_TAGS,
+     NATIVE_NAMES) belong to each app. */
   /* ---- 1. Resolution: which locale is active. ---- */
-  var SUPPORTED = ["es", "en"];
-  var BCP47 = { es: "es-ES", en: "en-US" };
+  /* The languages are the app's (declared above this block, like DICT): adding one
+     means editing the app, never this shared block. */
+  var SUPPORTED = SUPPORTED_LOCALES;
+  var BCP47 = LOCALE_TAGS;
   /* The browser's languages in its order of preference: the first one we support wins
      (standard §2, decision 5). A reader whose first language is not supported still gets
      a supported one from the next entry. */
@@ -138,7 +145,9 @@
     return detect();
   }
 
-  function setLocale(loc) {
+  /* opts.reload: true always reloads, false never does. Without it, the page reloads
+     only when no onChange hook is registered (the static-page behaviour). */
+  function setLocale(loc, opts) {
     if (SUPPORTED.indexOf(loc) === -1) return;
     try { localStorage.setItem(STORAGE_KEY, loc); } catch (e) { /* ignore */ }
     /* A page that repaints in place registers window.LocalePicker.onChange
@@ -147,8 +156,10 @@
        the preference that was just saved, so the reader would come back to
        the previous language. Static pages without a repaint hook fall back
        to a reload. */
-    if (window.LocalePicker && typeof window.LocalePicker.onChange === 'function') return;
-    window.location.reload();
+    var reload = opts && typeof opts.reload === "boolean"
+      ? opts.reload
+      : !(window.LocalePicker && typeof window.LocalePicker.onChange === 'function');
+    if (reload) window.location.reload();
   }
 
   function addResolver(fn) {
@@ -160,7 +171,6 @@
   }
 
   /* The language's own name ("Español", "English"), for pickers. */
-  var NATIVE_NAMES = { es: "Español", en: "English" };
   function labelOf(loc) {
     return NATIVE_NAMES[loc] || "";
   }
@@ -212,13 +222,49 @@
     return value;
   }
 
-  /* params (optional): replaces each {name} with params.name; a placeholder
-     without a value is left as it is. */
-  function t(key, params) {
+  /* Plural category (one, few, many, other...) of a count in a locale. Intl gives the
+     rule of each language; without Intl only 1 is "one". */
+  var pluralRules = {};
+  function pluralCategory(count, loc) {
+    var n = Number(count);
+    try {
+      if (typeof Intl !== "undefined" && Intl.PluralRules) {
+        if (!pluralRules[loc]) pluralRules[loc] = new Intl.PluralRules(BCP47[loc] || loc);
+        return pluralRules[loc].select(n);
+      }
+    } catch (e) { /* unknown tag: use the simple rule */ }
+    return n === 1 ? "one" : "other";
+  }
+
+  /* True when the key has a value in the active locale or in the default one. */
+  function has(key) {
     var value = lookupRaw(key);
-    if (value === undefined || value === null) {
-      if (window.console && console.warn) console.warn("[i18n] missing key:", key, "(locale=" + locale() + ")");
-      return "";
+    return value !== undefined && value !== null;
+  }
+
+  /* A key missing in both locales returns the key itself, so it is never blank. The
+     consumers that have a built-in label test for that (suite-chrome, feedback). The
+     warning is logged once per key and locale. */
+  var warned = {};
+
+  /* params (optional): replaces each {name} with params.name; a placeholder
+     without a value is left as it is. A plural entry (an object with one, other...
+     forms) is chosen by params.count. */
+  function t(key, params) {
+    if (typeof key !== "string") return "";
+    var loc = locale();
+    var value = lookupRaw(key);
+    if (value && typeof value === "object" && !Array.isArray(value) && params && params.count !== undefined) {
+      var form = pluralCategory(params.count, loc);
+      value = value[form] !== undefined ? value[form] : value.other;
+    }
+    if (value === undefined || value === null || (typeof value === "object" && !Array.isArray(value))) {
+      var id = loc + ":" + key;
+      if (!warned[id] && window.console && console.warn) {
+        warned[id] = true;
+        console.warn("[i18n] missing key:", key, "(locale=" + loc + ")");
+      }
+      return key;
     }
     if (Array.isArray(value)) value = value.join(", ");
     value = String(value);
@@ -284,6 +330,7 @@
     register: register,
     addResolver: addResolver,
     t: t,
+    has: has,
     pick: pick,
     data: data,
     apply: apply,
