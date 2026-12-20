@@ -14,11 +14,27 @@ It states only what is specific to this suite. Everything else is in the reposit
 
 ## Flow
 
-1. Branch from `main` and open a pull request into `main`.
-2. The **Validate** workflow runs on every push and pull request to `main`. It validates and never deploys.
-3. Merge when the validate jobs pass. Only branch protection that requires them stops a red change from merging. It is configured in GitHub; the repository cannot enforce it.
-4. A push to `main` is a production deployment. Cloudflare Workers Builds (the Git connector) publishes it in parallel with CI, whatever CI reports. Get the owner's approval before any push to `main`.
+1. Create a branch from `main` and open a pull request into `main`. Nobody pushes to `main` directly: branch protection refuses it.
+2. The **Validate** workflow runs on every pull request. It validates and never deploys.
+3. Merge when every required Validate check is green. Branch protection enforces it: a pull request is required, and the required checks must pass before the merge is allowed. Each repository's protection is set in GitHub and listed in [Branch protection](#branch-protection). Repository administrators can bypass it; do not use that bypass for a red change.
+4. A merge into `main` is a production deployment. Cloudflare Workers Builds (the Git connector) publishes it right after the merge. Get the owner's approval before merging.
 5. Check the change on the live site: the route or function it touches. If it changed a file in the service worker's `FILES`, confirm `VERSION` was bumped in the same commit.
+
+## Branch protection
+
+Protection on `main` of every repository of the suite requires a pull request and the Validate checks that gate a merge. The checks are the jobs of `validate.yml` that are not informative (see [Gates and shared checks](#gates-and-shared-checks)). Protection is a repository setting in GitHub, not a file, so it is not replicated; this table is its specification. The names are the check names GitHub reports, which are the job names in `validate.yml`. Protection requires no approving review, does not enforce on administrators, and blocks force pushes and deletion of `main`.
+
+| Repository | Required checks |
+|---|---|
+| apptonomia | npm run lint; forbidden-terms scan; secrets scan; new-app template produces a passing app; Playwright UI suite; sw.js VERSION bump check (skipped — portal has no sw.js); Shared suite components and scaffold match canonical sources |
+| calculia | npm run lint; sw.js VERSION bump check; Playwright UI and service-worker smoke; Shared suite components and scaffold match canonical sources |
+| ludia | check; Playwright UI and service-worker smoke; Shared suite components and scaffold match canonical sources |
+| memofun | npm run lint; sw.js VERSION bump check; scan for accidentally committed secrets; Playwright UI and service-worker smoke; Shared suite components and scaffold match canonical sources |
+| okeymoney | npm run lint; sw.js VERSION bump check; Playwright UI and service-worker smoke; Shared suite components and scaffold match canonical sources |
+| routime | npm run lint; sw.js VERSION bump check; secrets scan; Playwright UI and service-worker smoke; Shared suite components and scaffold match canonical sources |
+| teclatlon | npm run lint; sw.js VERSION bump check; Playwright UI tests; Shared suite components and scaffold match canonical sources |
+
+Informative jobs are not listed: memofun's i18n smoke and routime's i18n smoke (both `continue-on-error`).
 
 ## Gates and shared checks
 
