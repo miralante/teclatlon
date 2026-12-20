@@ -358,16 +358,14 @@ line) is still shown on every completion: the stars so far and the next goal.
 
 ### 2.5 Computer-only gate and pre-paint i18n bootstrap
 
-The `<head>` of `index.html` loads `assets/js/gate.js`, a small external
-script with no dependencies and synchronous (external so the CSP can keep
+The `<head>` of `index.html` loads `assets/js/prepaint.js` (locale) and `assets/js/gate.js`, small external
+scripts with no dependencies and synchronous (external so the CSP can keep
 `script-src 'self'`). It runs **before the first paint** and does two things:
 
-1. **Picks the UI language** from `navigator.languages` (first 2-letter
-   prefix in `SUPPORTED = ['es', 'en']`, fallback `es`) and applies it
-   to `document.documentElement.lang` so it matches the `<title>` that
-   `App.i18n.apply()` will later fill in. The same logic lives in
-   `assets/js/i18n.js#detect()` — if you add a supported locale,
-   update both spots.
+1. **Picks the UI language** in `assets/js/prepaint.js`, which loads first
+   (`?lang=`, then the stored choice, then the browser languages, then `en`)
+   and sets `document.documentElement.lang` before the first paint. The
+   `data-locales` attribute of its `<script>` tag lists the supported locales.
 2. **Detects mobile/tablet** by combining UA
    (`mobile|tablet|android|…`), `pointer: coarse`, `maxTouchPoints` and
    `matchMedia('(max-width: 900px)')`. If it triggers, it sets

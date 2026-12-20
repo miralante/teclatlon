@@ -373,17 +373,15 @@ mostrando en cada finalización: las estrellas que hay y la siguiente meta.
 
 ### 2.5 Gate "solo ordenador" y bootstrap pre-paint de i18n
 
-El `<head>` de `index.html` carga `assets/js/gate.js`, un script externo
-pequeño, sin dependencias y síncrono (externo para que la CSP pueda
+El `<head>` de `index.html` carga `assets/js/prepaint.js` (idioma) y `assets/js/gate.js`, dos scripts externos
+pequeños, sin dependencias y síncronos (externos para que la CSP pueda
 mantener `script-src 'self'`). Se ejecuta **antes del primer paint** y
 hace dos cosas:
 
-1. **Elige el idioma de la interfaz** desde `navigator.languages`
-   (primer prefijo de 2 letras que esté en `SUPPORTED = ['es', 'en']`,
-   con `es` como fallback) y lo aplica a `document.documentElement.lang`
-   para que coincida con el `<title>` que rellenará `App.i18n.apply()`.
-   La misma lógica vive en `assets/js/i18n.js#detect()` — si añades un
-   idioma soportado, actualiza ambos sitios.
+1. **Elige el idioma de la interfaz** en `assets/js/prepaint.js`, que carga primero
+   (`?lang=`, después la elección guardada, después los idiomas del navegador
+   y, por último, `en`) y fija `document.documentElement.lang` antes del primer
+   pintado. El atributo `data-locales` de su etiqueta `<script>` lista los idiomas soportados.
 2. **Detecta móvil/tablet** combinando UA (`mobile|tablet|android|…`),
    `pointer: coarse`, `maxTouchPoints` y `matchMedia('(max-width: 900px)')`.
    Si dispara, pone `data-app-blocked="mobile"` en `<html>` y cambia el

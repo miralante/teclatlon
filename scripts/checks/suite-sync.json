@@ -2,6 +2,18 @@
   "note": "Written by apptonomia/scripts/suite/write-suite-manifest.js from the canonical sources. Do not edit.",
   "copies": [
     {
+      "file": ".githooks/pre-commit",
+      "block": null,
+      "canonical": "git-hooks/pre-commit",
+      "sha256": "3299b1ba8684a30ee3d2b25104c8b9993f8329b8baa18903374e1692dd07f10a"
+    },
+    {
+      "file": ".githooks/pre-push",
+      "block": null,
+      "canonical": "git-hooks/pre-push",
+      "sha256": "3bb773875243f33f584bb95df5dac170e77e071c7c14eb6a85b87e932693dfb3"
+    },
+    {
       "file": "assets/css/components.css",
       "block": "reward-screen",
       "canonical": "reward-screen.css",
@@ -90,6 +102,36 @@
       "block": null,
       "canonical": "check-suite-css.js",
       "sha256": "f629a46a14e3c19077e497909a7315b88decd0c00d08fd890a7ddb173504bb7f"
+    },
+    {
+      "file": "scripts/checks/check-suite-docs.js",
+      "block": null,
+      "canonical": "check-suite-docs.js",
+      "sha256": "3a314ef3105dd1dca9838d0275c0675c192b8019e21348b81173db9ab409999f"
+    },
+    {
+      "file": "scripts/checks/check-suite-sync.js",
+      "block": null,
+      "canonical": "check-suite-sync.js",
+      "sha256": "f6245709c515aab5f730c6e7d05d94ddfaa6e1ce3075c23b480dae38636a4366"
+    },
+    {
+      "file": "scripts/checks/check-version-bump.js",
+      "block": null,
+      "canonical": "check-version-bump.js",
+      "sha256": "0a4b6f4d36489c223e3ff016d90ff1f248c3adc8b3ef31a586d948404ee93baa"
+    },
+    {
+      "file": "scripts/checks/i18n.js",
+      "block": null,
+      "canonical": "check-i18n.js",
+      "sha256": "bb87d2992c9f24cdcf0648ac4ea36b7eb71b6e7767351e965412f4296d478e8d"
+    },
+    {
+      "file": "scripts/checks/suite-branding.js",
+      "block": null,
+      "canonical": "suite-branding.js",
+      "sha256": "fe206aa01ed7d55abe33ebd8afcdc5013a45039a0bf98eb395c84fa3eed64d2f"
     }
   ]
 }

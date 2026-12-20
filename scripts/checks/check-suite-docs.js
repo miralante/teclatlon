@@ -12,11 +12,12 @@
 //   - README.md and README.es.md: their shared sections must match the template (readme-sections.js).
 //   - CLAUDE.md: its shared sections must match the template (claude-sections.js).
 //   - SECURITY.md and SECURITY.es.md: each must equal the suite template rendered with the app's values (security-md.js).
+//   - CI-CD.app.md: must equal the suite template rendered with the app's values (ci-cd-app-md.js).
 // Project text outside those shared sections (audience, role descriptions, addenda) is app-owned.
 //
 // Modification lock (app layout only): scripts/checks/suite-docs.lock.json records the sha256 of each whole-file
-// document, of CLAUDE.md and the README files, and of the app's engine files (sinonimia: js/i18n.js and
-// js/bootstrap-i18n.js) as reviewed (written by apptonomia/scripts/suite/lock-suite-docs.js --lock). The check fails
+// document, of CLAUDE.md and the README files, and of the app's engine files (sinonimia: js/i18n.js)
+// as reviewed (written by apptonomia/scripts/suite/lock-suite-docs.js --lock). The check fails
 // when a file no longer matches its lock, and it needs no canon for that, so a lone clone is still protected. The
 // engine entries are checked because they are in the lock; a dropped entry is caught by lint:suite in apptonomia.
 // After an intended change, run --lock again. The full list of the suite's locks, and how to change a locked
@@ -133,6 +134,7 @@ function main() {
       checkSections('readme-sections.js', t.dir, t.id, problems);
       checkSections('claude-sections.js', t.dir, t.id, problems);
       checkSections('security-md.js', t.dir, t.id, problems);
+      checkSections('ci-cd-app-md.js', t.dir, t.id, problems);
     }
     if (!IN_SUITE) checkLock(t.dir, t.id, problems);
   }
@@ -141,7 +143,7 @@ function main() {
     console.error(`suite docs: ${problems.length} protected document problem(s):`);
     for (const problem of problems) console.error(`  - ${problem}`);
     console.error('Fix the shared sections from apptonomia/doc/templates/ (the readme/claude scripts with --apply where they can),');
-    console.error('render the SECURITY files again (security-md.js --apply), and copy the whole-file documents again from apptonomia: roles.md and the code of conduct (sync-whole-files.js), CI-CD.md (sync-ci-cd-doc.js --apply).');
+    console.error('render the SECURITY files again (security-md.js --apply), render CI-CD.app.md (ci-cd-app-md.js --apply), and copy the whole-file documents again from apptonomia: roles.md and the code of conduct (sync-whole-files.js), CI-CD.md (sync-ci-cd-doc.js --apply).');
     console.error('Do not edit the shared parts by hand.');
     process.exitCode = 1;
     return;
@@ -150,7 +152,7 @@ function main() {
     console.log('OK: protected documents match their modification lock (canon not reachable: template comparison not run)');
     return;
   }
-  console.log('OK: protected documents match the template (whole files: roles, CI-CD, code of conduct; shared sections: README, CLAUDE.md; rendered: SECURITY)');
+  console.log('OK: protected documents match the template (whole files: roles, CI-CD, code of conduct; shared sections: README, CLAUDE.md; rendered: SECURITY, CI-CD.app.md)');
 }
 
 main();

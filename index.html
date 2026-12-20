@@ -169,6 +169,11 @@
        size attributes) lands before the stylesheet cascade evaluates
        and before the first paint — no flash of the app on phones.
        See assets/js/gate.js for the detection logic. -->
+  <!-- Locale: assets/js/prepaint.js (suite standard) sets <html lang> before the first paint. -->
+  <script src="assets/js/prepaint.js"
+    data-storage-key="teclatlon:locale"
+    data-locales="es,en"
+    data-default="en"></script>
   <script src="assets/js/gate.js"></script>
   <link rel="manifest" href="./manifest.json">
 </head>

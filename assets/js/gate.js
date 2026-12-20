@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Teclatlon — pre-paint bootstrap (device gate + locale + accessibility).
+   Teclatlon — pre-paint bootstrap (device gate + accessibility). The locale
+   (<html lang>) is set by assets/js/prepaint.js, which loads first.
    Lives in an external file so the CSP can keep `script-src 'self'`
    without 'unsafe-inline'. Loaded synchronously in <head>, before the
    stylesheet cascade, so the gate verdict is on the page before the
@@ -7,26 +8,6 @@
    loaded yet at this point).
    ========================================================================== */
 (function () {
-  var SUPPORTED = ['es', 'en'];
-  var DEFAULT_LOCALE = 'en';
-
-  function detectLocale() {
-    try {
-      /* The browser's languages in order: the first one we support wins (suite
-         standard §2, decision 5). */
-      var list = navigator.languages && navigator.languages.length
-        ? navigator.languages : [navigator.language || ''];
-      for (var i = 0; i < list.length; i++) {
-        var prefix = String(list[i] || '').split(/[-_]/)[0].toLowerCase();
-        if (SUPPORTED.indexOf(prefix) !== -1) return prefix;
-      }
-    } catch (e) { /* ignore */ }
-    return DEFAULT_LOCALE;
-  }
-
-  var lang = detectLocale();
-  document.documentElement.lang = lang;
-
   /* Device gate: Teclatlon is computer-only (see spec.md §2).
      Detection combines UA + coarse pointer + touch capability +
      viewport width + platform hint. iPadOS 13+ and modern iOS
@@ -115,7 +96,7 @@
        it works even before styles.css loads. */
     document.documentElement.setAttribute('data-app-blocked', 'mobile');
     /* Override the <title> so the browser tab reads the gate too. */
-    document.title = lang === 'en' ? 'Computer only — Teclatlon' : 'Solo en el ordenador — Teclatlon';
+    document.title = document.documentElement.lang === 'en' ? 'Computer only — Teclatlon' : 'Solo en el ordenador — Teclatlon';
   }
 
   /* Apply saved accessibility settings before the first paint, the
