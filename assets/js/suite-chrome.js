@@ -393,15 +393,28 @@
   }
 
   /* The rows follow the screen that is on: the marked one, or (when the page marks
-     none) the screen the bar sat in. The class of a row is only written when it
-     changes, so the observer that calls this does not call itself again. */
+     none) the screen the bar sat in. When the marked screen has a bar of its own, only
+     that bar shows: the other bars belong to hidden screens, and two bars on screen at
+     once would lie one on top of the other. A marked screen with no bar of its own (the
+     test that paints the learning screen's bar) shows the rows as before. The class of a
+     row is only written when it changes, so the observer that calls this does not call
+     itself again. */
   function syncRows() {
     var marked = activeScreen();
     var rows = document.querySelectorAll('.suite-chrome-progress');
+    var owned = false;
+    for (var k = 0; marked && k < rows.length; k++) {
+      if (rows[k]._suiteScreen === marked) owned = true;
+    }
     for (var i = 0; i < rows.length; i++) {
       var row = rows[i];
-      var screen = marked || row._suiteScreen;
-      var show = !!screen && !screen.classList.contains('hidden');
+      var show;
+      if (owned) {
+        show = row._suiteScreen === marked;
+      } else {
+        var screen = marked || row._suiteScreen;
+        show = !!screen && !screen.classList.contains('hidden');
+      }
       if (row.classList.contains('hidden') === !show) continue;
       row.classList.toggle('hidden', !show);
     }
