@@ -14,17 +14,17 @@ It states only what is specific to this suite. Everything else is in the reposit
 
 ## Flow
 
-1. Create a branch from `main` and open a pull request into `main`. Nobody pushes to `main` directly: branch protection refuses it.
-2. The **Validate** workflow runs on every pull request. It validates and never deploys.
-3. Merge when every required Validate check is green. Branch protection enforces it: a pull request is required, and the required checks must pass before the merge is allowed. Each repository's protection is set in GitHub and listed in [Branch protection](#branch-protection). Repository administrators can bypass it; do not use that bypass for a red change.
-4. A merge into `main` is a production deployment. Cloudflare Workers Builds (the Git connector) publishes it right after the merge. Get the owner's approval before merging.
+1. There are no pull requests. Changes integrate directly into `main`. When several agents or sessions work on the same repository, each works in its own git worktree on a short-lived branch cut from the latest `main`.
+2. Before integrating, run the validate command of the repository (its `npm run lint` and the checks its `CLAUDE.md` lists under §8) on the change. Then fetch `main`, rebase onto it, re-run the checks on the rebased tree, and fast-forward `main`. Never force-push `main`.
+3. The **Validate** workflow runs on every push to `main`. It validates and never deploys. Run the checks locally first: a red Validate on `main` is reported after the change has landed, and it is fixed at once.
+4. A push to `main` is a production deployment. Cloudflare Workers Builds (the Git connector) publishes it right after the push. Get the owner's approval before pushing.
 5. Check the change on the live site: the route or function it touches. If it changed a file in the service worker's `FILES`, confirm `VERSION` was bumped in the same commit.
 
 ## Branch protection
 
-Protection on `main` of every repository of the suite requires a pull request and the Validate checks that gate a merge. The checks are the jobs of `validate.yml` that are not informative (see [Gates and shared checks](#gates-and-shared-checks)). Protection is a repository setting in GitHub, not a file, so it is not replicated; this table is its specification. The names are the check names GitHub reports, which are the job names in `validate.yml`. Protection requires no approving review, does not enforce on administrators, and blocks force pushes and deletion of `main`.
+Protection on `main` of every repository of the suite does not require a pull request: changes are integrated directly into `main`, as the Flow section describes. Protection still blocks force pushes and deletion of `main`. The Validate checks below run on every push to `main`; they cannot stop a push, so the change is validated locally before it is pushed. Protection is a repository setting in GitHub, not a file, so it is not replicated; this table is its specification. The checks are the jobs of `validate.yml` that are not informative (see [Gates and shared checks](#gates-and-shared-checks)). The names are the check names GitHub reports, which are the job names in `validate.yml`. Protection requires no approving review, does not enforce on administrators, and blocks force pushes and deletion of `main`.
 
-| Repository | Required checks |
+| Repository | Checks run on each push to `main` |
 |---|---|
 | apptonomia | npm run lint; forbidden-terms scan; secrets scan; new-app template produces a passing app; Playwright UI suite; sw.js VERSION bump check (skipped — portal has no sw.js); Shared suite components and scaffold match canonical sources |
 | calculia | npm run lint; sw.js VERSION bump check; Playwright UI and service-worker smoke; Shared suite components and scaffold match canonical sources |
@@ -42,7 +42,7 @@ The gates are the jobs of `validate.yml`; that file is the list. Run them locall
 
 Some gates are suite checks whose files are replicated from apptonomia: the version-bump check, the protected documents, the shared components. A failing shared check means either the project broke a rule or a shared copy was edited by hand. Fix the project, or fix the canon and replicate it. Never edit a shared copy to make it pass.
 
-Jobs marked informative, and `smoke-prod.yml`, do not block a merge.
+Jobs marked informative, and `smoke-prod.yml`, do not fail the Validate workflow.
 
 ## Production smoke
 
