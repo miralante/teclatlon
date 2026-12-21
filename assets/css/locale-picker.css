@@ -271,9 +271,9 @@
 .locale-settings-check input { width: 24px; height: 24px; accent-color: var(--lp-accent, var(--accent, #1B6CA8)); }
 .locale-settings-help { margin: 0; color: var(--color-text-soft, #4A4A68); font-size: 0.9em; }
 
-html[data-a11y-text="small"] { --text-scale: 0.9; --escala-texto: 0.9; }
-html[data-a11y-text="normal"] { --text-scale: 1; --escala-texto: 1; }
-html[data-a11y-text="large"] { --text-scale: 1.15; --escala-texto: 1.15; }
+html[data-a11y-text="small"] { --text-scale: 0.9; }
+html[data-a11y-text="normal"] { --text-scale: 1; }
+html[data-a11y-text="large"] { --text-scale: 1.15; }
 html[data-a11y-contrast="high"] {
   --color-bg: #FFFFFF;
   --color-surface: #FFFFFF;

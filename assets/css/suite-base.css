@@ -76,7 +76,7 @@
 /* The suite button: ONE definition for every app. Its geometry (size, padding, border, text) is
    the suite's and no app's tokens change it. Its paint is the app's branding: the background and
    the ink come from --accent and --color-on-accent, which each app sets in brand.css. The text
-   follows the reader's text-size preference through --escala-texto (1 when an app has none).
+   follows the reader's text-size preference through --text-scale (1 when an app has none).
    An app keeps its states (hover, focus, disabled) and its variants (.btn-secondary, .btn--*)
    in its own stylesheet. */
 .btn {
@@ -93,7 +93,7 @@
   background: var(--accent);
   color: var(--color-on-accent);
   font: inherit;
-  font-size: calc(18px * var(--escala-texto, 1));
+  font-size: calc(18px * var(--text-scale, 1));
   font-weight: 700;
   line-height: normal;
   text-decoration: none;

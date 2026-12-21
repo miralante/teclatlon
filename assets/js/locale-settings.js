@@ -148,14 +148,12 @@
         html.style.setProperty('--text-base', (baseTextBaseSize * scale) + 'px');
       }
       html.style.setProperty('--text-scale', scale);
-      html.style.setProperty('--escala-texto', scale);
     } else if (TEXT_BASE_TOKEN) {
       /* Sin elección explícita los tokens vuelven a la hoja: si se
          quedaron fijados en <html> el "Normal" ya no significaría lo
          mismo que el tamaño de la hoja de estilos. */
       html.style.removeProperty('--text-base');
       html.style.removeProperty('--text-scale');
-      html.style.removeProperty('--escala-texto');
     }
     applyTheme();
   }
