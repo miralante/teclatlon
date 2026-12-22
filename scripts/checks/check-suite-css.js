@@ -35,7 +35,10 @@ const BRAND = 'assets/css/brand.css';
 const BRAND_SLOTS = new Set(['--accent', '--accent-soft', '--accent-2', '--accent-2-soft', '--color-on-accent']);
 const TEMPLATE_BLOCKS = ['answer-round', 'celebrate', 'carousel', 'recall-card'];
 const SUITE_APPS = ['calculia', 'memofun', 'routime', 'teclatlon', 'okeymoney', 'ludia', 'sinonimia'];
-const SKIP_DIRS = new Set(['node_modules', '.git', '.claude', '.wrangler', 'graphify-out', 'graphify-out-meta']);
+// Generated output (Playwright's test-results and report) is not part of the app; a nested git checkout
+// (a worktree or clone, which has a .git entry) is another checkout and is skipped in walk().
+const SKIP_DIRS = new Set(['node_modules', '.git', '.claude', '.wrangler', 'graphify-out', 'graphify-out-meta',
+  'test-results', 'playwright-report']);
 
 const failures = [];
 const fail = (msg) => failures.push(msg);
@@ -46,7 +49,7 @@ function walk(dir, ext, out, root) {
   for (const e of entries) {
     const full = path.join(dir, e.name);
     if (e.isDirectory()) {
-      if (!SKIP_DIRS.has(e.name)) walk(full, ext, out, root);
+      if (!SKIP_DIRS.has(e.name) && !fs.existsSync(path.join(full, '.git'))) walk(full, ext, out, root);
     } else if (e.name.endsWith(ext)) {
       out.push(path.relative(root, full).split(path.sep).join('/'));
     }

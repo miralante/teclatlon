@@ -70,13 +70,16 @@ const EXEMPT = {
   },
 };
 
-/* Every file of the app whose name passes `keep`, skipping the folders in SKIP_DIRS. */
+/* Every file of the app whose name passes `keep`, skipping the folders in SKIP_DIRS and any
+   nested git checkout (a worktree or clone has a .git entry: another checkout, not this app). */
 function appFiles(dir, keep, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     if (SKIP_DIRS.has(entry.name)) continue;
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) appFiles(full, keep, out);
-    else if (keep(entry.name)) out.push(full);
+    if (entry.isDirectory()) {
+      if (fs.existsSync(path.join(full, '.git'))) continue;
+      appFiles(full, keep, out);
+    } else if (keep(entry.name)) out.push(full);
   }
   return out;
 }

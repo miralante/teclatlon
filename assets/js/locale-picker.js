@@ -5,7 +5,7 @@
      <div id="locale-picker"></div>
      <script src="assets/js/locale-picker.js" defer></script>
 
-   El script se autobusca los archivos `js/strings.*.js` o
+   El script se autobusca los archivos `assets/js/strings.*.js` o
    `assets/js/strings.*.js` del directorio actual (cualquier ruta
    relativa donde estén las traducciones), descubre los idiomas
    disponibles y construye el dropdown dinámicamente.
@@ -69,7 +69,7 @@
   window.LocalePicker = window.LocalePicker || {};
   var cfg = window.LocalePickerConfig || {};
   var STORAGE_KEY = cfg.storageKey || 'apptonomia:locale';
-  var STRINGS_PATH = cfg.path !== undefined ? cfg.path : 'js/strings';
+  var STRINGS_PATH = cfg.path !== undefined ? cfg.path : 'assets/js/strings';
   var LOCALE_LABELS = cfg.localeLabels || null; // override opcional
   var ON_CHANGE = cfg.onChange || null; // callback custom si no usa App.i18n
   var DEFAULT_LOCALE = cfg.defaultLocale || 'en';
@@ -151,7 +151,7 @@
      Si STRINGS_PATH es null/falsy (modo "skip discovery"), usamos
      directamente NATIVE_LABELS sin hacer ningún fetch. Esto es lo que
      usan apps como sinonimia que guardan sus strings inline en
-     js/i18n.js en vez de un archivo por locale.
+     assets/js/i18n.js en vez de un archivo por locale.
      ============================================================ */
   var COMMON_LOCALES = ['es', 'en'];
   /* The engine's list (App.i18n.SUPPORTED) is the source; this is only the
@@ -318,7 +318,7 @@
 
   /* ============================================================
      Bootstrap: detectar locale actual y construir UI.
-     Orden de detección (el mismo que el motor compartido, js/i18n.js,
+     Orden de detección (el mismo que el motor compartido, assets/js/i18n.js,
      salvo ?lang=, que el motor resuelve antes de llegar aquí):
        1) elección guardada en localStorage
        2) idiomas del navegador (navigator.languages), en orden

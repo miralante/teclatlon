@@ -16,7 +16,7 @@
 // Project text outside those shared sections (audience, role descriptions, addenda) is app-owned.
 //
 // Modification lock (app layout only): scripts/checks/suite-docs.lock.json records the sha256 of each whole-file
-// document, of CLAUDE.md and the README files, and of the app's engine files (sinonimia: js/i18n.js)
+// document, of CLAUDE.md and the README files, and of the app's engine files (sinonimia: assets/js/i18n.js)
 // as reviewed (written by apptonomia/scripts/suite/lock-suite-docs.js --lock). The check fails
 // when a file no longer matches its lock, and it needs no canon for that, so a lone clone is still protected. The
 // engine entries are checked because they are in the lock; a dropped entry is caught by lint:suite in apptonomia.

@@ -15,7 +15,7 @@
    common one.
 
    Common checks:
-     1. js/locale-picker-config.js (or assets/js/) parses and sets
+     1. assets/js/locale-picker-config.js parses and sets
         window.LocalePickerConfig.
      2. Required keys with the right type: storageKey, storagePrefix, path,
         defaultLocale, languageInDrawer.
@@ -82,7 +82,7 @@ const PROFILES = {
 const PROFILE = PROFILES[APP] || {};
 
 /* ---------- locate the picker files ---------- */
-const CONFIG_CANDIDATES = ['js/locale-picker-config.js', 'assets/js/locale-picker-config.js'];
+const CONFIG_CANDIDATES = ['assets/js/locale-picker-config.js'];
 const CSS_CANDIDATES = ['assets/css/locale-picker.css', 'css/locale-picker.css'];
 
 const configPath = CONFIG_CANDIDATES.map((p) => path.join(ROOT, p)).find((f) => fs.existsSync(f));
@@ -267,11 +267,11 @@ common.walk(ROOT, common.skipDirs('tests', 'scripts', 'doc', 'dev', 'celebration
    must match the template. */
 for (const name of SHARED_PICKER_FILES) {
   const copy = path.join(path.dirname(configPath), name);
-  const canon = path.join(TEMPLATE_ROOT, 'js', name);
+  const canon = path.join(TEMPLATE_ROOT, 'assets', 'js', name);
   if (fs.existsSync(canon) && fs.existsSync(copy)) {
     report.checks++;
     if (md5(copy) !== md5(canon)) {
-      fail(`${rel(copy)} differs from the template's copy; copy it from apptonomia/doc/templates/js/`);
+      fail(`${rel(copy)} differs from the template's copy; copy it from apptonomia/doc/templates/assets/js/`);
     }
   }
 }

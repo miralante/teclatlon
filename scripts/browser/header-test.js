@@ -63,7 +63,7 @@ function startServer() {
 /* The key the app stores its language under (its locale-picker-config.js), or null. The test sets it
    to Spanish, so a page opens in the language the cards are read in. */
 function localeStorageKey() {
-  for (const rel of ['assets/js/locale-picker-config.js', 'js/locale-picker-config.js']) {
+  for (const rel of ['assets/js/locale-picker-config.js']) {
     const file = path.join(ROOT, rel);
     if (!fs.existsSync(file)) continue;
     const m = fs.readFileSync(file, 'utf8').match(/storageKey:\s*['"]([^'"]+)['"]/);

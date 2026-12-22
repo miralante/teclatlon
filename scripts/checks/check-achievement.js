@@ -2,7 +2,7 @@
 // scripts/suite/check-achievement.js — the achievement screen carries the short congratulation only.
 //
 // Canonical source. sync-whole-files.js copies it to scripts/checks/check-achievement.js of every
-// app that has the achievement screen (assets/js/feedback.js, js/feedback.js), so each app checks
+// app that has the achievement screen (assets/js/feedback.js, assets/js/feedback.js), so each app checks
 // itself in its own lint with no dependency on apptonomia.
 //
 // The suite standard (the celebrate block, scripts/suite/celebrate.js): App.feedback.celebrate(

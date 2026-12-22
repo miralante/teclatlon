@@ -436,7 +436,7 @@ button.blocked {
    Canonical source: apptonomia/scripts/suite/recall-card.css. Copied byte for byte
    into each app's shared stylesheet by apptonomia/scripts/suite/sync-suite-blocks.js.
    Never edit a copy by hand. The card asks one question; its answer stays hidden until
-   the person reveals it (wiring: js/recall-card.js). */
+   the person reveals it (wiring: assets/js/recall-card.js). */
 .recall-card {
   background: var(--color-surface);
   border: 2px solid var(--color-border);

@@ -59,7 +59,7 @@
       "file": "assets/css/suite-base.css",
       "block": "recall-card",
       "canonical": "recall-card.css",
-      "sha256": "329811cb319d0195cc1f37dcf818e8e2c50c862ad8baa2239bb24de605ff20dc"
+      "sha256": "44bab8b4ca3660b7d73421222f95936c67883af408585387c59d09d4fbda915c"
     },
     {
       "file": "assets/js/feedback.js",
@@ -95,19 +95,19 @@
       "file": "assets/js/suite-chrome.js",
       "block": null,
       "canonical": "suite-chrome.js",
-      "sha256": "4a111b45f1d3ab97940bab09bd029d5631ef09173bce499f4b61913d615dedd1"
+      "sha256": "f57e08fa03e0f7cd4e02f3c93014ddd2c3a25ba80e19ec22eb6432ad1962b54a"
     },
     {
       "file": "scripts/checks/check-suite-css.js",
       "block": null,
       "canonical": "check-suite-css.js",
-      "sha256": "f629a46a14e3c19077e497909a7315b88decd0c00d08fd890a7ddb173504bb7f"
+      "sha256": "ff14cae7e66423b1f784b3eb1b9777540c3f9c7694e6e9c41b73264472240114"
     },
     {
       "file": "scripts/checks/check-suite-docs.js",
       "block": null,
       "canonical": "check-suite-docs.js",
-      "sha256": "3a314ef3105dd1dca9838d0275c0675c192b8019e21348b81173db9ab409999f"
+      "sha256": "f71905c274b87d73d9414d631d7d963470062101916245a5d7f4233fda5afeed"
     },
     {
       "file": "scripts/checks/check-suite-sync.js",

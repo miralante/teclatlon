@@ -1,25 +1,17 @@
-# Canonical CI gate for the Miralante suite — Teclatlon flavour.
+# Canonical CI gate for the Miralante suite. Identical in every sibling:
+# the only per-app value is the repository name, read from
+# github.event.repository.name. Apptonomia keeps its own workflow
+# (the portal has no service worker).
 #
-# Runs the project's structural and i18n checks plus the sw.js
-# VERSION bump gate on every push and PR against main.
-# Deploy is handled by the Cloudflare Git connector reading _headers
-# from the repo root; this workflow does not deploy.
+# Gates, in order:
+#   1. check        — npm run lint (structural, i18n, secrets, suite checks) and lint:markup.
+#   2. cache-bump   — scripts/checks/check-version-bump.js: a changed sw.js-cached file needs a VERSION bump (CLAUDE.md §B.1).
+#   3. ui-smoke     — Playwright specs, locale picker, UI crawler, service-worker and redirect checks.
+#   4. suite-drift  — shared components, CI-CD.md, README and CLAUDE.md sections against the apptonomia template.
 #
-# Structural checks run with plain node and only use stdlib modules
-# (fs, path, vm, child_process). The Playwright UI job installs the
-# dev dependency and Chromium separately.
-#
-# Teclatlon's SW is network-first (cache-fallback), but the
-# bump-VERSION rule still applies: bump on every commit that
-# touches a cached file, otherwise returning offline users won't
-# see the change. See CLAUDE.md §B.1 for the full contract.
-#
-# Job list:
-#   1. check      — runs scripts/checks/check.js (structural + i18n).
-#   2. cache-bump — runs scripts/checks/check-version-bump.js. Fails the
-#                    PR if a sw.js-cached file changed but VERSION
-#                    was not bumped (see CLAUDE.md §B.1).
-#   3. ui         — runs the real-browser Playwright suite.
+# Optional gates run only where the app defines the script (npm run --if-present):
+# test:ingest-eol, test:progress-bars, test:activities, test:offline.
+# Deploy is handled by the Cloudflare Git connector; this workflow does not deploy.
 name: Validate
 
 on:
@@ -31,7 +23,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Only a PR's older run is superseded. Pushes to main each get a finished run.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   check:
@@ -50,13 +43,16 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Run structural and i18n checks
+      - name: Run lint
         env:
           SUITE_CANON_DIR: ${{ runner.temp }}/apptonomia/scripts/suite
         run: npm run lint
 
       - name: Suite header and footer markup
         run: npm run lint:markup
+
+      - name: Optional dictionary EOL gate
+        run: npm run --if-present test:ingest-eol
 
   cache-bump:
     name: sw.js VERSION bump check
@@ -65,6 +61,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          # Full history: the check diffs against the parent of HEAD (or DIFF_BASE).
           fetch-depth: 0
 
       - name: Set up Node.js
@@ -73,56 +70,66 @@ jobs:
           node-version: "20"
 
       - name: Verify VERSION was bumped when a cached file changed
+        # DIFF_BASE follows the contract in scripts/checks/check-version-bump.js.
+        #  1. On a PR, use the PR's base SHA.
+        #  2. On a push, use event.before, except on a first-ever push to a new
+        #     branch (zero SHA), where HEAD~1 is used: a diff against the zero
+        #     SHA would flag every cached file as changed.
         env:
           DIFF_BASE: ${{ github.event.pull_request.base.sha || (github.event.before == '0000000000000000000000000000000000000000' && 'HEAD~1') || github.event.before }}
         run: node scripts/checks/check-version-bump.js
 
-  ui:
-    name: Playwright UI tests
+  ui-smoke:
+    name: Playwright UI and service-worker smoke
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Git LFS objects (sinonimia's pictograms); a no-op where there are none.
+          lfs: true
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
-      - name: Install Playwright
-        # The project's own dependencies, like every other app of the suite:
-        # installing `playwright` apart from `@playwright/test` leaves two
-        # copies of the test API in the tree (Playwright then refuses to run
-        # with "Requiring @playwright/test second time") and the browser that
-        # gets downloaded does not match the one the crawler resolves.
+      - name: Install UI test dependencies
         run: npm install --no-audit --no-fund
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Run real-browser UI suite
+      - name: Run the UI crawler
+        run: npm run test:crawl
+
+      - name: Run Playwright spec suite
         run: npm run test:ui
 
       - name: Run locale picker smoke test
         run: npm run test:picker
 
-      - name: Run the route crawler
-        run: npm run test:crawl
-
-      - name: Run service-worker precache smoke
+      - name: Run service-worker smoke
         run: npm run test:sw
 
       - name: Run service-worker redirect check
         # Serves the project through a server that reproduces Cloudflare's 307
-        # for every "/x.html" URL, then asserts Cache Storage holds no
-        # redirected entry and that navigation works offline. No other job
-        # here can see this: the static servers above serve the file directly,
-        # which is exactly why this defect shipped with every gate green.
+        # for every "/x.html" URL, then asserts Cache Storage holds no redirected
+        # entry and that navigation works offline.
         run: npm run test:sw-redirects
+
+      - name: Run optional UI gates
+        run: |
+          npm run --if-present test:progress-bars
+          npm run --if-present test:activities
+          npm run --if-present test:offline
 
   suite-drift:
     name: Shared suite components and scaffold match canonical sources
     runs-on: ubuntu-latest
+    env:
+      # The repository name is the app id (miralante/<app>).
+      APP: ${{ github.event.repository.name }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -134,13 +141,13 @@ jobs:
           path: .suite-template
 
       - name: Compare all shared suite components with the template
-        run: node .suite-template/scripts/suite/check-drift.js --app . --project teclatlon
+        run: node .suite-template/scripts/suite/check-drift.js --app . --project "$APP"
 
       - name: Check CI-CD.md against the template (sync-ci-cd --check)
-        run: node .suite-template/scripts/suite/sync-ci-cd.js --app . --app-id teclatlon
+        run: node .suite-template/scripts/suite/sync-ci-cd.js --app . --app-id "$APP"
 
       - name: Check the shared README sections against the template
-        run: node .suite-template/scripts/suite/readme-sections.js --check --app . --app-id teclatlon
+        run: node .suite-template/scripts/suite/readme-sections.js --check --app . --app-id "$APP"
 
       - name: Check the shared CLAUDE.md sections against the template
-        run: node .suite-template/scripts/suite/claude-sections.js --check --app . --app-id teclatlon
+        run: node .suite-template/scripts/suite/claude-sections.js --check --app . --app-id "$APP"

@@ -25,11 +25,11 @@ const SKIP_FILE = /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml|check-se
 
 // High-confidence provider formats: a match is a finding on its own.
 const PATTERN_RULES = [
-  { id: 'private-key', re: /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----/ },
+  { id: 'pem-block', re: /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----/ },
   { id: 'aws-access-key', re: /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/ },
   { id: 'github-token', re: /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{70,})\b/ },
   { id: 'slack-token', re: /\bxox[abprs]-[A-Za-z0-9-]{10,}\b/ },
-  { id: 'google-api-key', re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
+  { id: 'google-aiza', re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
   { id: 'stripe-live-key', re: /\b(?:sk|rk)_live_[0-9A-Za-z]{24,}\b/ },
   // scheme://user:password@host with a real-looking password (not a placeholder).
   { id: 'url-credentials', re: /\b[a-z][a-z0-9+.-]*:\/\/[^\s:/@'"`]+:([^\s@'"`/]{6,})@[^\s'"`]+/i, group: 1 },
@@ -75,7 +75,7 @@ function scanLine(line) {
     const value = rule.group ? m[rule.group] : m[0];
     // A placeholder password (e.g. "<password>", "changeme") is not a leak; the host may say "example".
     if (rule.id === 'url-credentials' && PLACEHOLDER_RE.test(value)) continue;
-    hits.push({ rule: rule.id, value: rule.id === 'private-key' ? 'PEM' : value });
+    hits.push({ rule: rule.id, value: rule.id === 'pem-block' ? 'PEM' : value });
   }
   const a = ASSIGNMENT_RE.exec(line);
   if (a && looksRandom(a[2])) hits.push({ rule: 'secret-assignment:' + a[1], value: a[2] });

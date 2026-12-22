@@ -22,19 +22,7 @@ It states only what is specific to this suite. Everything else is in the reposit
 
 ## Branch protection
 
-Protection on `main` of every repository of the suite does not require a pull request: changes are integrated directly into `main`, as the Flow section describes. Protection still blocks force pushes and deletion of `main`. The Validate checks below run on every push to `main`; they cannot stop a push, so the change is validated locally before it is pushed. Protection is a repository setting in GitHub, not a file, so it is not replicated; this table is its specification. The checks are the jobs of `validate.yml` that are not informative (see [Gates and shared checks](#gates-and-shared-checks)). The names are the check names GitHub reports, which are the job names in `validate.yml`. Protection requires no approving review, does not enforce on administrators, and blocks force pushes and deletion of `main`.
-
-| Repository | Checks run on each push to `main` |
-|---|---|
-| apptonomia | npm run lint; forbidden-terms scan; secrets scan; new-app template produces a passing app; Playwright UI suite; sw.js VERSION bump check (skipped — portal has no sw.js); Shared suite components and scaffold match canonical sources |
-| calculia | npm run lint; sw.js VERSION bump check; Playwright UI and service-worker smoke; Shared suite components and scaffold match canonical sources |
-| ludia | check; Playwright UI and service-worker smoke; Shared suite components and scaffold match canonical sources |
-| memofun | npm run lint; sw.js VERSION bump check; scan for accidentally committed secrets; Playwright UI and service-worker smoke; Shared suite components and scaffold match canonical sources |
-| okeymoney | npm run lint; sw.js VERSION bump check; Playwright UI and service-worker smoke; Shared suite components and scaffold match canonical sources |
-| routime | npm run lint; sw.js VERSION bump check; secrets scan; Playwright UI and service-worker smoke; Shared suite components and scaffold match canonical sources |
-| teclatlon | npm run lint; sw.js VERSION bump check; Playwright UI tests; Shared suite components and scaffold match canonical sources |
-
-Informative jobs are not listed: memofun's i18n smoke and routime's i18n smoke (both `continue-on-error`).
+Every sibling's `.github/workflows/validate.yml` is identical, so the Validate checks run the same way on every push to `main`: lint (secrets included), the sw.js VERSION bump, the Playwright UI and service-worker smoke, and suite drift. Apptonomia keeps its own workflow, because the portal has no service worker. Protection is a GitHub setting, not a file, so it is not replicated: it requires no pull request and no approving review, does not enforce on administrators, and blocks force pushes and deletion of `main`. The Validate checks cannot stop a push, so the change is validated locally before it is pushed.
 
 ## Gates and shared checks
 
@@ -42,7 +30,7 @@ The gates are the jobs of `validate.yml`; that file is the list. Run them locall
 
 Some gates are suite checks whose files are replicated from apptonomia: the version-bump check, the protected documents, the shared components. A failing shared check means either the project broke a rule or a shared copy was edited by hand. Fix the project, or fix the canon and replicate it. Never edit a shared copy to make it pass.
 
-Jobs marked informative, and `smoke-prod.yml`, do not fail the Validate workflow.
+`smoke-prod.yml` does not fail the Validate workflow.
 
 ## Production smoke
 
@@ -75,7 +63,7 @@ The apps need no runtime environment variables and no secrets in the repository.
 - Canon: `apptonomia/CI-CD.md`. Copies: the same file at the root of each sibling repository, and `apptonomia/doc/templates/CI-CD.md`, the scaffold for new apps.
 - Replicate from apptonomia: `node scripts/suite/sync-ci-cd-doc.js` reports drift and changes nothing; add `--apply` to copy the canon; `--only <app>` limits the run. Then commit each repository's copy with that repository's own change.
 - Check in each app: `npm run lint` runs `scripts/checks/check-suite-docs.js`, which fails unless the app's `CI-CD.md` equals the canon. In CI the canon is cloned from apptonomia.
-- Modification lock: each app's `scripts/checks/suite-docs.lock.json` records the sha256 of `CI-CD.md`, the roles documents, `CLAUDE.md`, the README files, the contributing guides and the code of conduct. The app's check fails when a document no longer matches its lock, even without the canon. `CLAUDE.md`, the README files and the contributing guides are locked by hash only, because the app owns their content. The code of conduct (`CODE_OF_CONDUCT.md`, `CODE_OF_CONDUCT.es.md`) is compared with the canon as well, and replicated by `sync-whole-files.js`. An app's engine files are locked the same way: sinonimia's are `js/i18n.js` and `js/bootstrap-i18n.js`.
+- Modification lock: each app's `scripts/checks/suite-docs.lock.json` records the sha256 of `CI-CD.md`, the roles documents, `CLAUDE.md`, the README files, the contributing guides and the code of conduct. The app's check fails when a document no longer matches its lock, even without the canon. `CLAUDE.md`, the README files and the contributing guides are locked by hash only, because the app owns their content. The code of conduct (`CODE_OF_CONDUCT.md`, `CODE_OF_CONDUCT.es.md`) is compared with the canon as well, and replicated by `sync-whole-files.js`. An app's engine files are locked the same way: sinonimia's is `assets/js/i18n.js`.
 - Where the locks are controlled, and the full list of them: the header of `apptonomia/scripts/suite/lock-suite-docs.js` (it also covers the i18n guide lock, checked by `npm run lint:i18n-doc`).
 - Change flow for this document: edit the canon, run `node scripts/suite/sync-ci-cd-doc.js --apply`, then `node scripts/suite/lock-suite-docs.js --lock` in apptonomia, and commit each repository's `CI-CD.md` and its lock together. After an intended change to an app's `CLAUDE.md` or README, relock that app with `--only <app>`. Never edit a copy or its lock by hand.
 - Check all repositories at once: `npm run lint:suite` in apptonomia.
