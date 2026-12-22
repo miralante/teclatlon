@@ -320,4 +320,7 @@
   T.goName = goName;
   T.goTemplates = goTemplates;
   T.renderMenu = renderMenu;
+  T.renderLessons = renderLessons;
+  T.renderTemplates = renderTemplates;
+  T.renderNotebook = renderNotebook;
 })(window.Teclatlon);
