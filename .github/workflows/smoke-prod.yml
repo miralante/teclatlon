@@ -13,9 +13,14 @@ on:
     - cron: '17 */6 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   smoke:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,3 +34,27 @@ jobs:
         env:
           PROD_URL: ${{ vars.PRODUCTION_URL || 'https://teclatlon.apptonomia.uk' }}
         run: node scripts/checks/smoke-prod.js
+
+      # A failed run opens one issue, or comments on the open one; the next passing run closes it.
+      - name: Open or update the failure issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          number=$(gh issue list --state open --search 'in:title "Production smoke failed"' --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body "Still failing: $RUN_URL"
+          else
+            gh issue create --title "Production smoke failed" --body "The production smoke test failed: $RUN_URL"
+          fi
+
+      - name: Close the failure issue when the site passes
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          for number in $(gh issue list --state open --search 'in:title "Production smoke failed"' --json number --jq '.[].number'); do
+            gh issue close "$number" --comment "Production smoke passed again: $RUN_URL"
+          done

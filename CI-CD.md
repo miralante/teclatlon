@@ -14,11 +14,11 @@ It states only what is specific to this suite. Everything else is in the reposit
 
 ## Flow
 
-1. There are no pull requests. Changes integrate directly into `main`. When several agents or sessions work on the same repository, each works in its own git worktree on a short-lived branch cut from the latest `main`.
-2. Before integrating, run the validate command of the repository (its `npm run lint` and the checks its `CLAUDE.md` lists under §8) on the change. Then fetch `main`, rebase onto it, re-run the checks on the rebased tree, and fast-forward `main`. Never force-push `main`.
-3. The **Validate** workflow runs on every push to `main`. It validates and never deploys. Run the checks locally first: a red Validate on `main` is reported after the change has landed, and it is fixed at once.
-4. A push to `main` is a production deployment. Cloudflare Workers Builds (the Git connector) publishes it right after the push. Get the owner's approval before pushing.
-5. Check the change on the live site: the route or function it touches. If it changed a file in the service worker's `FILES`, confirm `VERSION` was bumped in the same commit.
+1. Changes integrate directly into `main`; there are no pull requests. Parallel work happens in separate git worktrees on short-lived branches cut from the latest `main`.
+2. Before integrating, run the Validate jobs locally (the commands in `validate.yml`). Then fetch `main`, rebase onto it, re-run them on the rebased tree, and fast-forward `main`. Never force-push `main`.
+3. A push to `main` is a production deployment: Workers Builds publishes it right after the push, whether or not Validate passes. Get the owner's approval before each push.
+4. The Validate workflow runs after every push to `main` and never deploys. A red run means a gate was missed locally: fix it at once.
+5. When Workers Builds finishes, check the change on the live site (the route or function it touches). If it changed a file in the service worker's `FILES`, confirm `VERSION` was bumped in the same commit. If the live site is broken, roll back first (see "Deploy and rollback"), then fix forward.
 
 ## Branch protection
 
@@ -34,11 +34,13 @@ Some gates are suite checks whose files are replicated from apptonomia: the vers
 
 ## Production smoke
 
-`smoke-prod.yml` checks the published site every six hours and can be started by hand (Actions, "Smoke test (production)"). It reads the repository variable `PRODUCTION_URL` when set, and otherwise the live URL. It reports; it does not gate.
+`smoke-prod.yml` checks the published site every six hours (17 minutes past the hour) and can be started by hand (Actions, "Smoke test (production)"). It reads the repository variable `PRODUCTION_URL` when set, and otherwise the live URL. It does not gate. A network error or a 5xx answer is retried twice, ten seconds apart, before it counts as a failure.
+
+A failed run opens an issue titled "Production smoke failed", or comments on the one already open; the next passing run closes it. That issue is the signal: check the repository's issues after a failure, and fix or re-run the workflow.
 
 ## Deploy and rollback
 
-- Workers Builds runs with an empty build command and the deploy command `npx wrangler deploy`. Never run `wrangler deploy` or `wrangler pages deploy` by hand. No Cloudflare API token, `wrangler login` or GitHub deploy secret is needed.
+- Deployment is handled automatically by Workers Builds; no manual steps or secrets required. Never run `wrangler deploy` by hand.
 - The project is a Worker with static assets: `wrangler.toml` sets `[assets]` and has no `main` script. Do not convert it to classic Pages.
 - Rollback: Cloudflare, Workers & Pages, the Worker, Deployments. Retry or roll back to the last good version. Then fix forward in a new commit, bumping `VERSION` if the app has a service worker.
 - Rebuild without a commit: Workers & Pages, the Worker, Create deployment.
