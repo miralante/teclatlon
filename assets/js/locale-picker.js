@@ -14,7 +14,8 @@
    - Si la app expone `App.i18n.locale()` / `App.i18n.register(table, locale)`,
      el componente re-aplica las traducciones al cambiar (igual que el
      switcher de 2 botones que tenía cada app).
-   - Si no, la app registra `window.LocalePicker.onChange(locale,
+   - Para repintar en la misma pagina, la app registra `window.LocalePicker.repaint(fn)`; sin registro, el idioma recarga la pagina.
+   - (Antiguo) window.LocalePicker.onChange(locale,
      nativeName, prev)`. Se llama SIEMPRE, tenga o no `App.i18n`:
      hay páginas cuyo contenido no son tablas sino pares de bloques
      `[data-lang-block]` que se muestran u ocultan moviendo un
@@ -124,6 +125,33 @@
     script.onerror = done; /* sin el cajón, el idioma sigue funcionando */
     document.head.appendChild(script);
   }
+
+  /* Repintado en la misma pagina (estandar i18n, seccion de repintado). La pagina
+     registra sus funciones con window.LocalePicker.repaint(fn). La primera registrada
+     instala window.LocalePicker.onChange, asi que el motor ya no recarga. Al cambiar
+     de idioma: <html lang>, App.i18n.apply() si existe, ?lang de la URL si la hay,
+     cada funcion registrada, y el cierre del cajon de ajustes (la recarga de antes
+     lo cerraba). Registrar dentro de DOMContentLoaded: los scripts diferidos se
+     ejecutan antes de ese evento, en cualquier orden. */
+  var repaints = [];
+  function repaintInPlace(locale) {
+    document.documentElement.lang = locale;
+    if (window.App && App.i18n && typeof App.i18n.apply === 'function') App.i18n.apply();
+    try {
+      var url = new URL(window.location.href);
+      if (url.searchParams.has('lang')) {
+        url.searchParams.set('lang', locale);
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      }
+    } catch (e) { /* una URL rara conserva su parametro */ }
+    for (var i = 0; i < repaints.length; i++) repaints[i](locale);
+    if (settingsApi && typeof settingsApi.close === 'function') settingsApi.close();
+  }
+  window.LocalePicker = window.LocalePicker || {};
+  window.LocalePicker.repaint = function (fn) {
+    repaints.push(fn);
+    window.LocalePicker.onChange = repaintInPlace;
+  };
 
   function buildSettingsDrawer() {
     if (!window.LocalePickerSettings) return;

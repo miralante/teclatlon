@@ -233,6 +233,8 @@
     }
   }
 
+  var drawerRefs = null;
+
   function closeSettings(trigger, backdrop, drawer) {
     backdrop.classList.remove('is-open');
     drawer.classList.remove('is-open');
@@ -503,10 +505,12 @@
       }
       closeSettings(trigger, backdrop, drawer);
     });
+    drawerRefs = { trigger: trigger, backdrop: backdrop, drawer: drawer };
     settingsState._refresh = function () { renderSettings(drawer); };
   }
     return {
       build: buildSettings,
+      close: function () { if (drawerRefs) closeSettings(drawerRefs.trigger, drawerRefs.backdrop, drawerRefs.drawer); },
       refresh: function () {
         if (settingsState && typeof settingsState._refresh === 'function') settingsState._refresh();
       }

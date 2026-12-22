@@ -251,13 +251,17 @@
 
   window.addEventListener('hashchange', routeHash);
 
-  /* Language change without a reload (assets/js/locale-repaint.js): redraw the screen in view
-     from the same state. A game in progress keeps its keys and its text. */
+  /* Language change without a reload (repaint standard): redraw the screen in view from the same
+     state. A game in progress keeps its keys and its text. Registered after DOMContentLoaded: the
+     picker is deferred. */
   function visible(id) { var el = document.getElementById(id); return !!el && !el.classList.contains('hidden'); }
-  window.LocalePicker.repaint.push(function () {
-    if (visible('screenMenu')) T.renderMenu();
-    if (visible('screenLessons')) T.renderLessons();
-    if (visible('screenTemplates')) T.renderTemplates();
-    if (visible('screenNotebook')) T.renderNotebook();
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!window.LocalePicker || typeof window.LocalePicker.repaint !== 'function') return;
+    window.LocalePicker.repaint(function () {
+      if (visible('screenMenu')) T.renderMenu();
+      if (visible('screenLessons')) T.renderLessons();
+      if (visible('screenTemplates')) T.renderTemplates();
+      if (visible('screenNotebook')) T.renderNotebook();
+    });
   });
 })(window.Teclatlon);
