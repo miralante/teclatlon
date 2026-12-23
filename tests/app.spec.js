@@ -89,6 +89,18 @@ async function dismissCelebration(page) {
 // ---------------------------------------------------------------------------
 // Test suite: Complete Teclatlon app smoke tests
 // ---------------------------------------------------------------------------
+// The background of a key once its colour transition has ended: read at once, it can be a half-way
+// colour or still the old one.
+function settledBackground(key) {
+  return key.evaluate((el) => {
+    el.getBoundingClientRect();
+    const style = getComputedStyle(el);
+    void style.backgroundColor;
+    el.getAnimations().forEach((animation) => animation.finish());
+    return style.backgroundColor;
+  });
+}
+
 test.describe('Teclatlon — Full App Smoke Suite', () => {
 
   // Capture browser fixture into module-level variable before each test
@@ -375,7 +387,7 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
     await expect(handsButton).toHaveAttribute('aria-pressed', 'true');
     await expect(fingersButton).toHaveAttribute('aria-pressed', 'false');
 
-    const handsColor = await page.evaluate(() => getComputedStyle(document.querySelector('#screenName .keyboard .key.f-lp')).backgroundColor);
+    const handsColor = await settledBackground(page.locator('#screenName .keyboard .key.f-lp').first());
 
     // Choosing either button selects its named colour mode; clicking the
     // selected button again must not silently switch to the other mode.
@@ -385,7 +397,7 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
     await expect(keyboard).toHaveClass(/color-fingers/);
     await expect(handsButton).toHaveAttribute('aria-pressed', 'false');
     await expect(fingersButton).toHaveAttribute('aria-pressed', 'true');
-    const fingersColor = await pinkyKey.evaluate(el => getComputedStyle(el).backgroundColor);
+    const fingersColor = await settledBackground(pinkyKey);
     expect(fingersColor).not.toBe(handsColor);
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('teclatlon:keyboard')).options.color)).toBe('fingers');
 
@@ -418,8 +430,8 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
     // screen, and the attribute that swaps the palette is not there.
     await expect(html).not.toHaveAttribute('data-hand-contrast');
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    const defaultLeft = await leftKey.evaluate(el => getComputedStyle(el).backgroundColor);
-    const defaultRight = await rightKey.evaluate(el => getComputedStyle(el).backgroundColor);
+    const defaultLeft = await settledBackground(leftKey);
+    const defaultRight = await settledBackground(rightKey);
     expect(defaultLeft).not.toBe(defaultRight);
     await expect(legend).toContainText(/Verde|Green/);
 
@@ -427,8 +439,8 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
     await toggle.click();
     await expect(html).toHaveAttribute('data-hand-contrast', 'high');
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    const highLeft = await leftKey.evaluate(el => getComputedStyle(el).backgroundColor);
-    const highRight = await rightKey.evaluate(el => getComputedStyle(el).backgroundColor);
+    const highLeft = await settledBackground(leftKey);
+    const highRight = await settledBackground(rightKey);
     expect(highLeft).not.toBe(defaultLeft);
     expect(highRight).not.toBe(defaultRight);
     expect(highLeft).not.toBe(highRight);
