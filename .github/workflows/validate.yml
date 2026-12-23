@@ -9,6 +9,8 @@
 #   3. secrets-scan — scripts/checks/check-secrets.js, two passes: tracked files, then the commits this push or PR adds.
 #   4. ui-smoke     — Playwright specs, locale picker, service-worker and redirect checks.
 #      ui-crawl     — the UI crawler, its routes split over four parallel jobs.
+#      ui-app       — the tests only this app has (see "Optional gates").
+#      contrast     — WCAG text contrast of every page in the light, dark and contrast themes.
 #   5. suite-drift  — shared components, CI-CD.md, README and CLAUDE.md sections against the apptonomia template.
 #
 # Optional gates run only where the app defines the script (npm run --if-present):
@@ -49,7 +51,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          node-version: "24"
+          node-version-file: .node-version
 
       - name: Run lint
         env:
@@ -76,7 +78,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          node-version: "24"
+          node-version-file: .node-version
 
       - name: Verify VERSION was bumped when a cached file changed
         # DIFF_BASE follows the contract in scripts/checks/check-version-bump.js.
@@ -101,7 +103,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
-          node-version: "24"
+          node-version-file: .node-version
 
       - name: Scan tracked files
         run: node scripts/checks/check-secrets.js
@@ -129,16 +131,8 @@ jobs:
           # Git LFS objects (sinonimia's pictograms); a no-op where there are none.
           lfs: true
 
-      - name: Set up Node.js
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version: "24"
-
-      - name: Install UI test dependencies
-        run: npm ci --no-audit --no-fund
-
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Set up the browser tests
+        uses: ./.github/actions/ui-setup
 
       - name: Run Playwright spec suite
         run: npm run test:ui
@@ -155,16 +149,10 @@ jobs:
         # entry and that navigation works offline.
         run: npm run test:sw-redirects
 
-      - name: Run optional UI gates
-        run: |
-          npm run --if-present test:progress-bars
-          npm run --if-present test:activities
-          npm run --if-present test:offline
-
   ui-crawl:
     name: UI crawler (${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       # Every part finishes, so one run shows every broken route.
       fail-fast: false
@@ -174,21 +162,49 @@ jobs:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
-      - name: Set up Node.js
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
-        with:
-          node-version: "24"
-
-      - name: Install UI test dependencies
-        run: npm ci --no-audit --no-fund
-
-      - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Set up the browser tests
+        uses: ./.github/actions/ui-setup
 
       - name: Run its part of the UI crawler
         env:
           UI_SMOKE_SHARD: ${{ matrix.shard }}/4
         run: npm run test:crawl
+
+  ui-app:
+    name: tests of this app
+    # Only the ones the app defines in package.json; an app without them passes at once.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          lfs: true
+
+      - name: Set up the browser tests
+        uses: ./.github/actions/ui-setup
+
+      - name: Run the tests of this app
+        run: |
+          npm run --if-present test:progress-bars
+          npm run --if-present test:activities
+          npm run --if-present test:offline
+
+  contrast:
+    name: text contrast
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Set up the browser tests
+        uses: ./.github/actions/ui-setup
+
+      - name: Measure the contrast of every page in the three themes
+        env:
+          SMOKE_QUIET: "1"
+        run: npm run test:contrast
 
   suite-drift:
     name: Shared suite components and scaffold match canonical sources

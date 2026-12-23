@@ -34,7 +34,7 @@
         scripts/build/build-llms-txt.js, exists with its required keys and
         well-formed values. The template must provide it too.
      10. The deploy files: wrangler.toml serves 404.html for an unknown path, and _headers sends a
-        Content-Security-Policy on every page.
+        Content-Security-Policy and Strict-Transport-Security on every page.
 
    Exit code 0 = clean. Otherwise each failure names the file and the rule.
    ============================================================ */
@@ -351,6 +351,10 @@ if (!fs.existsSync(metaPath)) {
   const everyPage = (common.readHeaders(ROOT) || '').split(/\r?\n(?=\S)/).find((block) => /^\/\*\s*$/m.test(block.split(/\r?\n/)[0]));
   if (!everyPage || !/^\s+Content-Security-Policy:/im.test(everyPage)) {
     fail('_headers: the /* rule needs a Content-Security-Policy');
+  }
+  report.checks++;
+  if (!everyPage || !/^\s+Strict-Transport-Security:\s*max-age=[1-9]/im.test(everyPage)) {
+    fail('_headers: the /* rule needs Strict-Transport-Security');
   }
 }
 

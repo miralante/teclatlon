@@ -1,0 +1,32 @@
+# Node, the npm packages and Chromium for a browser job. The same file in every repository: edit
+# apptonomia/doc/templates/.github/actions/ui-setup/action.yml and run sync-whole-files.js --apply.
+name: Browser test setup
+description: Node, npm packages and a cached Chromium
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      with:
+        node-version-file: .node-version
+
+    - name: Install UI test dependencies
+      shell: bash
+      run: npm ci --no-audit --no-fund
+
+    - name: Restore Chromium
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+    - name: Install Chromium
+      shell: bash
+      run: npx playwright install chromium
+
+    - name: Install the system libraries of Chromium
+      # They come from the Ubuntu mirrors, which are slow at times. The runner image already carries what
+      # Chromium needs to start, so a slow mirror is cut short instead of holding the job.
+      shell: bash
+      run: timeout 120 npx playwright install-deps chromium || echo "::warning::system libraries not refreshed; using the ones of the runner"

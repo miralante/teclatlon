@@ -11,6 +11,7 @@
 # Security headers \u2014 applied to every response, including HTML.
 # ---------------------------------------------------------------------------
 /*
+  Strict-Transport-Security: max-age=31536000
   X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
   # Hides the full URL (which may contain a search) from cross-origin

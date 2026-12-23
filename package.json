@@ -6,6 +6,7 @@
     "check:secrets": "node scripts/checks/check-secrets.js",
     "test:i18n": "node scripts/checks/i18n.js",
         "lint:markup": "node scripts/checks/suite-markup.js && node scripts/checks/suite-branding.js",
+        "test:contrast": "node scripts/browser/contrast/measure.mjs",
         "test:ui": "playwright test",
         "test:picker": "node scripts/browser/picker-smoke.js",
         "test:crawl": "node scripts/browser/ui-smoke.js",
@@ -13,6 +14,7 @@
         "test:sw-redirects": "node scripts/browser/check-sw-redirects.js"
     },
     "devDependencies": {
-        "@playwright/test": "^1.63.0"
+        "@playwright/test": "^1.63.0",
+        "wrangler": "4.177.0"
     }
 }
