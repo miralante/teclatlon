@@ -6,6 +6,12 @@
 */
 'use strict';
 
+// CI splits the crawler of the suite in parts (UI_SMOKE_SHARD=2/4). This one takes seconds: part 1 does it all.
+if (process.env.UI_SMOKE_SHARD && !process.env.UI_SMOKE_SHARD.startsWith('1/')) {
+  console.log('Teclatlon: the whole crawl runs in part 1');
+  process.exit(0);
+}
+
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const fs = require('node:fs');

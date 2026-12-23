@@ -32,9 +32,6 @@ module.exports = defineConfig({
     viewport: { width: 1280, height: 900 },
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
-    launchOptions: {
-      slowMo: 200, // 200ms delay between each Playwright action
-    },
   },
   webServer: {
     command: `node scripts/dev/serve.js ${PORT}`,
