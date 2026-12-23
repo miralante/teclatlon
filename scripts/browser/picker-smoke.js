@@ -110,6 +110,40 @@ const check = (name, ok, extra) => { results.push({ name, ok: !!ok, extra }); };
       await page.keyboard.press('Escape');
     }
   }
+
+  // A page opened from a ?lang= link (hreflang, a shared link) must follow the reader's next
+  // choice: ?lang= wins over the saved choice, so a stale one would undo it. The pages that
+  // repaint in place and the ones that reload are different code, so each kind is tried.
+  const linked = [page0, 'about/index.html', 'legal/index.html'].filter((p, i, all) => all.indexOf(p) === i && fs.existsSync(path.join(dir, p)));
+  for (const p of linked) {
+    const context = await browser.newContext({ locale: 'en-US', serviceWorkers: 'block' });
+    const tab = await context.newPage();
+    const url = base + p.replace(/index\.html$/, '');
+    await tab.goto(url + '?lang=es', { waitUntil: 'load' });
+    const option = tab.locator('.locale-picker-panel li[data-locale="en"]');
+    await option.waitFor({ state: 'attached' });
+    const kept = await tab.evaluate(() => document.documentElement.lang);
+    check(p + ': ?lang=es opens in Spanish', kept === 'es', kept);
+    await tab.goto(url, { waitUntil: 'load' });
+    const next = await tab.evaluate(() => document.documentElement.lang);
+    check(p + ': the next page keeps the language of the link', next === 'es', next);
+    await tab.goto(url + '?lang=es', { waitUntil: 'load' });
+    await option.waitFor({ state: 'attached' });
+    await option.evaluate((li) => li.click());
+    await tab.waitForTimeout(900);
+    const after = await tab.evaluate(() => {
+      const i18n = window.App && window.App.i18n;
+      const texts = i18n ? Array.from(document.querySelectorAll('[data-i18n]')) : [];
+      // A key with a {placeholder} is filled by the page, so its text is not compared.
+      const stale = texts.filter((el) => {
+        const value = i18n.has(el.dataset.i18n) ? i18n.t(el.dataset.i18n) : '';
+        return value && !/\{\w+\}/.test(value) && el.textContent.trim() !== value.trim();
+      });
+      return { lang: document.documentElement.lang, search: location.search, stale: stale.slice(0, 5).map((el) => el.dataset.i18n) };
+    });
+    check(p + ': choosing English on a ?lang=es page shows English', after.lang === 'en' && after.search === '?lang=en' && !after.stale.length, after);
+    await context.close();
+  }
   } catch (e) {
     check('script ran to the end', false, String(e && e.message).slice(0, 300));
   }

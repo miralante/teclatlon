@@ -129,14 +129,16 @@
   /* Repintado en la misma pagina (estandar i18n, seccion de repintado). La pagina
      registra sus funciones con window.LocalePicker.repaint(fn). La primera registrada
      instala window.LocalePicker.onChange, asi que el motor ya no recarga. Al cambiar
-     de idioma: <html lang>, App.i18n.apply() si existe, ?lang de la URL si la hay,
+     de idioma: <html lang>, ?lang de la URL si la hay, App.i18n.apply() si existe,
      cada funcion registrada, y el cierre del cajon de ajustes (la recarga de antes
      lo cerraba). Registrar dentro de DOMContentLoaded: los scripts diferidos se
      ejecutan antes de ese evento, en cualquier orden. */
   var repaints = [];
   function repaintInPlace(locale) {
     document.documentElement.lang = locale;
-    if (window.App && App.i18n && typeof App.i18n.apply === 'function') App.i18n.apply();
+    /* La URL va antes que el texto: ?lang= gana a la eleccion guardada, asi que apply()
+       leeria el idioma anterior. El motor ya la actualiza en setLocale(); aqui se cubre
+       la pagina que no lo carga. */
     try {
       var url = new URL(window.location.href);
       if (url.searchParams.has('lang')) {
@@ -144,6 +146,7 @@
         window.history.replaceState(null, '', url.pathname + url.search + url.hash);
       }
     } catch (e) { /* una URL rara conserva su parametro */ }
+    if (window.App && App.i18n && typeof App.i18n.apply === 'function') App.i18n.apply();
     for (var i = 0; i < repaints.length; i++) repaints[i](locale);
     if (settingsApi && typeof settingsApi.close === 'function') settingsApi.close();
   }
@@ -173,15 +176,13 @@
 
   /* ============================================================
      Descubrimiento de locales disponibles.
-     Estrategia: comprobar en HEAD los archivos `strings.es.js` y
-     `strings.en.js` en STRINGS_PATH. Solo esos dos idiomas están
-     disponibles en la suite.
+     Estrategia: comprobar en HEAD el archivo `strings.<idioma>.js` de STRINGS_PATH
+     para cada idioma que declara el motor (SUPPORTED_LOCALES).
      Si STRINGS_PATH es null/falsy (modo "skip discovery"), usamos
      directamente NATIVE_LABELS sin hacer ningún fetch. Esto es lo que
      usan apps como sinonimia que guardan sus strings inline en
      assets/js/i18n.js en vez de un archivo por locale.
      ============================================================ */
-  var COMMON_LOCALES = ['es', 'en'];
   /* The engine's list (App.i18n.SUPPORTED) is the source; this is only the
      fallback for a page that has no engine. */
   var SUPPORTED_LOCALES = (window.App && window.App.i18n && window.App.i18n.SUPPORTED) || ['es', 'en'];
@@ -199,8 +200,8 @@
       return;
     }
     var found = [];
-    var pending = COMMON_LOCALES.length;
-    COMMON_LOCALES.forEach(function (loc) {
+    var pending = SUPPORTED_LOCALES.length;
+    SUPPORTED_LOCALES.forEach(function (loc) {
       var url = STRINGS_PATH + '.' + loc + '.js';
       fetch(url, { method: 'HEAD' }).then(function (r) {
         if (r.ok) found.push(loc);
