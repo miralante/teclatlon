@@ -471,6 +471,11 @@ test.describe('Teclatlon — Full App Smoke Suite', () => {
         const la = lum(a), lb = lum(b);
         return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
       }
+      // The keys change colour with a transition: jump to its end, so a half-way colour is not measured.
+      document.body.getBoundingClientRect();
+      document.getAnimations().forEach(function (animation) {
+        try { animation.finish(); } catch (e) { /* an endless animation has no end */ }
+      });
       const out = [];
       document.querySelectorAll('#screenName .keyboard .key').forEach(function (el) {
         const s = getComputedStyle(el);
