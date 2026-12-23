@@ -29,4 +29,4 @@ runs:
       # They come from the Ubuntu mirrors, which are slow at times. The runner image already carries what
       # Chromium needs to start, so a slow mirror is cut short instead of holding the job.
       shell: bash
-      run: timeout 120 npx playwright install-deps chromium || echo "::warning::system libraries not refreshed; using the ones of the runner"
+      run: timeout 45 npx playwright install-deps chromium || echo "::warning::system libraries not refreshed; using the ones of the runner"

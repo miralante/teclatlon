@@ -4,12 +4,14 @@
 # has no service worker) and is the source for this one.
 #
 # Gates, in order:
-#   1. check        — npm run lint (structural, i18n, suite checks) and lint:markup.
+#   1. check        — npm run lint: structural, i18n, markup, secrets and suite checks, at the same time.
 #   2. cache-bump   — scripts/checks/check-version-bump.js: a changed sw.js-cached file needs a VERSION bump.
-#   3. secrets-scan — scripts/checks/check-secrets.js, two passes: tracked files, then the commits this push or PR adds.
-#   4. ui-smoke     — Playwright specs, locale picker, service-worker and redirect checks.
-#      ui-crawl     — the UI crawler, its routes split over four parallel jobs.
-#      ui-app       — the tests only this app has (see "Optional gates").
+#   3. secrets-scan — scripts/checks/check-secrets.js on the commits this push or PR adds (the lint scans the tracked files).
+#   4. changes      — a push that changes only documents skips the browser jobs below.
+#      ui-smoke     — the Playwright specs, their files split over two parallel jobs.
+#      ui-crawl     — the UI crawler, its routes split over four parallel jobs of two processes each.
+#      ui-app       — locale picker, service worker and redirects, and the tests only this app has
+#                     (see "Optional gates").
 #      contrast     — WCAG text contrast of every page in the light, dark and contrast themes.
 #   5. suite-drift  — shared components, CI-CD.md, README and CLAUDE.md sections against the apptonomia template.
 #
@@ -58,9 +60,6 @@ jobs:
           SUITE_CANON_DIR: ${{ runner.temp }}/apptonomia/scripts/suite
         run: npm run lint
 
-      - name: Suite header and footer markup
-        run: npm run lint:markup
-
       - name: Optional dictionary EOL gate
         run: npm run --if-present test:ingest-eol
 
@@ -105,9 +104,6 @@ jobs:
         with:
           node-version-file: .node-version
 
-      - name: Scan tracked files
-        run: node scripts/checks/check-secrets.js
-
       - name: Scan the commits this push or PR adds
         # A PR compares against its base; a push against event.before. A new
         # branch has no usable base, so its whole history is scanned.
@@ -120,10 +116,37 @@ jobs:
             node scripts/checks/check-secrets.js --log "$BASE..HEAD"
           fi
 
+  changes:
+    name: is there anything for a browser?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      browser: ${{ steps.diff.outputs.browser }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          # The names of the changed files are enough: their old content is not downloaded.
+          filter: blob:none
+
+      - name: Compare with the previous push
+        # A run started by hand has no base, and runs everything.
+        id: diff
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: echo "browser=$(node scripts/checks/validate.js --needs-browser "$BASE")" >> "$GITHUB_OUTPUT"
+
   ui-smoke:
-    name: Playwright UI and service-worker smoke
+    name: Playwright specs (${{ matrix.shard }}/2)
+    needs: changes
+    if: needs.changes.outputs.browser == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
@@ -134,23 +157,13 @@ jobs:
       - name: Set up the browser tests
         uses: ./.github/actions/ui-setup
 
-      - name: Run Playwright spec suite
-        run: npm run test:ui
-
-      - name: Run locale picker smoke test
-        run: npm run test:picker
-
-      - name: Run service-worker smoke
-        run: npm run test:sw
-
-      - name: Run service-worker redirect check
-        # Serves the project through a server that reproduces Cloudflare's 307
-        # for every "/x.html" URL, then asserts Cache Storage holds no redirected
-        # entry and that navigation works offline.
-        run: npm run test:sw-redirects
+      - name: Run its part of the Playwright specs
+        run: npm run test:ui -- --shard=${{ matrix.shard }}/2
 
   ui-crawl:
     name: UI crawler (${{ matrix.shard }}/4)
+    needs: changes
+    if: needs.changes.outputs.browser == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -166,13 +179,22 @@ jobs:
         uses: ./.github/actions/ui-setup
 
       - name: Run its part of the UI crawler
+        # Two processes, each with its browser: the runner has processors to spare.
         env:
-          UI_SMOKE_SHARD: ${{ matrix.shard }}/4
-        run: npm run test:crawl
+          PART: ${{ matrix.shard }}
+        run: |
+          UI_SMOKE_SHARD="$PART/8" npm run test:crawl > first.log 2>&1 & first=$!
+          UI_SMOKE_SHARD="$((PART + 4))/8" npm run test:crawl > second.log 2>&1 & second=$!
+          failed=0
+          wait $first || failed=1
+          wait $second || failed=1
+          cat first.log second.log
+          exit $failed
 
   ui-app:
-    name: tests of this app
-    # Only the ones the app defines in package.json; an app without them passes at once.
+    name: service worker, picker and tests of this app
+    needs: changes
+    if: needs.changes.outputs.browser == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -184,7 +206,20 @@ jobs:
       - name: Set up the browser tests
         uses: ./.github/actions/ui-setup
 
+      - name: Run locale picker smoke test
+        run: npm run test:picker
+
+      - name: Run service-worker smoke
+        run: npm run test:sw
+
+      - name: Run service-worker redirect check
+        # Serves the project through a server that reproduces Cloudflare's 307
+        # for every "/x.html" URL, then asserts Cache Storage holds no redirected
+        # entry and that navigation works offline.
+        run: npm run test:sw-redirects
+
       - name: Run the tests of this app
+        # Only the ones the app defines in package.json.
         run: |
           npm run --if-present test:progress-bars
           npm run --if-present test:activities
@@ -192,6 +227,8 @@ jobs:
 
   contrast:
     name: text contrast
+    needs: changes
+    if: needs.changes.outputs.browser == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

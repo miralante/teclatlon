@@ -42,7 +42,7 @@ The Miralante suite has eight apps. Paths are relative to this folder.
 - **Parallel work:** several agents or sessions may work on the same app at the same time. Each one works in its own git worktree (`git worktree add`) on its own branch, cut from the latest `main`. Never work inside another session's worktree or checkout.
 - **Before committing and before integrating:** run `git status --short` and `git log --oneline -3`. Changes that are not yours stay where they are: never stage, commit, stash, reset, check out or delete them.
 - **Commits:** commit when the user asks for the change to be delivered or integrated. One commit is one change: a feature, a fix, a documentation update or a dependency bump. A generated file goes in the same commit as the change that produced it. The subject is imperative and up to 72 characters; explain the why in the body when it is not obvious.
-- **Integrating into `main`:** fetch `main`, rebase your branch onto it, re-run the validate command (§7) on the rebased tree, then fast-forward `main` to your commit. A failed check stops the integration.
+- **Integrating into `main`:** fetch `main`, rebase your branch onto it, run `npm run validate` on the rebased tree, then fast-forward `main` to your commit. A failed check stops the integration.
 - **Conflicts:** when a rebase conflicts, re-read both sides, keep the intent of both changes, and re-run the checks. If the two changes disagree about what should happen, stop and ask the user; never pick a side silently.
 - **Never** force-push `main`, rewrite history that another session may have built on, or delete another session's branch or worktree.
 - **Push:** a push to `main` is a production deploy, published automatically (`CI-CD.md`). Ask for approval before each push (§5.2).
@@ -177,14 +177,15 @@ There is no build step. Preview: open `index.html` directly, or serve the folder
 
 - `node scripts/checks/check.js`: the validate gate. It checks JS syntax, es/en key parity (root app and `legal/`), that every `sw.js` `FILES` path exists on disk, and that the manifest icons exist. Run it before finishing.
 - `npm run lint`: the lint gate.
-- Before a push, run the complete local gate and do not push if one fails: `npm run test:ui` (the Playwright UI flows), `node scripts/checks/check.js` and `node scripts/checks/check-version-bump.js`.
+- Before a push, and only then: `npm run validate` (lint, VERSION and the browser tests; it skips what already passed with the same files). Do not push if it fails.
 - Report only the checks that ran. The real-browser check of the physical-keyboard flow is a manual test unless it runs under `npm run test:ui`.
 
 ## 8. Verification
 <!-- fixed: verification -->
 Before a change is reported as done:
 
-- [ ] The validate command (§7) passes.
+- [ ] `npm run lint` passes, and so does the test that covers the change (one file: `npx playwright test tests/<file>`). Do not run the whole browser suite while editing.
+- [ ] Before a push, and only then: `npm run validate` passes. It runs the browser tests and skips the ones that already passed with the same files, so do not run them again by hand.
 - [ ] Every trigger in §6.2 that matches the change has run.
 - [ ] A cached file changed: `VERSION` is bumped (B.1).
 - [ ] User-visible text changed: every locale is changed in the same change (B.2).

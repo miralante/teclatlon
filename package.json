@@ -2,7 +2,8 @@
     "name": "teclatlon-ui-smoke",
     "private": true,
     "scripts": {
-        "lint": "node scripts/checks/i18n.js --html && node scripts/checks/check.js && node scripts/checks/check-config.js && npm run lint:markup && node scripts/checks/check-suite-css.js && node scripts/checks/check-shape.js && node scripts/checks/check-achievement.js && node scripts/checks/suite-lock.js && node scripts/checks/check-suite-docs.js && node scripts/checks/check-suite-i18n-doc.js && npm run check:secrets",
+        "lint": "node scripts/checks/run-checks.js \"i18n --html\" check check-config suite-markup suite-branding check-suite-css check-shape check-achievement suite-lock check-suite-docs check-suite-i18n-doc check-secrets",
+        "validate": "node scripts/checks/validate.js",
     "check:secrets": "node scripts/checks/check-secrets.js",
     "test:i18n": "node scripts/checks/i18n.js --html",
         "lint:markup": "node scripts/checks/suite-markup.js && node scripts/checks/suite-branding.js",

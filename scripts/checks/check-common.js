@@ -26,6 +26,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { execFileSync } = require('child_process');
 
 const MiB = 1024 * 1024;
 
@@ -380,6 +381,23 @@ function checkLocaleParity(report, dir, label) {
 }
 
 /* Prints the report and sets the exit code. */
+/* The syntax error of a .js file, or null when it parses. The file is parsed in this process, which takes
+   milliseconds; starting `node --check` for each file took most of the time of the lint. A file that does
+   not parse as a plain script (a module, a top-level return) gets the verdict of `node --check`. */
+function syntaxError(file) {
+  try {
+    new vm.Script(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''), { filename: file });
+    return null;
+  } catch {
+    try {
+      execFileSync(process.execPath, ['--check', file], { stdio: 'pipe' });
+      return null;
+    } catch (error) {
+      return error.stderr ? error.stderr.toString().trim() : error.message;
+    }
+  }
+}
+
 function finish(report) {
   if (report.warnings.length) {
     console.log(`WARNINGS (${report.warnings.length}), non-blocking:`);
@@ -400,5 +418,5 @@ module.exports = {
   newReport, skipDirs, rel, walk, listDir, readHeaders,
   checkFileSizes, checkHeaders, checkCspQuoting, cspBlocksInline, checkRedirects,
   findInlineScripts, checkInlineScripts, forbiddenHits, checkForbiddenTerms,
-  runWithRegister, extractDict, extractObjectLiteral, flattenKeys, checkLocaleParity, finish,
+  runWithRegister, extractDict, extractObjectLiteral, flattenKeys, checkLocaleParity, syntaxError, finish,
 };

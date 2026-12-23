@@ -19,7 +19,7 @@
     ".github/actions/ui-setup/action.yml": {
       "type": "copy",
       "from": "doc/templates/.github/actions/ui-setup/action.yml",
-      "id": "80c48d892f1dd9ce4b6b2ff9b3460124baeeb95c"
+      "id": "881c566955f4b5f6632954e0faf33ec60b1004a3"
     },
     ".github/workflows/smoke-prod.yml": {
       "type": "rendered",
@@ -28,7 +28,7 @@
     ".github/workflows/validate.yml": {
       "type": "copy",
       "from": "doc/templates/.github/workflows/validate.yml",
-      "id": "93052100120a373e4ce1ee70c4d38c042a89c256"
+      "id": "a12895fc26b1c77f4266b44bc0abab2a1031e08a"
     },
     ".node-version": {
       "type": "copy",
@@ -51,11 +51,11 @@
     "CI-CD.md": {
       "type": "copy",
       "from": "CI-CD.md",
-      "id": "4e8a8eb122a3712f7bb5d6d03b12c733937191de"
+      "id": "abebae8574bf31a6bb2789512a14eeb6a2a28ab6"
     },
     "CLAUDE.md": {
       "type": "reviewed",
-      "id": "89c434814de2a8ece26854f4dc592796b17b67df"
+      "id": "a5418477f157f4486b2ee3557163b7c57159329e"
     },
     "CODE_OF_CONDUCT.es.md": {
       "type": "copy",
@@ -231,7 +231,7 @@
     "scripts/checks/check-common.js": {
       "type": "copy",
       "from": "scripts/suite/check-common.js",
-      "id": "a4682f86ec30a9479c54c7ce26f2bdc7f8bb756e"
+      "id": "8b02ce3a2342ac4b3acf1e79354638f6f5cc7b47"
     },
     "scripts/checks/check-config.js": {
       "type": "copy",
@@ -278,6 +278,11 @@
       "from": "scripts/suite/check-i18n.js",
       "id": "1df3b9561785c127d8822a9dd634b7e585b5edbe"
     },
+    "scripts/checks/run-checks.js": {
+      "type": "copy",
+      "from": "scripts/suite/run-checks.js",
+      "id": "5e8e59085d8c1e3e94281b42e89004dad514a934"
+    },
     "scripts/checks/smoke-prod.js": {
       "type": "rendered",
       "id": "939afc1d7300d16c3b74ea87a3a1101a44f3359c"
@@ -296,6 +301,11 @@
       "type": "copy",
       "from": "scripts/suite/suite-markup.js",
       "id": "c2f4eb24d67f0c15501718a409dc4b136ba085a8"
+    },
+    "scripts/checks/validate.js": {
+      "type": "copy",
+      "from": "scripts/suite/validate.js",
+      "id": "375178ab12c8749958cbad7c060ad8483a21d22d"
     },
     "scripts/dev/serve.js": {
       "type": "copy",
