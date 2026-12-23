@@ -107,7 +107,7 @@
       "file": "scripts/checks/check-suite-docs.js",
       "block": null,
       "canonical": "check-suite-docs.js",
-      "sha256": "f71905c274b87d73d9414d631d7d963470062101916245a5d7f4233fda5afeed"
+      "sha256": "668788008349b4dbfd914df83b19e4e6ef274139743adc938bde6a08433efbbd"
     },
     {
       "file": "scripts/checks/check-suite-sync.js",

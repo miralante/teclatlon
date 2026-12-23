@@ -44,7 +44,7 @@ const SUITE_ROOT = path.resolve(CANON_ROOT, '..');
 const SIBLINGS = ['calculia', 'ludia', 'memofun', 'okeymoney', 'routime', 'sinonimia', 'teclatlon'];
 // Whole-file documents: each must equal the canon. The canon of CI-CD.md is apptonomia/CI-CD.md (its
 // replicate tool is sync-ci-cd-doc.js); the roles documents are replicated by sync-whole-files.js.
-const WHOLE_FILES = ['doc/en/roles.md', 'doc/es/roles.md', 'CI-CD.md', 'CODE_OF_CONDUCT.md', 'CODE_OF_CONDUCT.es.md'];
+const WHOLE_FILES = ['doc/en/roles.md', 'doc/es/roles.md', 'CI-CD.md', 'CODE_OF_CONDUCT.md', 'CODE_OF_CONDUCT.es.md', 'AGENTS.md', 'agent.md'];
 // Locked by hash only (the app owns their content, so no canon compare): the project documents.
 const LOCKED_FILES = [...WHOLE_FILES, 'SECURITY.md', 'SECURITY.es.md', 'CLAUDE.md', 'README.md', 'README.es.md', 'CONTRIBUTING.md', 'CONTRIBUTING.es.md'];
 const LOCK_REL = path.join('scripts', 'checks', 'suite-docs.lock.json');
