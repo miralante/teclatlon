@@ -89,17 +89,6 @@ a `js/` module, `index.html`, or `styles.css`.
 teclatlon/
 ├── index.html          # The app itself — no separate landing page
 ├── app.js               # Boot: wires the loose buttons and starts the app (§2.2)
-├── js/                  # Client logic, as classic-script modules (§2.2)
-│   ├── core.js          #   shared state, progress, keyboard layout data
-│   ├── keyboard-view.js #   on-screen keyboard and hand guide
-│   ├── settings.js      #   settings drawer, practice clock, rest reminder
-│   ├── sequence.js      #   sequence engine (guided rounds)
-│   ├── practice-sets.js #   word-set selection (pure functions)
-│   ├── modes.js         #   sequence modes (placement, lessons, …)
-│   ├── dictation.js     #   dictation
-│   ├── challenge.js     #   "all keys" challenge
-│   ├── keyboard-input.js#   physical input (keydown/keyup)
-│   └── menu.js          #   menu, lessons, templates, name and free screens
 ├── data.js               # Locale-neutral keyboard layouts + per-locale
 │                          # practice content (lessons, words, numpad steps)
 ├── strings.es.js         # Spanish UI text
@@ -115,6 +104,16 @@ teclatlon/
 │   ├── js/tts.js          #   window.App.tts
 │   ├── js/storage.js      #   window.App.storage
 │   ├── js/feedback.js     #   window.App.feedback
+│   ├── js/core.js           #   shared state, progress, keyboard layout data
+│   ├── js/keyboard-view.js  #   on-screen keyboard and hand guide
+│   ├── js/settings.js       #   settings drawer, practice clock, rest reminder
+│   ├── js/sequence.js       #   sequence engine (guided rounds)
+│   ├── js/practice-sets.js  #   word-set selection (pure functions)
+│   ├── js/modes.js          #   sequence modes (placement, lessons, …)
+│   ├── js/dictation.js      #   dictation
+│   ├── js/challenge.js      #   "all keys" challenge
+│   ├── js/keyboard-input.js #   physical input (keydown/keyup)
+│   ├── js/menu.js           #   menu, lessons, templates, name and free screens
 │   ├── fonts/              #   self-hosted woff2 (Atkinson Hyperlegible, Nunito)
 │   └── img/logo.svg       #   app icon (also the PWA icon)
 ├── legal/                 # Data-protection page (linked from the footer)
@@ -139,10 +138,10 @@ is no `/settings/` hidden route either: progress reset is the inline
 
 Loaded in this exact order (see `index.html`): `utils.js` → `i18n.js` →
 `tts.js` → `storage.js` → `feedback.js` → `strings.es.js` →
-`strings.en.js` → `data.js` → `js/core.js` → `js/keyboard-view.js` →
-`js/settings.js` → `js/sequence.js` → `js/practice-sets.js` → `js/modes.js` →
-`js/dictation.js` → `js/challenge.js` → `js/keyboard-input.js` →
-`js/menu.js` → `app.js`. `i18n.js` must load before
+`strings.en.js` → `data.js` → `assets/js/core.js` → `assets/js/keyboard-view.js` →
+`assets/js/settings.js` → `assets/js/sequence.js` → `assets/js/practice-sets.js` → `assets/js/modes.js` →
+`assets/js/dictation.js` → `assets/js/challenge.js` → `assets/js/keyboard-input.js` →
+`assets/js/menu.js` → `app.js`. `i18n.js` must load before
 `tts.js`/`feedback.js`, which read the active language.
 
 This core was ported from Apptonomia and **deliberately trimmed** to
@@ -234,7 +233,7 @@ Interactions with the engine:
   (`detail`) and an optional stereo pan. The
   caller computes it from the column of the key
   (`App.utils.columnOf` + `App.utils.panOfColumn`, or `panOf` in
-  `js/keyboard-view.js`). The tone is routed through `StereoPannerNode`
+  `assets/js/keyboard-view.js`). The tone is routed through `StereoPannerNode`
   whenever `state.options.keySound` is true; there is no separate
   spatial-sound option.
 - `state.options.restMinutes` (a number of minutes) sets how often the
@@ -296,7 +295,7 @@ normalized (lowercase) pressed key against `seq[pos].toLowerCase()`
 and additionally requires `shiftHeld` (the keydown's `e.shiftKey`) only
 when `seq[pos]` is itself uppercase — a lowercase step never checks
 Shift state, so accidentally holding it doesn't count as a mistake.
-`oppositeShiftSide(finger)` in `js/keyboard-view.js` encodes the standard
+`oppositeShiftSide(finger)` in `assets/js/keyboard-view.js` encodes the standard
 touch-typing convention (hold Shift with the pinky on the side
 *opposite* the letter's hand); `handsSVG`/`renderHands` highlight that
 second finger at reduced opacity (`.finger.active-shift`) alongside the
@@ -305,7 +304,7 @@ primary finger, and `#guideText` appends a sentence naming it.
 **Special keys (Home/End/Page Up/Page Down/Delete):** a lesson step
 can be `{ specialKey: 'home' }` instead of `{ seq: '...' }` — see the
 `l17`/"Special keys" lesson and
-`isSpecialStep(p)` in `js/sequence.js`. These keys don't type a character, so
+`isSpecialStep(p)` in `assets/js/sequence.js`. These keys don't type a character, so
 the step completes in one shot on the right keydown instead of walking
 a `seq` index, and — since no consistent finger convention exists for
 them — the hand-guide finger highlight is skipped entirely
@@ -325,7 +324,7 @@ the internal ids used everywhere else (`data-ch`, `specialKey`,
 full real-world writing task (an email, a letter…) instead of a single
 word or drill sentence. Unlike `DATA.lessons`, these are **not**
 gated behind a linear unlock chain (see `renderTemplates()` in
-`js/menu.js`): every entry is always open, since they're independent
+`assets/js/menu.js`): every entry is always open, since they're independent
 practice texts, not a graded curriculum. `lines` is the text split
 into short lines; `playTemplate(p)` turns each line into one
 sequence-engine step (`{ seq: line }`), the same mechanism a lesson's
@@ -337,7 +336,7 @@ arrays in `data.js`; keep `lines` to characters the layout models
 (lowercase letters, `ñ`, the punctuation in `DATA.rows`: `,` `.` `-`,
 uppercase letters via Shift — see lesson "Capitals" — and Spanish
 accented vowels á/é/í/ó/ú, which are correct orthography and expected
-in real Spanish writing). `expectedBaseChar()` in `js/sequence.js` strips the
+in real Spanish writing). `expectedBaseChar()` in `assets/js/sequence.js` strips the
 accent before looking up the finger/on-screen key, since there's no
 separate `é` key — just `e` composed with the dead accent key, the
 same idea as a capital resolving to its base letter. Still avoid `¡`,
@@ -353,7 +352,7 @@ The celebration overlay is kept short: when a star is won it says only
 `transferMessage` line ("This helps you write real messages to family on the
 computer.") is no longer appended to the overlay in any mode; the key stays
 in the `strings.*.js` files, unused, until it is removed or used elsewhere.
-The star line (`T.starLine()` in `js/core.js`, passed as the overlay's goal
+The star line (`T.starLine()` in `assets/js/core.js`, passed as the overlay's goal
 line) is still shown on every completion: the stars so far and the next goal.
 
 ### 2.5 Computer-only gate and pre-paint i18n bootstrap
@@ -382,7 +381,7 @@ try/catch pattern for private-mode safety) and applies the theme, the text
 size and the three hide/dim flags (`hide-legend`, `hide-numpad`,
 `dim-celebration`) to `<html>` before first paint. A legacy `focusMode`
 setting is mapped to those three flags. Without this the page would flash
-the default look for a moment before `js/settings.js#applyOptions()` runs
+the default look for a moment before `assets/js/settings.js#applyOptions()` runs
 on `DOMContentLoaded`.
 
 The HTML carries a static overlay at the top of `<body>`
@@ -434,7 +433,7 @@ The whole contract lives in `feedback.js`: `DEFAULT_REST_MINUTES` (20), the
 `REST_MIN`/`REST_MAX` range (1 to 240 minutes) and the reminder itself. They
 are exported on `App.feedback` together with `normaliseRestMinutes()`, the
 single rule for what counts as a valid interval, and all three parties use
-that function: `js/core.js` when normalising what was saved, the panel when
+that function: `assets/js/core.js` when normalising what was saved, the panel when
 committing what was typed, and the counter when reading it. Anything
 unusable (an empty field, a half-typed value, something from an older
 version, a hand-edited `localStorage`) falls back to the default, and
@@ -497,7 +496,7 @@ fires and zeroes the counter, the clock is back at zero in the same instant.
 `practiceSeconds()` only ever returns whole seconds; the caller re-reads it
 on a timer of its own.
 
-In `js/settings.js` the clock is two functions that must not drift apart:
+In `assets/js/settings.js` the clock is two functions that must not drift apart:
 `paintSessionTimer()` owns what is on screen (and, on the "off" branch,
 takes it off again), and `ensureTimerTicking()` decides whether anything is
 asking for it to change. `ensureTimerTicking()` paints **before** it decides,
@@ -508,7 +507,7 @@ leaving a clock running behind a hidden element.
 
 The element is `role="timer"` with `aria-live="off"`: a number that moves
 every second must not be read out on every change (WCAG 4.1.3), but it must
-still carry a name, so `js/settings.js` writes an `aria-label` from
+still carry a name, so `assets/js/settings.js` writes an `aria-label` from
 `sessionTimerAria` alongside the visible text. Its colour is
 `--color-text-soft`, not `--color-star`: the star is an achievement and the
 clock is information, and it should not read as a second, competing reward.
@@ -717,14 +716,14 @@ legend would be false.
   guide under the hand picture names the hand and the finger, and the
   key's physical position on the keyboard says it too. The legend text
   follows the palette (`legendHands` / `legendHandsHigh`), so it is
-  `updateKeyboardLegend()` in `js/keyboard-view.js` that keeps it true.
+  `updateKeyboardLegend()` in `assets/js/keyboard-view.js` that keeps it true.
 - *Contrast* (WCAG 1.4.6): every tint keeps the key glyph at AAA (≥ 7:1)
   against the text colour of its theme, and every solid colour clears
   4.5:1 against the background it is drawn on. The three themes each
   have their own set, because a colour that reads on cream does not
   read on near-black.
 
-**How it switches.** `applyOptions()` (in `js/settings.js`) sets or
+**How it switches.** `applyOptions()` (in `assets/js/settings.js`) sets or
 removes `data-hand-contrast` on `<html>`; `assets/js/gate.js` sets it
 too, before the first paint, so the keyboard never shows the old colours
 for a moment and then changes under the person's eyes. The attribute is
@@ -749,7 +748,7 @@ shared block `suite:celebrate` in `assets/js/feedback.js`).
 **It says the stars the person has.** The line under the congratulation
 is "Ya tienes X estrellas · A por las Y estrellas", with X = the stars
 the person has now and Y = the next goal (the nearest multiple of five).
-`starLine()` in `js/core.js` builds it with the real total and calls
+`starLine()` in `assets/js/core.js` builds it with the real total and calls
 `ApptonomiaStars.mark(total)` (what tells the celebration that a new
 star appeared).
 
@@ -804,11 +803,11 @@ block **moves** it, it never copies it):
 Two rules:
 
 - **The title is written when the screen changes.** `showScreen()`
-  (`js/core.js`) calls `showActivity(id)`, which writes the title of that
+  (`assets/js/core.js`) calls `showActivity(id)`, which writes the title of that
   screen (`modeLessonsName`, `modeTemplatesName`, `notebookTitle`,
   `modeFreeName`) and shows the block. The game screen writes its own
   title — the mode being practised, through `T.setActivityTitle()`,
-  called by `js/sequence.js`, `js/challenge.js` and `js/dictation.js` —
+  called by `assets/js/sequence.js`, `assets/js/challenge.js` and `assets/js/dictation.js` —
   so the subtitle under the brand says "Lección: F y J" while that lesson is on
   (`App.suiteChrome.setSubtitle`, through `setActivityTitle`). The menu
   and the name screen are not an activity: the block stays hidden.

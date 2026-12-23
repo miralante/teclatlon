@@ -22,7 +22,7 @@ async function openFreshApp() {
 }
 
 // PENDING: live metrics are not implemented yet (#btnMetrics does not exist).
-// Re-enable when the metrics UI ships; see js/sequence.js.
+// Re-enable when the metrics UI ships; see assets/js/sequence.js.
 test.fixme('debug metrics state after opening settings', async ({ page }) => {
   page = await openFreshApp();
 

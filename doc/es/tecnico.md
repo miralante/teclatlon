@@ -94,17 +94,6 @@ de publicar un cambio en `app.js`, en un módulo de `js/`, en `index.html` o en 
 teclatlon/
 ├── index.html          # La app en sí — sin landing page separada
 ├── app.js               # Arranque: cablea botones sueltos y arranca la app (§2.2)
-├── js/                  # Lógica de la app, en módulos clásicos (§2.2)
-│   ├── core.js          #   estado compartido, progreso, datos de teclado
-│   ├── keyboard-view.js #   teclado visual y guía de manos
-│   ├── settings.js      #   panel de ajustes, reloj y aviso de descanso
-│   ├── sequence.js      #   motor de secuencias (rondas guiadas)
-│   ├── practice-sets.js #   selección de palabras (funciones puras)
-│   ├── modes.js         #   modos de secuencia (colocación, lecciones, …)
-│   ├── dictation.js     #   dictado
-│   ├── challenge.js     #   reto «todas las teclas»
-│   ├── keyboard-input.js#   entrada física (keydown/keyup)
-│   └── menu.js          #   menú, lecciones, textos, nombre y libre
 ├── data.js               # Distribuciones de teclado neutrales al idioma +
 │                          # contenido de práctica por idioma (lecciones,
 │                          # palabras, pasos del numérico)
@@ -121,6 +110,16 @@ teclatlon/
 │   ├── js/tts.js          #   window.App.tts
 │   ├── js/storage.js      #   window.App.storage
 │   ├── js/feedback.js     #   window.App.feedback
+│   ├── js/core.js           #   estado compartido, progreso, datos de teclado
+│   ├── js/keyboard-view.js  #   teclado visual y guía de manos
+│   ├── js/settings.js       #   panel de ajustes, reloj y aviso de descanso
+│   ├── js/sequence.js       #   motor de secuencias (rondas guiadas)
+│   ├── js/practice-sets.js  #   selección de palabras (funciones puras)
+│   ├── js/modes.js          #   modos de secuencia (colocación, lecciones, …)
+│   ├── js/dictation.js      #   dictado
+│   ├── js/challenge.js      #   reto «todas las teclas»
+│   ├── js/keyboard-input.js #   entrada física (keydown/keyup)
+│   ├── js/menu.js           #   menú, lecciones, textos, nombre y libre
 │   ├── fonts/              #   woff2 autoalojadas (Atkinson Hyperlegible, Nunito)
 │   └── img/logo.svg       #   icono de la app (también icono PWA)
 ├── legal/                 # Página de protección de datos (enlazada en el pie)
@@ -145,10 +144,10 @@ el botón inline "🗑️ Borrar mi progreso" en `index.html`.
 
 Se carga en este orden exacto (ver `index.html`): `utils.js` →
 `i18n.js` → `tts.js` → `storage.js` → `feedback.js` → `strings.es.js` →
-`strings.en.js` → `data.js` → `js/core.js` → `js/keyboard-view.js` →
-`js/settings.js` → `js/sequence.js` → `js/practice-sets.js` → `js/modes.js` →
-`js/dictation.js` → `js/challenge.js` → `js/keyboard-input.js` →
-`js/menu.js` → `app.js`. `i18n.js` debe cargar antes que
+`strings.en.js` → `data.js` → `assets/js/core.js` → `assets/js/keyboard-view.js` →
+`assets/js/settings.js` → `assets/js/sequence.js` → `assets/js/practice-sets.js` → `assets/js/modes.js` →
+`assets/js/dictation.js` → `assets/js/challenge.js` → `assets/js/keyboard-input.js` →
+`assets/js/menu.js` → `app.js`. `i18n.js` debe cargar antes que
 `tts.js`/`feedback.js`, que leen el idioma activo.
 
 Este núcleo se migró desde Apptonomia y se **recortó a propósito** a lo
@@ -243,7 +242,7 @@ partida. Interacciones con el motor:
   (`detail`) y un paneo estéreo opcional. Lo
   calcula el llamador desde la columna de la tecla
   (`App.utils.columnOf` + `App.utils.panOfColumn`, o `panOf` en
-  `js/keyboard-view.js`). El tono pasa por `StereoPannerNode` siempre que
+  `assets/js/keyboard-view.js`). El tono pasa por `StereoPannerNode` siempre que
   `state.options.keySound` vale `true`; no hay una opción aparte de sonido
   espacial.
 - `state.options.restMinutes` (número de minutos) elige cada cuánto
@@ -307,7 +306,7 @@ tecla pulsada normalizada (en minúscula) contra `seq[pos].toLowerCase()`
 y además exige `shiftHeld` (el `e.shiftKey` del keydown) solo cuando
 `seq[pos]` es en sí mayúscula — un paso en minúscula nunca comprueba
 el estado de Mayús, así que mantenerla pulsada por accidente no cuenta
-como fallo. `oppositeShiftSide(finger)` en `js/keyboard-view.js` codifica la
+como fallo. `oppositeShiftSide(finger)` en `assets/js/keyboard-view.js` codifica la
 convención estándar de mecanografía (pulsar Mayús con el meñique del
 lado *contrario* al de la mano de la letra); `handsSVG`/`renderHands`
 resaltan ese segundo dedo con menor opacidad (`.finger.active-shift`)
@@ -316,7 +315,7 @@ junto al dedo principal, y `#guideText` añade una frase que lo nombra.
 **Teclas especiales (Inicio/Fin/Re Pág/Av Pág/Supr):** un paso de
 lección puede ser `{ specialKey: 'home' }` en vez de `{ seq: '...' }`
 — ver la lección `l17`/"Special keys" y
-`isSpecialStep(p)` en `js/sequence.js`. Estas teclas no escriben un carácter,
+`isSpecialStep(p)` en `assets/js/sequence.js`. Estas teclas no escriben un carácter,
 así que el paso se completa de una vez con el keydown correcto en
 lugar de recorrer un índice de `seq` — y, como no existe una
 convención de dedo consistente para ellas, el resaltado de dedo de la
@@ -337,7 +336,7 @@ puedan apuntarlas, pero `special: true` las mantiene fuera del reto de
 tarea de escritura real y completa (un correo, una carta…) en vez de
 una sola palabra o frase de práctica. A diferencia de `DATA.lessons`,
 estas **no** están encadenadas en un desbloqueo lineal (ver
-`renderTemplates()` en `js/menu.js`): cada entrada está siempre abierta,
+`renderTemplates()` en `assets/js/menu.js`): cada entrada está siempre abierta,
 porque son textos de práctica independientes, no un currículo
 graduado. `lines` es el texto dividido en líneas cortas;
 `playTemplate(p)` convierte cada línea en un paso del motor de
@@ -352,7 +351,7 @@ en `data.js`; mantén `lines` a caracteres que el teclado modela
 mayúsculas con Shift — ver la lección "Mayúsculas" — y vocales
 acentuadas del español á/é/í/ó/ú, que son ortografía correcta y se
 esperan en un texto real en español). `expectedBaseChar()` en
-`js/sequence.js` quita el acento antes de buscar el dedo/tecla en pantalla,
+`assets/js/sequence.js` quita el acento antes de buscar el dedo/tecla en pantalla,
 ya que no hay una tecla `é` aparte — es la `e` compuesta con la tecla
 muerta del acento, la misma idea que una mayúscula resolviendo a su
 letra base. Evita igualmente `¡`, `¿`, `!` y `?`: a diferencia de los
@@ -368,7 +367,7 @@ bien!»). La frase `transferMessage` («Esto te ayuda a escribir mensajes
 reales a la familia en el ordenador.») ya no se añade a la superposición en
 ningún modo; la clave se queda en los `strings.*.js` sin usar, hasta que se
 quite o se use en otro sitio. La línea de estrellas (`T.starLine()` en
-`js/core.js`, que va como línea de meta de la superposición) se sigue
+`assets/js/core.js`, que va como línea de meta de la superposición) se sigue
 mostrando en cada finalización: las estrellas que hay y la siguiente meta.
 
 ### 2.5 Gate "solo ordenador" y bootstrap pre-paint de i18n
@@ -398,7 +397,7 @@ aplica a `<html>`, antes del primer paint, el tema, el tamaño de texto y
 los tres indicadores de ocultar/atenuar (`hide-legend`, `hide-numpad`,
 `dim-celebration`). Un ajuste `focusMode` antiguo se traduce a esos tres
 indicadores. Sin esto, la página parpadearía con el aspecto por defecto un
-instante antes de que `js/settings.js#applyOptions()` se ejecute en
+instante antes de que `assets/js/settings.js#applyOptions()` se ejecute en
 `DOMContentLoaded`.
 
 El HTML lleva al inicio del `<body>` un overlay estático
@@ -452,7 +451,7 @@ El contrato vive entero en `feedback.js`: `DEFAULT_REST_MINUTES` (20), el
 rango `REST_MIN`/`REST_MAX` (1 a 240 minutos) y el propio aviso. Se
 exportan en `App.feedback` junto con `normaliseRestMinutes()`, la única
 regla que decide qué es un intervalo válido, y esa función la usan las tres
-parties: `js/core.js` al normalizar lo guardado, el panel al confirmar lo
+parties: `assets/js/core.js` al normalizar lo guardado, el panel al confirmar lo
 escrito y el propio contador al leerlo. Lo que no vale (campo vacío, valor
 a medio escribir, algo de una versión anterior o un `localStorage` tocado a
 mano) vuelve al predeterminado; lo que se sale del rango se acerca al
@@ -514,7 +513,7 @@ aviso salta y pone el contador a cero, el reloj vuelve a cero en el mismo
 instante. `practiceSeconds()` solo devuelve segundos enteros; quien lo llama
 vuelve a leerlo con su propio temporizador.
 
-En `js/settings.js` el reloj son dos funciones que no deben separarse:
+En `assets/js/settings.js` el reloj son dos funciones que no deben separarse:
 `paintSessionTimer()` es dueña de lo que hay en pantalla (y, en la rama de
 "apagado", también de quitarlo), y `ensureTimerTicking()` decide si hay
 alguien preguntando que cambie. `ensureTimerTicking()` pinta **antes** de
@@ -525,7 +524,7 @@ de dejar un reloj corriendo detrás de un elemento oculto.
 
 El elemento es `role="timer"` con `aria-live="off"`: un número que cambia
 cada segundo no debe leerse en voz alta en cada cambio (WCAG 4.1.3), pero
-sí debe tener nombre, así que `js/settings.js` escribe un `aria-label` desde
+sí debe tener nombre, así que `assets/js/settings.js` escribe un `aria-label` desde
 `sessionTimerAria` junto al texto visible. Su color es
 `--color-text-soft`, no `--color-star`: la estrella es un logro y el reloj
 es información, y no debe leerse como un segundo premio en competencia.
@@ -747,14 +746,14 @@ falsa.
   dedo es, y la posición de la tecla en el teclado también lo dice. El
   texto de la leyenda sigue a la paleta (`legendHands` /
   `legendHandsHigh`); de eso se encarga `updateKeyboardLegend()` en
-  `js/keyboard-view.js`.
+  `assets/js/keyboard-view.js`.
 - *Contraste* (WCAG 1.4.6): cada tinte mantiene el glifo de la tecla en
   AAA (≥ 7:1) contra el color de texto de su tema, y cada color sólido
   supera 4.5:1 contra el fondo sobre el que se dibuja. Cada uno de los
   tres temas tiene su propio juego, porque un color que se lee sobre el
   crema no se lee sobre el casi negro.
 
-**Cómo se activa.** `applyOptions()` (en `js/settings.js`) pone o quita
+**Cómo se activa.** `applyOptions()` (en `assets/js/settings.js`) pone o quita
 `data-hand-contrast` en `<html>`; `assets/js/gate.js` también lo hace,
 antes del primer pintado, para que el teclado nunca muestre los colores
 viejos un momento y luego cambien delante de la persona. El atributo
@@ -780,7 +779,7 @@ Dos reglas gobiernan la pantalla que aparece cuando se gana una estrella
 **Dice las estrellas que tiene la persona.** La línea bajo la
 felicitación es «Ya tienes X estrellas · A por las Y estrellas», con X =
 las estrellas que tiene ahora y Y = el objetivo siguiente (el múltiplo de
-cinco más cercano). `starLine()` en `js/core.js` la construye con el
+cinco más cercano). `starLine()` en `assets/js/core.js` la construye con el
 total real y llama a `ApptonomiaStars.mark(total)` (lo que le avisa a la
 celebración de que hay una estrella nueva).
 
@@ -836,12 +835,12 @@ compartido lo **mueve**, nunca lo copia):
 Dos reglas:
 
 - **El título se escribe al cambiar de pantalla.** `showScreen()`
-  (`js/core.js`) llama a `showActivity(id)`, que escribe el título de esa
+  (`assets/js/core.js`) llama a `showActivity(id)`, que escribe el título de esa
   pantalla (`modeLessonsName`, `modeTemplatesName`, `notebookTitle`,
   `modeFreeName`) y muestra el bloque. La pantalla de juego escribe su
   propio título —el modo que se está practicando, con
-  `T.setActivityTitle()`, llamado por `js/sequence.js`, `js/challenge.js` y
-  `js/dictation.js`—, así que la cabecera dice «Lección: F y J» mientras esa
+  `T.setActivityTitle()`, llamado por `assets/js/sequence.js`, `assets/js/challenge.js` y
+  `assets/js/dictation.js`—, así que la cabecera dice «Lección: F y J» mientras esa
   lección está en marcha (en el subtítulo bajo la marca, vía
   `App.suiteChrome.setSubtitle` desde `setActivityTitle`). El menú y la pantalla del nombre no son una
   actividad: el bloque se queda oculto.

@@ -5,7 +5,7 @@
    and bump VERSION so the activate step purges the old cache.
    See CI-CD.md §"Cache contract" for the full contract.
    ============================================================ */
-var VERSION = 'teclatlon-v305';
+var VERSION = 'teclatlon-v306';
 
 var FILES = [
   './',
@@ -13,16 +13,16 @@ var FILES = [
   './404.html',
   './manifest.json',
   './app.js',
-  './js/core.js',
-  './js/keyboard-view.js',
-  './js/settings.js',
-  './js/sequence.js',
-  './js/practice-sets.js',
-  './js/modes.js',
-  './js/dictation.js',
-  './js/challenge.js',
-  './js/keyboard-input.js',
-  './js/menu.js',
+  './assets/js/core.js',
+  './assets/js/keyboard-view.js',
+  './assets/js/settings.js',
+  './assets/js/sequence.js',
+  './assets/js/practice-sets.js',
+  './assets/js/modes.js',
+  './assets/js/dictation.js',
+  './assets/js/challenge.js',
+  './assets/js/keyboard-input.js',
+  './assets/js/menu.js',
   './data.js',
   './strings.es.js',
   './strings.en.js',

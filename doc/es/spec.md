@@ -73,7 +73,7 @@ técnica expresada con dificultad.
    deben sumar esa cobertura; una lección que solo ejercita las
    letras nuevas que introduce está incompleta. Ver
    [`tecnico.md` §"Motor del juego de secuencia"](tecnico.md) para
-   el gancho en tiempo de ejecución (`buildLessonReview` en `js/modes.js`)
+   el gancho en tiempo de ejecución (`buildLessonReview` en `assets/js/modes.js`)
    que añade un paso de repaso al final de cada lección para que la
    cobertura acumulada se aplique al jugar.8. **Comunicación persuasiva al servicio del aprendizaje** (lista cerrada
    en §3.7 más abajo) — Teclatlon es una herramienta de práctica, no
@@ -211,7 +211,7 @@ quien la usa) sin nombrar públicamente un grupo clínico.
 ## 5.1 Panel de accesibilidad y juego (no negociable)
 
 Toda la configuración de la app vive en `state.options` (localStorage)
-y se aplica en arranque (`applyOptions()` en `js/settings.js`). Las
+y se aplica en arranque (`applyOptions()` en `assets/js/settings.js`). Las
 opciones de ayuda están apagadas por defecto, salvo el sonido de tecla y el
 texto del dedo, que empiezan encendidos: cada persona decide qué le ayuda.
 
