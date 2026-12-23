@@ -2,6 +2,8 @@
 
 This file is identical in every repository of the Miralante suite. Its canonical copy is `apptonomia/CI-CD.md`. Do not edit a copy: change the canon, then replicate it (see [Replication and check](#replication-and-check)).
 
+The facts specific to each app (Worker name, canonical URL, custom domain) are in [`CI-CD.app.md`](CI-CD.app.md), rendered in every repository from the suite template.
+
 It states only what is specific to this suite. Everything else is in the repository itself:
 
 | Fact | Where |
