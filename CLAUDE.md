@@ -98,7 +98,7 @@ The npm script names are the contract (`npm run lint`, `npm run test:sw`, and so
 - Do not push, deploy, publish or open or close external resources without explicit approval. A push to `main` is a production deploy, published automatically by Cloudflare Workers Builds (`CI-CD.md`). Never run `wrangler deploy` by hand.
 - Do not delete or revert changes from the user or another session to simplify your task. Integrate them or explain the conflict.
 - Do not edit a copy of a shared file by hand. Edit its canonical source and run its sync script.
-- Do not edit a lock file by hand. Record the reviewed file with the lock script (`node scripts/suite/lock-suite-docs.js --lock --only <app>`, run from `apptonomia/`).
+- Do not edit the lock (`scripts/checks/suite.lock.json`) by hand. If a protected file changed by mistake, put it back with `node scripts/checks/suite-lock.js --restore`. If the change is intended and reviewed, record it from `apptonomia/` with `node scripts/suite/suite-lock.js --lock --only <app>`.
 - Do not call `localStorage.clear()`. Reset only this app's own keys.
 - Do not write "discapacidad intelectual" or "intellectual disability" in anything the end user sees or hears. Use "usuario/persona tipo" (B.3).
 <!-- /fixed -->

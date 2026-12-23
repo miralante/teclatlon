@@ -1,9 +1,7 @@
 #!/usr/bin/env node
-// check-suite-i18n-doc.js — each app's i18n guide keeps the suite's shared validation paragraph, and
-// no guide changes without being recorded.
+// check-suite-i18n-doc.js — each app's i18n guide keeps the suite's shared block and shared validation paragraph.
 //
 //   npm run lint:i18n-doc          (from apptonomia: every sibling on disk)
-//   node scripts/suite/check-suite-i18n-doc.js --lock   (record the current guides as reviewed)
 //
 // Two layouts run the same rules, as in check-suite-docs.js:
 //   - in apptonomia, every sibling folder on disk is checked;
@@ -18,12 +16,8 @@
 //      scripts/suite/sync-i18n-doc.js --apply (apptonomia only); a sibling copies it from the template.
 //   1. Shared validation. The section "Shared validation" / "Validación compartida" must begin with the
 //      canonical paragraph: the first paragraph of the same section in the suite template.
-//   2. Modification lock. scripts/checks/i18n-doc.lock.json records the sha256 of each guide as reviewed.
-//      A guide that differs from its record was edited without being recorded: review the change, then run
-//      --lock to record it. Line endings do not count. --lock --only <app>[,...] records only those apps.
-//
-// EXEMPT apps keep the lock but not rule 1 (the reason is written here, not in the file). None today:
-// every app runs the shared i18n contract (test:i18n, and scripts/checks/i18n.js in lint).
+// A change to a guide after its review is caught by the suite lock (suite-lock.js), which also restores it.
+// --only <app>[,...] limits the run to those apps.
 //
 // Node only, no dependencies. Exit code 1 when a rule fails in check mode.
 
@@ -31,7 +25,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const crypto = require('crypto');
 
 const IN_SUITE = fs.existsSync(path.join(__dirname, 'lint-suite-sync.js'));
 const APP = IN_SUITE ? null : path.resolve(__dirname, '..', '..');
@@ -45,8 +38,6 @@ const SUITE_ROOT = path.resolve(CANON_ROOT, '..');
 const SIBLINGS = ['calculia', 'ludia', 'memofun', 'okeymoney', 'routime', 'sinonimia', 'teclatlon'];
 const LANGS = ['en', 'es'];
 const HEADING = { en: /^## .*shared validation/i, es: /^## .*validaci[oó]n compartida/i };
-const EXEMPT = {};
-const LOCK_REL = path.join('scripts', 'checks', 'i18n-doc.lock.json');
 
 const eolFree = (text) => text.replace(/\r\n/g, '\n');
 const squash = (text) => text.replace(/\s+/g, ' ').trim();
@@ -97,10 +88,6 @@ function canonParagraph(lang) {
   return body ? firstParagraph(body) : null;
 }
 
-function sha256(text) {
-  return crypto.createHash('sha256').update(text, 'utf8').digest('hex');
-}
-
 const BEGIN = '<!-- suite:i18n-doc:begin -->';
 const END = '<!-- suite:i18n-doc:end -->';
 
@@ -133,9 +120,11 @@ function canonBlock(lang) {
 }
 
 function checkBlock(dir, id, lang, canon, problems) {
-  if (EXEMPT[id]) return;
   const guide = guideOf(dir, lang);
-  if (!guide) return; // reported by the lock rule
+  if (!guide) {
+    problems.push(`${id}/doc/${lang}/i18n.md: missing`);
+    return;
+  }
   const parsed = sharedBlockOf(guide.text);
   if (parsed.state === 'unmarked') {
     problems.push(`${id}/${guide.rel}: no shared block markers (${BEGIN} ... ${END}); the project part must sit outside them`);
@@ -147,9 +136,8 @@ function checkBlock(dir, id, lang, canon, problems) {
 }
 
 function checkSection(dir, id, lang, canon, problems) {
-  if (EXEMPT[id]) return;
   const guide = guideOf(dir, lang);
-  if (!guide) return; // reported by the lock rule
+  if (!guide) return; // reported by checkBlock
   const body = sectionOf(guide.text, lang);
   if (body === null) {
     problems.push(`${id}/${guide.rel}: no "Shared validation" section (the shared paragraph must be there)`);
@@ -159,49 +147,6 @@ function checkSection(dir, id, lang, canon, problems) {
   if (own !== canon) {
     problems.push(`${id}/${guide.rel}: the shared validation paragraph differs from apptonomia (edit the first paragraph, keep addenda after it)`);
   }
-}
-
-function lockOf(dir) {
-  const file = path.join(dir, LOCK_REL);
-  if (!fs.existsSync(file)) return null;
-  return JSON.parse(fs.readFileSync(file, 'utf8')).docs;
-}
-
-function checkLock(dir, id, problems) {
-  const docs = lockOf(dir);
-  for (const lang of LANGS) {
-    const guide = guideOf(dir, lang);
-    if (!guide) {
-      problems.push(`${id}/doc/${lang}/i18n.md: missing`);
-      continue;
-    }
-    if (!docs) {
-      problems.push(`${id}/${LOCK_REL.split(path.sep).join('/')}: missing (run --lock once the guides are reviewed)`);
-      return;
-    }
-    const recorded = docs[guide.rel];
-    if (recorded === undefined) {
-      problems.push(`${id}/${guide.rel}: not in the lock (run --lock once the guide is reviewed)`);
-    } else if (recorded !== sha256(guide.text)) {
-      problems.push(`${id}/${guide.rel}: modified since the lock (review the change, then run --lock)`);
-    }
-  }
-}
-
-function writeLock(dir, id) {
-  const docs = {};
-  for (const lang of LANGS) {
-    const guide = guideOf(dir, lang);
-    if (guide) docs[guide.rel] = sha256(guide.text);
-  }
-  const file = path.join(dir, LOCK_REL);
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  const body = {
-    note: 'Written by apptonomia/scripts/suite/check-suite-i18n-doc.js --lock. Records the i18n guides as reviewed. Do not edit by hand.',
-    docs,
-  };
-  fs.writeFileSync(file, JSON.stringify(body, null, 2) + '\n', 'utf8');
-  console.log(`locked   ${id}/${LOCK_REL.split(path.sep).join('/')} (${Object.keys(docs).length} guide(s))`);
 }
 
 // --only <app>[,<app>...] limits the run to those apps (the ids of targets()).
@@ -228,10 +173,6 @@ function main() {
     console.log('skipped: the canonical apptonomia is not reachable (no SUITE_CANON_DIR, no ../apptonomia)');
     return;
   }
-  if (process.argv.includes('--lock')) {
-    for (const t of targets()) writeLock(t.dir, t.id);
-    return;
-  }
   const blocks = Object.fromEntries(LANGS.map((lang) => [lang, canonBlock(lang)]));
   if (LANGS.some((lang) => !blocks[lang])) {
     console.error(`suite i18n doc: the template has no usable shared block (${BEGIN} ... ${END}) in doc/templates/doc/<lang>/i18n.md`);
@@ -250,16 +191,15 @@ function main() {
       checkBlock(t.dir, t.id, lang, blocks[lang], problems);
       checkSection(t.dir, t.id, lang, canon[lang], problems);
     }
-    checkLock(t.dir, t.id, problems);
   }
   if (problems.length) {
     console.error(`suite i18n doc: ${problems.length} problem(s):`);
     for (const problem of problems) console.error(`  - ${problem}`);
-    console.error('Do not edit the shared paragraph by hand: copy it from apptonomia/doc/templates/doc/{en,es}/i18n.md. After an intended change, run --lock.');
+    console.error('Do not edit the shared paragraph by hand: copy it from apptonomia/doc/templates/doc/{en,es}/i18n.md.');
     process.exitCode = 1;
     return;
   }
-  console.log('OK: i18n guides keep the shared validation paragraph and match their lock');
+  console.log('OK: i18n guides keep the shared validation paragraph and shared block');
 }
 
 main();
