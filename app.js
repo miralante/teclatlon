@@ -210,7 +210,6 @@
     return;
   }
 
-  $('#freeArea').setAttribute('placeholder', App.i18n.t('freeAreaPlaceholder'));
   T.renderRows($('#numpad'), DATA.numpad);
   T.renderKeyboards();
   T.applyOptions();

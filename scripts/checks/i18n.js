@@ -9,6 +9,8 @@
  *   - a blank value is present in all locales or none, and {placeholders}
  *     match between locales.
  *
+ *   - the prepaint.js tag of every page has the languages, the default and the storage key of the engine.
+ *
  * Pass --html to also verify static data-i18n* keys on pages that load a
  * discoverable strings.<locale>.js file. App-specific checkers remain the
  * authority for richer runtime dictionaries and keys assembled in JavaScript.
@@ -58,7 +60,13 @@ function flatten(value, prefix, out) {
 
 function readDictionary(file, locale) {
   let captured = null;
-  const app = { i18n: { register(dictionary) { captured = dictionary; } } };
+  // A file may call register() several times: the engine merges the calls, so all of them count.
+  const app = { i18n: { register(dictionary, target) {
+    if (typeof target === 'string' && target !== locale) {
+      failures.push(relative(file) + ": registers '" + target + "' texts in the '" + locale + "' file");
+    }
+    captured = Object.assign(captured || {}, flatten(dictionary));
+  } } };
   const sandbox = { App: app, console: { warn() {} } };
   sandbox.window = sandbox;
   sandbox.I18N = {};
@@ -102,6 +110,33 @@ function discoverPairs(files) {
     pairs.get(dir).set(match[1], file);
   }
   return pairs;
+}
+
+// Each page repeats three constants of the engine in its prepaint.js tag, because that script runs before the
+// engine loads. A page left behind when a language is added would paint in the wrong one.
+function checkPrepaint(htmlFiles) {
+  const engine = path.join(ROOT, 'assets', 'js', 'i18n.js');
+  if (!fs.existsSync(engine)) return;
+  const source = fs.readFileSync(engine, 'utf8');
+  const constant = (name) => (new RegExp('\\bvar\\s+' + name + '\\s*=\\s*([^;]+);').exec(source) || [])[1] || '';
+  const strings = (text) => [...text.matchAll(/["']([^"']+)["']/g)].map((match) => match[1]).join(',');
+  const expected = {
+    'data-locales': strings(constant('SUPPORTED_LOCALES')),
+    'data-default': strings(constant('DEFAULT_LOCALE')),
+    'data-storage-key': strings(constant('STORAGE_KEY')),
+  };
+  for (const file of htmlFiles) {
+    const tag = /<script\b[^>]*\bprepaint\.js[^>]*>/i.exec(fs.readFileSync(file, 'utf8'));
+    if (!tag) continue;
+    for (const [name, value] of Object.entries(expected)) {
+      if (!value) continue;
+      checks++;
+      const found = (new RegExp(name + '\\s*=\\s*(["\'])(.*?)\\1').exec(tag[0]) || [])[2];
+      if ((found || '').replace(/\s+/g, '') !== value) {
+        failures.push(relative(file) + ': ' + name + '="' + (found || '') + '" on prepaint.js, and assets/js/i18n.js says "' + value + '"');
+      }
+    }
+  }
 }
 
 function main() {
@@ -161,6 +196,7 @@ function main() {
   // in JS, dynamic data, and built-in runtime dictionaries.
   const htmlFiles = files.filter((file) => file.endsWith('.html') &&
     !/(^|[\\/])(doc|tests|scripts|test-results|playwright-report)([\\/]|$)/.test(file));
+  checkPrepaint(htmlFiles);
   const scriptSrcRe = /\bsrc\s*=\s*(["'])(.*?)\1/gi;
   const attrRe = /\bdata-i18n(?:-[\w-]+)?\s*=\s*(["'])(.*?)\1/gi;
   for (const file of checkHtmlUsage ? htmlFiles : []) {

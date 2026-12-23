@@ -154,7 +154,7 @@
     "assets/js/i18n.js#i18n-core": {
       "type": "copy",
       "from": "scripts/suite/i18n-core.js",
-      "id": "42efd7b90e65b34b7c531847c14ef5978f651b7e"
+      "id": "8be7326f4174965ecaf0a4229f541bcec55d82a7"
     },
     "assets/js/locale-picker.js": {
       "type": "copy",
@@ -187,7 +187,7 @@
     },
     "doc/en/i18n.md": {
       "type": "reviewed",
-      "id": "9841a4fcc5ecb05e6ca39ab7633c5145a8543360"
+      "id": "823eb08927aaed9d9803cda5fdda30f7fa6a8762"
     },
     "doc/en/roles.md": {
       "type": "copy",
@@ -196,7 +196,7 @@
     },
     "doc/es/i18n.md": {
       "type": "reviewed",
-      "id": "7337f6cf851f86d627ad615803974474f32c5ef9"
+      "id": "5135d3511c26ee9fca40e7de26e7c6b957815bcc"
     },
     "doc/es/roles.md": {
       "type": "copy",
@@ -276,7 +276,7 @@
     "scripts/checks/i18n.js": {
       "type": "copy",
       "from": "scripts/suite/check-i18n.js",
-      "id": "8889c8e2a3938204c5c271511ad9452d4922fe71"
+      "id": "1df3b9561785c127d8822a9dd634b7e585b5edbe"
     },
     "scripts/checks/smoke-prod.js": {
       "type": "rendered",

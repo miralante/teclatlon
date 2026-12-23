@@ -324,6 +324,8 @@
     for (i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
     var aria = root.querySelectorAll("[data-i18n-aria]");
     for (i = 0; i < aria.length; i++) aria[i].setAttribute("aria-label", t(aria[i].getAttribute("data-i18n-aria")));
+    var hints = root.querySelectorAll("[data-i18n-placeholder]");
+    for (i = 0; i < hints.length; i++) hints[i].setAttribute("placeholder", t(hints[i].getAttribute("data-i18n-placeholder")));
     var meta = root.querySelectorAll("[data-i18n-meta]");
     for (i = 0; i < meta.length; i++) meta[i].setAttribute("content", t(meta[i].getAttribute("data-i18n-meta")));
     var titleKey = document.documentElement.getAttribute("data-i18n-title");
