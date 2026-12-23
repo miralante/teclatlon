@@ -18,13 +18,13 @@ It states only what is specific to this suite. Everything else is in the reposit
 
 1. Changes integrate directly into `main`; there are no pull requests. Parallel work happens in separate git worktrees on short-lived branches cut from the latest `main`.
 2. Before integrating, run the Validate jobs locally (the commands in `validate.yml`). Then fetch `main`, rebase onto it, re-run them on the rebased tree, and fast-forward `main`. Never force-push `main`.
-3. A push to `main` is a production deployment: Workers Builds publishes it right after the push, whether or not Validate passes. Get the owner's approval before each push.
+3. A push to `main` is a production deployment: Workers Builds publishes it right after the push, whether or not Validate passes. Only the build command stops it (see "Deploy and rollback"). Get the owner's approval before each push.
 4. The Validate workflow runs after every push to `main` and on every pull request, and never deploys. A red run on `main` means a gate was missed locally: fix it at once.
 5. When Workers Builds finishes, check the change on the live site (the route or function it touches). If it changed a file in the service worker's `FILES`, confirm `VERSION` was bumped in the same commit. If the live site is broken, roll back first (see "Deploy and rollback"), then fix forward.
 
 ## Branch protection
 
-The canonical `.github/workflows/validate.yml` is the one every sibling copies, so the Validate checks run the same way on every push to `main`: lint (secrets included), the sw.js VERSION bump, the Playwright UI and service-worker smoke, and suite drift. A copy that differs from it is drift, fixed by copying the canonical file; no check compares the copies yet. Apptonomia keeps its own workflow, because the portal has no service worker. Protection is a GitHub setting, not a file, so it is not replicated: it requires no pull request and no approving review, does not enforce on administrators, and blocks force pushes and deletion of `main`. The Validate checks cannot stop a push, so the change is validated locally before it is pushed.
+Every sibling carries the same `.github/workflows/validate.yml`, so the Validate checks run the same way on every push to `main`: lint (secrets included), the sw.js VERSION bump, the Playwright UI and service-worker smoke, the UI crawler (its routes split over four parallel jobs) and suite drift. The canonical file is `apptonomia/doc/templates/.github/workflows/validate.yml`. A copy that differs from it is drift: the file lock and `sync-whole-files.js` report it, and `sync-whole-files.js --apply` copies the canonical file. Apptonomia keeps its own workflow, because the portal has no service worker. Protection is a GitHub setting, not a file, so it is not replicated: it requires no pull request and no approving review, does not enforce on administrators, and blocks force pushes and deletion of `main`. The Validate checks cannot stop a push, so the change is validated locally before it is pushed.
 
 ## Gates and shared checks
 
@@ -42,17 +42,18 @@ A failed run opens an issue titled "Production smoke failed", or comments on the
 
 ## Deploy and rollback
 
-- Deployment is handled automatically by Workers Builds; no manual steps or secrets required. Reference: Workers Builds runs an empty build command and the deploy command `npx wrangler deploy`. Never run `wrangler deploy` or `wrangler pages deploy` by hand.
+- Deployment is handled automatically by Workers Builds; no manual steps or secrets required. Workers Builds runs the build command `npm run lint` and then the deploy command `npx wrangler deploy`. If the lint fails, nothing is published and the site keeps the last good version. Both commands are set in the dashboard (the Worker, Settings, Build), not in the repository. The browser tests do not run there: they finish after the site is published. Never run `wrangler deploy` or `wrangler pages deploy` by hand.
 - The project is a Worker with static assets: `wrangler.toml` sets `[assets]` and has no `main` script. Do not convert it to classic Pages.
 - Rollback: Cloudflare, Workers & Pages, the Worker, Deployments. Retry or roll back to the last good version. Then fix forward in a new commit, bumping `VERSION` if the app has a service worker.
 - Rebuild without a commit: Workers & Pages, the Worker, Create deployment.
 
 ## Routing, domains and URLs
 
-- A successful deployment can serve nothing. If the Worker shows **No active routes**, enable its workers.dev subdomain (Settings, Triggers), or add a `*/*` route on the account's workers.dev zone. Routes live in the dashboard, not in `wrangler.toml`, and need no rebuild.
-- Custom domains: Workers & Pages, the Worker, Custom domains.
-- Each repository may have a `CI-CD.app.md` at its root with its own domains and dashboard settings (canonical URL, `workers.dev` fallback). It is owned by that app: it is not replicated and not checked, and this file does not repeat its content.
-- Folder pages use implicit `index.html` lookup. Do not add a catch-all rewrite: `/index.html` matches it and Cloudflare reports an infinite loop. Unknown paths are served by `404.html` through the not-found setting.
+- A successful deployment can serve nothing. If the Worker shows **No active routes**, enable its workers.dev subdomain (Settings, Triggers), or add a `*/*` route on the account's workers.dev zone. Routes live in the dashboard and need no rebuild. The exception is ludia, whose custom domain is the `routes` entry of its `wrangler.toml`: there a change is a commit.
+- Custom domains: Workers & Pages, the Worker, Custom domains (ludia: `wrangler.toml`).
+- Each repository has a `CI-CD.app.md` at its root with its own domains and dashboard settings (canonical URL, `workers.dev` fallback). It is rendered from `apptonomia/doc/templates/CI-CD.app.md` with the values in `apptonomia/scripts/suite/ci-cd-app-md.js`, and `npm run lint` checks it. Do not edit a copy.
+- Folder pages use implicit `index.html` lookup. Do not add a catch-all rewrite: `/index.html` matches it and Cloudflare reports an infinite loop. Unknown paths are served by `404.html` through `not_found_handling = "404-page"` in `wrangler.toml`; `check-config.js` requires it.
+- `.assetsignore` lists what is not published. It is the same file in every repository, copied from `apptonomia/doc/templates/`.
 
 ## Cache and service worker
 

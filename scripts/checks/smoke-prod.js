@@ -50,6 +50,8 @@ async function main() {
   const missing = await get(PROD_URL + '/__smoke-missing__/', { redirect: 'manual' });
   if (missing.status === 404) ok('an unknown path answers 404');
   else fail('an unknown path answered ' + missing.status + ', expected 404');
+  if (/<html[\s>]/i.test(await missing.text())) ok('the 404 answer carries the page of the app');
+  else fail('the 404 answer is empty: wrangler.toml needs not_found_handling = "404-page"');
   const sw = await get(PROD_URL + '/sw.js', { redirect: 'manual' });
   const swBody = await sw.text();
   if (sw.status === 200 && /VERSION/.test(swBody)) ok('sw.js is served with its VERSION');

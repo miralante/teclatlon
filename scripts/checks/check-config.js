@@ -33,6 +33,8 @@
      9. app.config.json, the suite metadata read by scripts/build/build-head.js and
         scripts/build/build-llms-txt.js, exists with its required keys and
         well-formed values. The template must provide it too.
+     10. The deploy files: wrangler.toml serves 404.html for an unknown path, and _headers sends a
+        Content-Security-Policy on every page.
 
    Exit code 0 = clean. Otherwise each failure names the file and the rule.
    ============================================================ */
@@ -333,6 +335,22 @@ if (!fs.existsSync(metaPath)) {
     if (!hidden) {
       fail('app.config.json is published: add it to .assetsignore (build metadata, no visitor needs it)');
     }
+  }
+}
+
+/* 10. What Cloudflare publishes. Both faults are silent: the site works and only a wrong address, or an
+   attack, shows them. */
+{
+  report.checks++;
+  const wrangler = path.join(ROOT, 'wrangler.toml');
+  const toml = fs.existsSync(wrangler) ? fs.readFileSync(wrangler, 'utf8') : '';
+  if (!/^\s*not_found_handling\s*=\s*"404-page"/m.test(toml)) {
+    fail('wrangler.toml: [assets] needs not_found_handling = "404-page", or an unknown path shows a blank page');
+  }
+  report.checks++;
+  const everyPage = (common.readHeaders(ROOT) || '').split(/\r?\n(?=\S)/).find((block) => /^\/\*\s*$/m.test(block.split(/\r?\n/)[0]));
+  if (!everyPage || !/^\s+Content-Security-Policy:/im.test(everyPage)) {
+    fail('_headers: the /* rule needs a Content-Security-Policy');
   }
 }
 

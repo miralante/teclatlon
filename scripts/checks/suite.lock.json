@@ -1,6 +1,11 @@
 {
   "note": "Written by apptonomia/scripts/suite/suite-lock.js. Do not edit by hand.",
   "files": {
+    ".assetsignore": {
+      "type": "copy",
+      "from": "doc/templates/.assetsignore",
+      "id": "3e69256650208bd7ea00f9635c370b9c49b344c0"
+    },
     ".githooks/pre-commit": {
       "type": "copy",
       "from": "scripts/suite/git-hooks/pre-commit",
@@ -10,6 +15,15 @@
       "type": "copy",
       "from": "scripts/suite/git-hooks/pre-push",
       "id": "437d379e4fb240135b800990044827aa37b877e5"
+    },
+    ".github/workflows/smoke-prod.yml": {
+      "type": "rendered",
+      "id": "ddb5e63a47e0e265c55aa6ec7588a6bcaa6bd1f7"
+    },
+    ".github/workflows/validate.yml": {
+      "type": "copy",
+      "from": "doc/templates/.github/workflows/validate.yml",
+      "id": "d829b61d3c99065176214957509f35ff4ff40fd2"
     },
     "404.html": {
       "type": "rendered",
@@ -27,7 +41,7 @@
     "CI-CD.md": {
       "type": "copy",
       "from": "CI-CD.md",
-      "id": "8c05f69aeeea8457b0cc75f73a4a2dc46ea1c7a4"
+      "id": "9110cdc8ca1e4666dd51f2f33ab326b1c5835683"
     },
     "CLAUDE.md": {
       "type": "reviewed",
@@ -202,7 +216,7 @@
     "scripts/checks/check-config.js": {
       "type": "copy",
       "from": "scripts/suite/check-config.js",
-      "id": "f54f15781b7e0cc9a5a39c41929aa36e1a261824"
+      "id": "bf7818e38b4356b7e0d748f83f0eea9c9e9d4b95"
     },
     "scripts/checks/check-secrets.js": {
       "type": "copy",
@@ -238,6 +252,10 @@
       "type": "copy",
       "from": "scripts/suite/check-i18n.js",
       "id": "8889c8e2a3938204c5c271511ad9452d4922fe71"
+    },
+    "scripts/checks/smoke-prod.js": {
+      "type": "rendered",
+      "id": "939afc1d7300d16c3b74ea87a3a1101a44f3359c"
     },
     "scripts/checks/suite-branding.js": {
       "type": "copy",
