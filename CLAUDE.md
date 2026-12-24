@@ -51,11 +51,10 @@ The Miralante suite has eight apps. Paths are relative to this folder.
 ## 4. Layout
 
 ### 4.1 Layers
-Keyboard data and content (`data.js`: locale-neutral keyboard layouts, plus per-locale lessons, words and number-pad steps) → client modules (`js/*.js`: core state, keyboard view, sequence engine, modes, dictation, challenge, physical input and menu; `app.js` only wires the buttons and boots the app) → UI copy (`strings.es.js`, `strings.en.js`, both always loaded; `App.i18n` picks the active one) → shared core (`assets/js/`: `utils`, `i18n`, `tts`, `storage`, `feedback`) → service worker (`sw.js`). The function-to-module table is in [`doc/en/technical.md`](doc/en/technical.md) §2.2.
+Keyboard data and content (`data.js`: locale-neutral keyboard layouts, plus per-locale lessons, words and number-pad steps) → client modules (`assets/js/*.js`: core state, keyboard view, sequence engine, modes, dictation, challenge, physical input and menu; `app.js` only wires the buttons and boots the app) → UI copy (`strings.es.js`, `strings.en.js`, both always loaded; `App.i18n` picks the active one) → shared core (`assets/js/`: `utils`, `i18n`, `tts`, `storage`, `feedback`) → service worker (`sw.js`). The function-to-module table is in [`doc/en/technical.md`](doc/en/technical.md) §2.2.
 
 ### 4.2 Folder structure
-- `js/`: the client modules.
-- `assets/js/`, `assets/css/`: the shared core and styles. `assets/css/components.css` holds the shared components.
+- `assets/js/`, `assets/css/`: the client modules, the shared core and the styles. `assets/css/components.css` holds the shared components.
 - `data.js`: the practice content and the keyboard layouts.
 - `doc/`: canonical documents. `scripts/`: checks in the standard folders (§4.2.1).
 - The app is a single page: there is no landing and no per-tool routing.
@@ -73,13 +72,13 @@ Every app organises `scripts/` the same way, so a script that lives in one app c
 | `scripts/dev/` | local servers, git hooks and housekeeping |
 | `scripts/one-off/` | one-shot scripts, kept for the record |
 
-The npm script names are the contract (`npm run lint`, `npm run test:sw`, and so on); the folder only says what kind of script it is. The root of `scripts/` holds only entry points that run other scripts; everything else belongs to a folder.
+The npm script names are the contract (`npm run lint`, `npm run test:ui`, and so on); the folder only says what kind of script it is. The root of `scripts/` holds only entry points that run other scripts; everything else belongs to a folder.
 <!-- /fixed -->
 
 ### 4.3 File structure
 - `index.html`: the app itself; it holds the progress reset button ("🗑️ Borrar mi progreso").
 - `app.js`: boots the app and wires the buttons.
-- `js/`: the modules. The function-to-module table is in [`doc/en/technical.md`](doc/en/technical.md) §2.2.
+- `assets/js/`: the client modules, next to the shared core. The function-to-module table is in [`doc/en/technical.md`](doc/en/technical.md) §2.2.
 - `data.js`: the keyboard layouts and the practice content.
 - `sw.js`: the service worker; `FILES` and `VERSION` (`teclatlon-vN`).
 - `scripts/checks/check.js`: the validate gate.
@@ -123,25 +122,25 @@ The npm script names are the contract (`npm run lint`, `npm run test:sw`, and so
 <!-- fixed: suite-policies -->
 Each policy is summarised here. Its canonical text is in the source named. A rule in §5.6 overrides a policy here for this app only.
 
-- **B.1 Service worker cache.** Bump `VERSION` in `sw.js` in the same change as any edit to a cached file, and add new shipped files to `FILES`. A missed bump leaves users on the old version. Contract: `CI-CD.md`, "Cache contract". Check: `node scripts/checks/check-version-bump.js`.
+- **B.1 Service worker cache.** Bump `VERSION` in `sw.js` in the same change as any edit to a cached file, and add new shipped files to its file list (`FILES`; `ARCHIVOS` in Routime). A missed bump leaves users on the old version. Contract: `CI-CD.md`, "Cache and service worker". Check: `node scripts/checks/check-version-bump.js`.
 - **B.2 Language.** Code, comments and commit messages are in English. Every visible string exists in every supported locale (at least `es` and `en`), and no product change ships in one language only. Policy: `doc/en/i18n.md`.
-- **B.3 Accessibility and wording.** Easy-read; WCAG AA, with AAA where feasible (UNE 153101). Public-facing wording is "usuario/persona tipo". Canon: `doc/en/spec.md` §3, and `apptonomia/doc/en/guia-de-cumplimiento.md`.
-- **B.4 graphify.** When `graphify-out/graph.json` exists, answer codebase questions with `graphify query`, `graphify path` or `graphify explain` before reading raw files. Run `graphify update .` after code changes. Details: `doc/en/technical.md`.
+- **B.3 Accessibility and wording.** Easy-read; WCAG AA, with AAA where feasible (UNE 153101). Public-facing wording is "usuario/persona tipo". Canon: `doc/en/spec.md`, and `apptonomia/doc/en/guia-de-cumplimiento.md` §1, §2 and §3.
+- **B.4 graphify.** When `graphify-out/graph.json` exists, answer codebase questions with `graphify query`, `graphify path` or `graphify explain` before reading raw files. Run `graphify update .` after code changes. Details: `apptonomia/doc/en/technical.md` §3.
 - **B.5 GEO, AEO and LLMO.** Dublin Core meta tags, FAQPage JSON-LD and `llms.txt`, built from `app.config.json` by the apptonomia build scripts, with the AI-crawler allowlist in `robots.txt`. Canon: `apptonomia/doc/en/guia-de-cumplimiento.md` §7.
-- **B.6 Stars.** If the app shows stars, use the shared stars engine and never copy its logic. Canon: `apptonomia/CLAUDE.md`, §B.6.
+- **B.6 Stars.** If the app shows stars, use the shared stars engine and never copy its logic. Canon: `apptonomia/doc/en/spec.md` §2.6 (policy) and `apptonomia/doc/en/shared-blocks.md` (engine).
 - **B.7 Rewards.** One common policy: stars for completed activities and never subtracted; no timers, streaks, lives or comparison between people; each achievement announced once, neutrally. Canon: `apptonomia/doc/en/spec.md` §2.6.
-- **B.8 Layout.** Fluid containers, no horizontal overflow, controls usable at 320, 375 and 768 px and on desktop. Canon: `apptonomia/CLAUDE.md`, "Responsive design contract".
+- **B.8 Layout.** Fluid containers, no horizontal overflow, controls usable at 320, 375 and 768 px and on desktop. Canon: `apptonomia/CLAUDE.md` §5.7.
 - **B.9 Shared components.** A component used by two pages is defined once, in the app's shared stylesheet, and never copied into a page's own stylesheet.
 - **B.10 Settings and data reset.** Settings and the data reset live in the header gear drawer, not on a separate page. Canon: `apptonomia/doc/en/crear-app.md`.
 <!-- /fixed -->
 
 ### 5.6 Project-specific rules
 - **Computer keyboard only.** Teclatlon was split out of Apptonomia, where this was one activity with a tappable mobile keyboard. That mode was dropped on purpose. Do not reintroduce a tappable on-screen keyboard: the decorative keyboard mirrors the physical one, and the real input is always the physical keyboard.
-- **Trimmed shared core.** `assets/js/` is trimmed from Apptonomia's version to what this activity uses (`utils`, `i18n`, `tts`, `storage`, `feedback`). Do not re-add the multi-tool features (progress aggregation across tools, a font-size preference, structured data-tree merging) without a concrete need; they were cut deliberately.
+- **Trimmed shared core.** The core modules `utils`, `i18n`, `tts`, `storage` and `feedback` in `assets/js/` are trimmed to what this activity uses ([`doc/en/technical.md`](doc/en/technical.md) §2.1). Do not re-add the multi-tool features (progress aggregation across tools, structured data-tree merging) without a concrete need; they were cut deliberately.
 - **Responsive.** Follow B.8 for informational and menu pages. The typing workspace stays desktop-oriented because it needs a physical keyboard, and its mobile gate is intentional. Check 320, 375, 768 px and desktop for every other layout.
-- **Service worker.** Anything in `FILES` is served network-first with cache fallback. If `VERSION` is not bumped, a change stays trapped in old clients. Bump `VERSION` (`teclatlon-vN` → `teclatlon-vN+1`) after every commit that touches a file in `FILES`, and add any new file to `FILES` at the same time. Full contract: [`CI-CD.md`](CI-CD.md) "Cache contract".
+- **Service worker.** Anything in `FILES` is served network-first with cache fallback. If `VERSION` is not bumped, a change stays trapped in old clients. Bump `VERSION` (`teclatlon-vN` → `teclatlon-vN+1`) after every commit that touches a file in `FILES`, and add any new file to `FILES` at the same time. Full contract: [`CI-CD.md`](CI-CD.md) "Cache and service worker".
 - **Languages.** Per-locale practice content (lessons, words, number-pad steps) lives in the locale-split arrays of `data.js`. Product changes (lessons, words, accessibility labels, catalogue entries) must reach every locale; Spanish is the source of truth. Self-test: change the `es` file, then mirror it in `en`.
-- **Contrast and wording.** Okeymoney is the suite's contrast reference (`#F2F4F8` on `#161A21` is 14.6:1, `#B7BDC9` on `#161A21` is 8.4:1). The literal phrase "WCAG AA minimum, AAA whenever possible" is in [`doc/en/spec.md`](doc/en/spec.md) §3.6 and §5. Where each term may appear: "Discapacidad intelectual" is for internal documents only, and is forbidden on any public surface and in the app's own UI; "usuario/persona tipo" is for public surfaces. The app's UI does not mention the audience (§3.4). Content that names a clinical concept by its real-world name, such as a case study, is content, not audience labelling.
+- **Contrast and wording.** Okeymoney is the suite's contrast reference (`#F2F4F8` on `#161A21` is 14.6:1, `#B7BDC9` on `#161A21` is 8.4:1). The literal phrase "WCAG AA minimum, AAA whenever possible" is in [`doc/en/spec.md`](doc/en/spec.md) §5. Where each term may appear: "Discapacidad intelectual" is for internal documents only, and is forbidden on any public surface and in the app's own UI; "usuario/persona tipo" is for public surfaces. The app's UI does not mention the audience ([`doc/en/spec.md`](doc/en/spec.md) §4). Content that names a clinical concept by its real-world name, such as a case study, is content, not audience labelling.
 - **Shared components.** The shared stylesheet is `assets/css/components.css`. Calculia is the reference for the check (`calculia/scripts/checks/design.js`).
 - **Deploy.** A push to `main` only, published by Cloudflare Workers Builds, with approval first (§5.2).
 

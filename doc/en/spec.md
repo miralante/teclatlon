@@ -188,7 +188,7 @@ surfaces is neither necessary nor respectful of the audience —
 1. Easy Reading: short sentences, one idea per sentence.
 2. Buttons ≥ 64×64 px, spacing ≥ 16 px.
 3. High contrast (WCAG AA minimum, AAA whenever possible) — see
-   `CLAUDE.md` §"WCAG AAA baseline (suite-wide)" for the AAA criteria
+   `apptonomia/doc/en/guia-de-cumplimiento.md` §2 for the AAA criteria
    this project honours and why full AAA conformance is not feasible
    for a web app.
 4. Audio only where the activity design calls for it (🔊 button +

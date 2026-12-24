@@ -72,11 +72,11 @@ Aquí basta con saber tres cosas:
 - `manifest.json` y `sw.js` deben usar rutas relativas (empezar con
   `./`) para que la app funcione en cualquier host sin cambios.
 - `404.html`, `robots.txt` y `sitemap.xml` siguen el mismo patrón que
-  las otras apps de la suite (Calculia / Sinonimia) (se añaden a la
-  lista `FILES` del `sw.js` para que sigan funcionando offline).
+  las otras apps de la suite (Calculia / Sinonimia) (solo
+  `404.html` está en la lista `FILES` del `sw.js`, para que siga funcionando offline).
 - Un despliegue — incluso a un canal de previsualización — es una
   operación de red: pide confirmación antes de ejecutarlo (ver
-  `CLAUDE.md` §"Agent workflow").
+  `CLAUDE.md` §5.2).
 
 ### 1.2 Soporte multi-navegador
 
@@ -84,7 +84,7 @@ El teclado en pantalla, la guía de manos y la gestión de `keydown` físico
 deben funcionar en Chromium, Firefox y WebKit (Safari) en escritorio —
 esta es una app solo de escritorio, así que la emulación táctil/móvil
 queda fuera de alcance. Verifica manualmente en un navegador real antes
-de publicar un cambio en `app.js`, en un módulo de `js/`, en `index.html` o en `styles.css`.
+de publicar un cambio en `app.js`, en un módulo de `assets/js/`, en `index.html` o en `styles.css`.
 
 ---
 
@@ -172,9 +172,9 @@ que esta única actividad realmente usa:
 No vuelvas a añadir nada de lo anterior sin una necesidad concreta: se
 recortó a propósito, no por descuido.
 
-### 2.2 Lógica de la app: `js/` y `app.js` — scripts clásicos
+### 2.2 Lógica de la app: `assets/js/` y `app.js` — scripts clásicos
 
-La lógica vive en `js/*.js`: once módulos cargados con etiquetas
+La lógica vive en `assets/js/*.js`: diez módulos cargados con etiquetas
 `<script>` normales (sin ES modules, para que funcione desde `file://`).
 Cada módulo es un IIFE que recibe el espacio compartido `window.Teclatlon`
 (`T`):
@@ -607,13 +607,13 @@ siguiente pulsación.
 
 ---
 
-### 2.9 Convenciones de código de `js/` y `app.js`
+### 2.9 Convenciones de código de `assets/js/` y `app.js`
 
 Estas reglas mantienen legible la división en módulos. Salen del código
 real: si una deja de cumplirse, corrige la regla o el código, no las dos
 cosas a medias.
 
-**Forma de un módulo.** Cada archivo de `js/` empieza con la cabecera de
+**Forma de un módulo.** Cada archivo de `assets/js/` empieza con la cabecera de
 comentario (propósito, referencia a esta sección, cómo comparte estado) y
 es un único IIFE en modo estricto que recibe `window.Teclatlon`:
 
@@ -658,7 +658,7 @@ desde `file://`.
   al cargar. Así el orden de los `<script>` solo importa para el código que
   corre al cargar.
 - Todo lo que llame otro módulo tiene que estar exportado en `T`. Antes de
-  quitar o renombrar un export, busca `T.nombre` en `js/` y `app.js`.
+  quitar o renombrar un export, busca `T.nombre` en `assets/js/` y `app.js`.
   `scripts/checks/check.js` no lo comprueba.
 - El código que corre al cargar (cablear listeners y botones) puede usar
   `App.*`, `DATA` y los módulos anteriores en el orden de `index.html`.
@@ -690,7 +690,7 @@ lista.
 
 **Añadir un módulo nuevo.**
 
-1. Crea `js/<nombre>.js` con la cabecera y el IIFE de arriba.
+1. Crea `assets/js/<nombre>.js` con la cabecera y el IIFE de arriba.
 2. Añade `<script src="js/<nombre>.js"></script>` en `index.html`, después
    de sus dependencias y antes de `app.js`.
 3. Añade la ruta a `FILES` en `sw.js` y sube `VERSION`.
@@ -882,7 +882,7 @@ Mismo patrón multi-archivo que Apptonomia: `strings.es.js` y
 (ver `index.html`), y `App.i18n.locale()` decide cuál está activo.
 `scripts/checks/check.js` comprueba la paridad de claves entre ambos archivos
 (la app raíz y `legal/`). Los placeholders entre llaves (`'{n} veces'`)
-se sustituyen en el código de `js/` y `app.js` con `.replace('{n}', valor)`.
+se sustituyen en el código de `assets/js/` y `app.js` con `.replace('{n}', valor)`.
 
 Claves comunes ya registradas en `core.*` en `assets/js/i18n.js` (no las
 redefinas en `strings.<locale>.js`): `back`, `understood`, `listen`,
@@ -944,7 +944,7 @@ node scripts/checks/check.js
 `scripts/checks/check.js` comprueba: que cada archivo `.js` sea válido, que
 `strings.es.js` y `strings.en.js` tengan las mismas claves (app raíz y
 `legal/`), que cada ruta de `FILES` en `sw.js` exista en disco, que cada módulo de
-`js/` esté en `FILES` (si no, funcionaría online y fallaría sin conexión), y
+`assets/js/` esté en `FILES` (si no, funcionaría online y fallaría sin conexión), y
 que cada icono de `manifest.json` exista. La CI
 (`.github/workflows/validate.yml`) ejecuta el mismo comando en cada
 push y pull request.
@@ -1046,9 +1046,9 @@ Las otras apps de la suite:
 
 | Decisión | Dónde lo explica Teclatlon |
 |---|---|
-| "Sin landing, sin routing por herramienta, sin `/settings/`" | Este archivo §2 y `CLAUDE.md` "Architecture" |
+| "Sin landing, sin routing por herramienta, sin `/settings/`" | Este archivo §2 y `CLAUDE.md` §4.2 |
 | "`tools/<slug>/` por actividad se eliminó a propósito" | Este archivo §2 párrafo "Arquitectura" |
-| "`assets/js/` recortado a lo que esta única actividad usa" | Este archivo §2.1 "núcleo compartido" y `CLAUDE.md` |
+| "`assets/js/` recortado a lo que esta única actividad usa" | Este archivo §2.1 "núcleo compartido" y `CLAUDE.md` §5.6 |
 | "Por qué existe `wrangler.toml`, sin `_redirects`" | [`CI-CD.md`](../../CI-CD.md) "Why `wrangler.toml`?" y "Why no `_redirects`?" |
 | "Bilingüe por defecto (`es` + `en`); cómo añadir un tercer idioma" | [`i18n.md`](i18n.md) |
 | "Cero menciones de discapacidad / terapia ocupacional / menores en archivos visibles al usuario" | [`spec.md`](spec.md) §4 y `scripts/checks/check.js` §5 |
@@ -1334,7 +1334,7 @@ justificación canónica).
 | `i18n.js` | `App.i18n.{locale, setLocale, lang, register, t, pick, apply, SUPPORTED, DEFAULT_LOCALE, LABEL, FLAG}` | cada página |
 | `tts.js` | `App.tts.speak` | solo páginas que leen en voz alta (la mayoría) |
 | `storage.js` | `App.storage.{get, set, remove}` | solo páginas que leen o escriben `localStorage` (`index.html`, `config/`) |
-| `feedback.js` | `App.feedback.{success, encourage, celebrate}` | solo el código de la actividad (`js/` y `app.js`) |
+| `feedback.js` | `App.feedback.{success, encourage, celebrate}` | solo el código de la actividad (`assets/js/` y `app.js`) |
 
 El orden de carga es `utils.js → i18n.js → tts.js → storage.js →
 feedback.js → strings.<locale>.js → data.js → app.js`. `i18n.js`

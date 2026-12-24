@@ -68,10 +68,10 @@ configuration; the `sw.js` and SW-redirect note — live in
 - `manifest.json` and `sw.js` must use relative paths (start `./`) so
   the app works on any host without changes.
 - `404.html`, `robots.txt` and `sitemap.xml` follow the same pattern
-  as the other apps of the suite (Calculia / Sinonimia) (they are added
-  to the `sw.js` `FILES` list so they keep working offline).
+  as the other apps of the suite (Calculia / Sinonimia) (only
+  `404.html` is in the `sw.js` `FILES` list, so it keeps working offline).
 - A deploy — even to a preview channel — is a network operation: ask
-  before running one (see `CLAUDE.md` §"Agent workflow").
+  before running one (see `CLAUDE.md` §5.2).
 
 ### 1.2 Cross-browser support
 
@@ -79,7 +79,7 @@ The on-screen keyboard, hand guide and physical `keydown` handling must
 work on Chromium, Firefox and WebKit (Safari) on desktop — this is a
 desktop-only app, so mobile/touch emulation is out of scope. Verify
 manually in a real browser before landing a change to `app.js`,
-a `js/` module, `index.html`, or `styles.css`.
+a `assets/js/` module, `index.html`, or `styles.css`.
 
 ---
 
@@ -165,9 +165,9 @@ what this single activity actually uses:
 Don't re-add any of the above without a concrete need; they were cut on
 purpose, not missed.
 
-### 2.2 Client logic: `js/` and `app.js` — classic scripts
+### 2.2 Client logic: `assets/js/` and `app.js` — classic scripts
 
-The logic lives in ten `js/*.js` modules, loaded with plain
+The logic lives in ten `assets/js/*.js` modules, loaded with plain
 `<script>` tags (no ES modules, so the app still runs from `file://`).
 Each module is an IIFE that receives the shared namespace
 `window.Teclatlon` (`T`):
@@ -587,12 +587,12 @@ changes, so the effect is immediate instead of waiting for the next key.
 
 ---
 
-### 2.9 Coding conventions for `js/` and `app.js`
+### 2.9 Coding conventions for `assets/js/` and `app.js`
 
 These rules keep the module split readable. They come from the code as it
 is: if one stops holding, fix the rule or the code, not both halfway.
 
-**Shape of a module.** Every file in `js/` starts with a header comment
+**Shape of a module.** Every file in `assets/js/` starts with a header comment
 (purpose, a pointer to this section, how it shares state) and is a single
 strict-mode IIFE that receives `window.Teclatlon`:
 
@@ -634,7 +634,7 @@ from `file://`.
 - Call another module as `T.name(...)` at run time, never at load time.
   That way the `<script>` order only matters for code that runs on load.
 - Anything one module calls on another must be exported on `T`. Before you
-  remove or rename an export, search for `T.name` in `js/` and `app.js`.
+  remove or rename an export, search for `T.name` in `assets/js/` and `app.js`.
   `scripts/checks/check.js` does not check this.
 - Code that runs on load (wiring listeners and buttons) may use `App.*`,
   `DATA` and the modules before it in `index.html`. `app.js` is always last.
@@ -663,7 +663,7 @@ remove code that looks unused, check whether it is on that list.
 
 **Adding a new module.**
 
-1. Create `js/<name>.js` with the header and IIFE above.
+1. Create `assets/js/<name>.js` with the header and IIFE above.
 2. Add `<script src="js/<name>.js"></script>` in `index.html`, after its
    dependencies and before `app.js`.
 3. Add the path to `FILES` in `sw.js` and bump `VERSION`.
@@ -849,7 +849,7 @@ Same multi-file pattern as Apptonomia: `strings.es.js` and
 `App.i18n.register(dict, 'es' | 'en')`; both files always load (see
 `index.html`), and `App.i18n.locale()` decides which is active.
 `scripts/checks/check.js` checks key parity between the two files (root app and
-`legal/`). Brace placeholders (`'{n} times'`) are substituted in the `js/` modules and `app.js`
+`legal/`). Brace placeholders (`'{n} times'`) are substituted in the `assets/js/` modules and `app.js`
 with `.replace('{n}', value)`.
 
 Common keys already registered in `core.*` in `assets/js/i18n.js` (don't
@@ -907,7 +907,7 @@ node scripts/checks/check.js
 
 `scripts/checks/check.js` checks: every `.js` file parses, `strings.es.js` /
 `strings.en.js` have matching keys (root app and `legal/`), every path
-in `sw.js`'s `FILES` exists on disk, every `js/` module is listed in `FILES`
+in `sw.js`'s `FILES` exists on disk, every `assets/js/` module is listed in `FILES`
 (otherwise the app would work online and fail offline), and every `manifest.json`
 icon exists. CI (`.github/workflows/validate.yml`) runs the same
 command on every push and pull request.
@@ -1007,9 +1007,9 @@ The other apps of the suite:
 
 | Decision | Where Teclatlon explains it |
 |---|---|
-| "No landing page, no per-tool routing, no `/settings/`" | This file §2 and `CLAUDE.md` "Architecture" |
+| "No landing page, no per-tool routing, no `/settings/`" | This file §2 and `CLAUDE.md` §4.2 |
 | "`tools/<slug>/` per activity was deliberately dropped" | This file §2 "Architecture" paragraph |
-| "`assets/js/` trimmed to what this single activity actually uses" | This file §2.1 "shared core" and `CLAUDE.md` |
+| "`assets/js/` trimmed to what this single activity actually uses" | This file §2.1 "shared core" and `CLAUDE.md` §5.6 |
 | "Why `wrangler.toml` exists, no `_redirects`" | [`CI-CD.md`](../../CI-CD.md) "Why `wrangler.toml`?" and "Why no `_redirects`?" |
 | "Cross-repo suite pattern, what is forbidden across all apps" | [§8.5 below](#85-what-is-forbidden-across-the-suite) |
 | "How to migrate the rare SPA-merge leftover if it shows up" | [§8.5 below](#85-what-is-forbidden-across-the-suite) |
@@ -1287,7 +1287,7 @@ in §2.1 above are the canonical rationale).
 | `i18n.js` | `App.i18n.{locale, setLocale, lang, register, t, pick, apply, SUPPORTED, DEFAULT_LOCALE, LABEL, FLAG}` | every page |
 | `tts.js` | `App.tts.speak` | only pages that read aloud (most do) |
 | `storage.js` | `App.storage.{get, set, remove}` | only pages that read or write `localStorage` (`index.html`, `config/`) |
-| `feedback.js` | `App.feedback.{success, encourage, celebrate}` | only the activity's code (`js/` and `app.js`) |
+| `feedback.js` | `App.feedback.{success, encourage, celebrate}` | only the activity's code (`assets/js/` and `app.js`) |
 
 The load order is `utils.js → i18n.js → tts.js → storage.js →
 feedback.js → strings.<locale>.js → data.js → app.js`. `i18n.js`

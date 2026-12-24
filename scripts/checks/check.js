@@ -48,7 +48,7 @@ function listJsRecursive(dir) {
 /* 1. JS syntax */
 const jsFiles = [
   ...common.listDir(ROOT, /\.js$/),
-  ...['assets/js', 'js', 'legal', 'about', 'scripts'].flatMap((d) => listJsRecursive(path.join(ROOT, d))),
+  ...['assets/js', 'legal', 'about', 'scripts'].flatMap((d) => listJsRecursive(path.join(ROOT, d))),
 ];
 jsFiles.forEach((file) => {
   report.checks++;
@@ -61,7 +61,7 @@ jsFiles.forEach((file) => {
   common.checkLocaleParity(report, path.join(ROOT, d), d ? `${d}/` : 'strings.<locale>.js');
 });
 
-/* 3. sw.js FILES: every path exists, and every js/ module is listed */
+/* 3. sw.js FILES: every path exists, and every assets/js/ module is listed */
 report.checks++;
 const swText = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
 const filesMatch = swText.match(/var FILES = \[([\s\S]*?)\];/);
@@ -78,12 +78,15 @@ if (!filesMatch) {
       report.failures.push(`sw.js: FILES lists ${m[1]} but it does not exist on disk`);
     }
   }
-  /* A js/ module loaded by index.html but missing from FILES works online and
+  /* An assets/js/ module loaded by index.html but missing from FILES works online and
      breaks offline. */
-  listJsRecursive(path.join(ROOT, 'js')).forEach((file) => {
+  const modules = listJsRecursive(path.join(ROOT, 'assets', 'js'));
+  /* An empty list means the folder moved and this gate would check nothing. */
+  if (!modules.length) report.failures.push('sw.js: no modules found in assets/js/, so FILES cannot be checked');
+  modules.forEach((file) => {
     report.checks++;
     const p = './' + common.rel(ROOT, file);
-    if (!listed.has(p)) report.failures.push(`sw.js: FILES is missing ${p} (js/ module loaded by index.html)`);
+    if (!listed.has(p)) report.failures.push(`sw.js: FILES is missing ${p} (assets/js/ module loaded by index.html)`);
   });
 }
 
@@ -207,7 +210,6 @@ function checkUsageAgainstRegistration(usedEntries, builtinObj, registeredDicts,
     .concat(extractJsI18nCalls(path.join(ROOT, 'app.js')))
     .concat(extractJsI18nCalls(path.join(ROOT, 'data.js')));
   listJsRecursive(path.join(ROOT, 'assets', 'js')).forEach((f) => { usedRoot = usedRoot.concat(extractJsI18nCalls(f)); });
-  listJsRecursive(path.join(ROOT, 'js')).forEach((f) => { usedRoot = usedRoot.concat(extractJsI18nCalls(f)); });
 
   const usedLegal = extractHtmlKeys(path.join(ROOT, 'legal', 'index.html'));
 

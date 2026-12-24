@@ -193,7 +193,7 @@ quien la usa) sin nombrar públicamente un grupo clínico.
 1. Lectura fácil: frases cortas, una idea por frase.
 2. Botones ≥ 64×64 px, espaciado ≥ 16 px.
 3. Alto contraste (WCAG AA mínimo, AAA cuando sea posible) — ver
-   `CLAUDE.md` §"WCAG AAA baseline (suite-wide)" para los criterios
+   `apptonomia/doc/es/guia-de-cumplimiento.md` §2 para los criterios
    AAA que este proyecto honra y por qué la conformidad AAA completa
    no es viable para una aplicación web.
 4. Audio solo cuando el diseño de la actividad lo requiere (botón 🔊 +
