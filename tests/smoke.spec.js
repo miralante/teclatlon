@@ -378,7 +378,20 @@ test('the 404 page is an error page, with the components, the error and the way 
   await expectPageComponents(page);
   await expectHeaderParts(page);
   await expectFooterParts(page);
-  await expect(page.locator('main h1')).toHaveText('Página no encontrada');
+  /* The page has no dictionary: it carries each text in both languages and shows one. */
+  for (const [locale, heading] of [['es', 'Página no encontrada'], ['en', 'Page not found']]) {
+    await page.goto(`/esta-pagina-no-existe/?lang=${locale}`);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(page.locator('main h1')).toHaveText(heading, { useInnerText: true });
+    const hidden = page.locator(`main [data-suite-lang]:not([lang="${locale}"])`);
+    await expect(hidden).toHaveCount(3);
+    for (const text of await hidden.all()) await expect(text).toBeHidden();
+  }
+  /* The picker changes the language here too, with no engine on the page. */
+  await page.locator('.locale-settings-trigger').click();
+  await page.locator('.locale-picker-btn').click();
+  await page.locator('.locale-picker-panel li[data-locale="es"]').click();
+  await expect(page.locator('main h1')).toHaveText('Página no encontrada', { useInnerText: true });
   // The way back is root-absolute: Cloudflare serves this page at the URL
   // that was asked for, so a relative link would resolve to another 404.
   await expect(page.locator('main a')).toHaveAttribute('href', '/');

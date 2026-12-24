@@ -330,6 +330,14 @@
         nativeLabel(chosen),
         prev
       );
+    } else if (typeof ON_CHANGE !== 'function' && !(window.App && window.App.i18n)) {
+      /* 2c) A page with no engine and no listener (404.html): nothing else would show the
+         choice, so it reloads, as the engine does. ?lang= beats the saved choice, so it moves too. */
+      var next = new URL(window.location.href);
+      if (next.searchParams.has('lang')) next.searchParams.set('lang', chosen);
+      if (next.href === window.location.href) window.location.reload();
+      else window.location.replace(next.href);
+      return;
     }
 
     /* 3) Reflejar el cambio en la UI del propio picker. */

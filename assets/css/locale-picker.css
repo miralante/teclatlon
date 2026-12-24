@@ -14,6 +14,11 @@
    --lp-text, --lp-accent) para adaptar el componente a su paleta
    de marca sin tener que tocar el CSS. */
 
+/* A text that a page carries once per language (<span data-suite-lang lang="en">), for pages
+   without a dictionary, such as 404.html: only the one of <html lang> shows. */
+html:lang(es) [data-suite-lang]:not(:lang(es)),
+html:lang(en) [data-suite-lang]:not(:lang(en)) { display: none; }
+
 #locale-picker {
   position: relative;
   display: inline-flex;
