@@ -22,6 +22,20 @@ function watchErrors(page) {
   return errors;
 }
 
+/* Tells when the page has no request in flight and none started or ended in the last half
+   second. The test counts the requests itself because Playwright's 'networkidle' sometimes
+   never arrives, although every request has ended, and the test then waited until its timeout.
+   Call it before page.goto. */
+function watchNetwork(page) {
+  const open = new Set();
+  let last = Date.now();
+  const ended = (request) => { open.delete(request); last = Date.now(); };
+  page.on('request', (request) => { open.add(request); last = Date.now(); });
+  page.on('requestfinished', ended);
+  page.on('requestfailed', ended);
+  return () => (Date.now() - last < 500 ? ['settling'] : [...open].map((request) => request.url()));
+}
+
 /* The shared configuration as the page sees it. */
 async function pickerConfig(page) {
   return page.evaluate(() => {
@@ -114,8 +128,9 @@ test.describe('shared configuration', () => {
 
   test('the home page loads without console errors', async ({ page }) => {
     const errors = watchErrors(page);
+    const pendingRequests = watchNetwork(page);
     await page.goto('./');
-    await page.waitForLoadState('networkidle');
+    await expect.poll(pendingRequests, { message: 'the home page still has requests in flight', timeout: 30000 }).toEqual([]);
     expect(errors).toEqual([]);
   });
 });

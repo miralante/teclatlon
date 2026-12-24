@@ -315,7 +315,7 @@
     "tests/config.spec.js": {
       "type": "copy",
       "from": "scripts/suite/config.spec.js",
-      "id": "8bb73feccdaae81a85c18b68de993bdbb66cf923"
+      "id": "21dec02b43bfef59458a3b83b8bee7e1cc013423"
     },
     "tests/header-problems.js": {
       "type": "copy",
