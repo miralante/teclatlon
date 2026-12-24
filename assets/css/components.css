@@ -620,13 +620,28 @@
    block of a subpage (back link, icon, title) in the centre, then the controls
    (stars counter and settings gear). Touch targets are at least 44px. Everything
    wraps, so nothing scrolls sideways at 320px. Colours come from the app's
-   tokens, with a neutral fallback. */
+   tokens, with a neutral fallback.
+
+   The LOOK (sizes, colours, borders, spaces) is not written here: it is in the variables
+   --suite-* of suite-skin.css, and an app changes them in its brand.css. This file sets the
+   layout and reads the variables. */
 .suite-chrome-header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding-block: 4px;
+  gap: var(--suite-header-gap);
+  padding-block: var(--suite-header-pad-block);
+  padding-inline: var(--suite-header-pad-inline);
+  background: var(--suite-header-bg);
+  color: var(--suite-header-color);
+  border-block-end: var(--suite-header-border);
+  border-radius: var(--suite-header-radius);
+  box-shadow: var(--suite-header-shadow);
+}
+
+/* The room between the header of a subpage and what follows it. */
+.suite-chrome-header:has(> .suite-chrome-activity) {
+  margin-block-end: var(--suite-header-space);
 }
 
 /* The brand: the mark or the logo on the left, the name and the byline stacked on its right.
@@ -673,22 +688,24 @@
 }
 
 .suite-chrome-logo {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
+  flex: 0 0 var(--suite-logo-size);
+  width: var(--suite-logo-size);
+  height: var(--suite-logo-size);
   margin: 0;
 }
 
 .suite-chrome-name {
   margin: 0;
-  font-size: 1.05rem;
-  font-weight: 800;
+  font-size: var(--suite-name-size);
+  font-weight: var(--suite-name-weight);
+  color: var(--suite-name-color);
   line-height: 1.2;
 }
 
 .suite-chrome-byline {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--suite-byline-size);
+  color: var(--suite-byline-color);
   line-height: 1.3;
 }
 
@@ -716,7 +733,7 @@
   flex: none;
   display: inline-flex;
   align-items: center;
-  font-size: var(--text-large, 1.5rem);
+  font-size: var(--suite-title-size);
   line-height: 1.2;
   white-space: nowrap;
   font-family: 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
@@ -732,10 +749,10 @@
   margin: 0;
   flex: 1 1 0;
   min-width: 0;
-  text-align: start;
-  font-size: var(--text-large, 1.5rem);
+  text-align: var(--suite-title-align);
+  font-size: var(--suite-title-size);
   line-height: 1.2;
-  color: var(--accent, inherit);
+  color: var(--suite-title-color);
   /* The title may start with an emoji (the activity's picto). The text font has no
      colour emoji glyphs, so the emoji fonts are listed after it: otherwise the picto
      can render as a blank square. */
@@ -772,10 +789,10 @@
 .suite-chrome-details > p {
   margin: 0;
   font-weight: 400;
-  font-size: var(--suite-tagline-size, 18px);
+  font-size: var(--suite-tagline-size);
   line-height: 1.35;
   text-align: start;
-  color: var(--suite-tagline-color, var(--color-text-soft, inherit));
+  color: var(--suite-tagline-color);
 }
 
 /* The subtitle of the header (data-suite-subtitle): the name of a subactivity, on its own line
@@ -790,10 +807,10 @@
   gap: 8px;
   margin: 0;
   font-weight: 600;
-  font-size: var(--suite-subtitle-size, 1.1rem);
+  font-size: var(--suite-subtitle-size);
   line-height: 1.3;
   text-align: start;
-  color: var(--suite-subtitle-color, var(--color-text-soft, inherit));
+  color: var(--suite-subtitle-color);
   font-family: var(--font-text), 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji', sans-serif;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -824,14 +841,14 @@
   gap: 9px;
   min-height: 44px;
   padding: 8px 14px;
-  border-radius: 14px;
+  border-radius: var(--suite-nav-radius);
   font-weight: 700;
   text-decoration: none;
   color: inherit;
 }
 
 .suite-chrome-nav a[aria-current="page"] {
-  background: var(--suite-nav-current, var(--accent-soft));
+  background: var(--suite-nav-current);
 }
 
 .suite-chrome-nav a:focus-visible {
@@ -876,13 +893,13 @@
   min-height: 0;
   margin: 0;
   padding: 2px 8px;
-  font-size: var(--suite-stars-size, 18px);
+  font-size: var(--suite-stars-size);
   font-weight: var(--weight-strong, 700);
-  color: var(--color-star, inherit);
+  color: var(--suite-stars-color);
   line-height: 1.3;
   white-space: nowrap;
-  border-radius: 999px;
-  background: var(--accent-2-soft);
+  border-radius: var(--suite-stars-radius);
+  background: var(--suite-stars-bg);
 }
 
 /* The number and the star share the counter's size. The number takes the app's display
@@ -898,17 +915,22 @@
 }
 
 /* The footer: a rule above the links (about, legal, and the contact address when the app has
-   one). The layout is the block's; the rule takes the app's border colour from its tokens. */
+   one). The layout is the block's; the look comes from the skin (suite-skin.css). */
 .suite-chrome-footer {
-  margin-block-start: 32px;
-  padding-block: 16px;
-  border-top: 1px solid var(--color-border);
+  margin-block-start: var(--suite-footer-space);
+  padding-block: var(--suite-footer-pad-block);
+  padding-inline: var(--suite-footer-pad-inline);
+  background: var(--suite-footer-bg);
+  color: var(--suite-footer-color);
+  border-top: var(--suite-footer-border);
+  border-radius: var(--suite-footer-radius);
 }
 
 .suite-chrome-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 16px;
+  justify-content: var(--suite-footer-align);
+  gap: var(--suite-footer-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -919,23 +941,24 @@
   align-items: center;
   min-height: 44px;
   padding-inline: 4px;
-  color: inherit;
+  font-size: var(--suite-footer-link-size);
+  color: var(--suite-footer-link-color);
   overflow-wrap: anywhere;
 }
 
 @media (max-width: 480px) {
-  .suite-chrome-header { padding-block: 2px; }
-  .suite-chrome-details > p { font-size: var(--suite-tagline-size-phone, 16px); }
-  .suite-chrome-name { font-size: 1rem; }
+  .suite-chrome-header { padding-block: var(--suite-header-pad-block-phone); }
+  .suite-chrome-details > p { font-size: var(--suite-tagline-size-phone); }
+  .suite-chrome-name { font-size: var(--suite-name-size-phone); }
   .suite-chrome-activity h1,
-  .suite-chrome-title-icon { font-size: 1.25rem; }
+  .suite-chrome-title-icon { font-size: var(--suite-title-size-phone); }
   /* Phones: the brand gives up width (its byline wraps) so the stars and the gear keep
      the first row. The activity block takes the row below, and its title text wraps
      inside the space that is left beside the icon. */
   .suite-chrome-brand { flex: 1 1 0; }
   .suite-chrome-controls { margin-inline-start: auto; order: 1; }
   .suite-chrome-activity { flex: 1 0 100%; order: 2; flex-wrap: nowrap; justify-content: flex-start; }
-  .suite-chrome-activity h1 { flex: 1 1 0; min-width: 0; text-align: start; }
+  .suite-chrome-activity h1 { flex: 1 1 0; min-width: 0; text-align: var(--suite-title-align); }
 }
 
 /* The body: the page's content region, between the header and the footer.
@@ -943,7 +966,7 @@
    is generic on purpose: it sets the width, the side gutters and min-width:0
    (so nothing pushes the page sideways). It never sets a grid, a flex or a
    vertical rhythm: each app keeps its own inner layout (stack, pila, modulos,
-   cards, decks). An app sets its width with --suite-main-max in its tokens.
+   cards, decks). An app sets its width with --suite-main-max (see suite-skin.css).
    A body placed directly inside a .container takes no gutters of its own, since
    the container already provides them for the header, the body and the footer. */
 .suite-main,
@@ -952,10 +975,10 @@
 .suite-chrome-flow {
   box-sizing: border-box;
   width: 100%;
-  max-width: var(--suite-main-max, 100%);
+  max-width: var(--suite-main-max);
   margin-inline: auto;
-  padding-inline: var(--suite-main-gutter, clamp(12px, 3vw, 24px));
-  padding-block: var(--suite-main-pad-block, 0);
+  padding-inline: var(--suite-main-gutter);
+  padding-block: var(--suite-main-pad-block);
   min-width: 0;
 }
 
@@ -969,8 +992,8 @@
 /* The page progress bar and the instruction, components of their own like the header
    and the footer. The script moves them out of the body, between the header and the
    body, each in a row with the body's width and gutters. The nodes keep their ids and
-   their updates. Only the layout and the size are shared; the colours are the app's
-   own, from its tokens, so each app keeps its branding. */
+   their updates. The size, the colours and the space come from the skin
+   (--suite-progress-*), whose colours are the app's own tokens. */
 .suite-chrome-instruction,
 .suite-chrome-progress {
   padding-block: 0;
@@ -984,13 +1007,13 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  margin-block: 0 var(--suite-progress-gap, 12px);
+  margin-block: 0 var(--suite-progress-gap);
 }
 
 .suite-chrome-progress > .progress-bar {
   display: block;
   width: 100%;
-  height: 6px;
+  height: var(--suite-progress-height);
   margin: 0;
   flex: none;
 }
@@ -1006,8 +1029,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--suite-flow-gap, 12px);
-  padding-block: var(--suite-flow-gap, 12px);
+  gap: var(--suite-flow-gap);
+  padding-block: var(--suite-flow-gap);
 }
 
 .suite-chrome-flow > .suite-chrome-menu {
@@ -1029,11 +1052,8 @@
 
 /* The size and the paint of the row's buttons (the menu and the screen's) are the .btn of the
    suite (suite-base.css), the same in every app. Their width is one value for the whole suite,
-   --suite-button-width. An app that needs another width sets that variable once in its own
-   stylesheet; nothing is measured on the page. */
-:root {
-  --suite-button-width: 160px;
-}
+   --suite-button-width (suite-skin.css). An app that needs another width sets that variable once
+   in its brand.css; nothing is measured on the page. */
 
 /* The height is the sample's exactly (--button-height, set by the script), so the row's buttons take
    the screen's button height, not a minimum. With a sample, the vertical padding is released and the

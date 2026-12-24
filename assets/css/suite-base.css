@@ -10,7 +10,8 @@
 
    Load order in every app's pages:
      1. assets/css/suite-base.css   (this file: vocabulary and defaults)
-     2. assets/css/brand.css        (the app's own brand: accent colours)
+     2. assets/css/brand.css        (the app's own brand: accent colours, and the skin
+                                    variables --suite-* it wants different from the suite)
      3. the app's own tokens and components (refine, never redefine brand)
 
    The vocabulary part holds only variables. The blocks that paint elements
@@ -71,6 +72,98 @@
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
+/* suite:suite-skin:begin
+   The skin of the suite: how the shared modules LOOK (header, footer, body, progress bar).
+   ONE place for the whole suite. Canonical source: apptonomia/scripts/suite/suite-skin.css.
+   sync-suite-blocks.js copies it, between its markers, into the template's suite-base.css, which
+   sync-suite-base.js copies to every app. Never edit a copy by hand.
+
+   It holds only variables. The rules that read them are in suite-chrome.css (header, footer,
+   body, progress row) and in suite-base.css (progress track).
+
+   Order of precedence, from less to more specific:
+     1. this file               a change here reaches every app that does not say otherwise
+     2. <app>/assets/css/brand.css   an app sets the same variable there, for itself only
+     3. a page or an element    sets the variable on its own selector, for that part only
+
+   Ludia and Sinonimia have an independent skin: their brand.css sets every variable of this file,
+   so a change here does not alter them (sync-suite-skin.js checks it).
+
+   A new variable takes the name --suite-<module>-<property>, and its default is the look the
+   suite already has. "-phone" is the value up to 480px. To inherit a colour write currentColor
+   and to inherit a size write 1em: a variable cannot hold the word "inherit".
+   Guide: doc/en/shared-blocks.md, "Skin". */
+:root {
+  /* Header: the bar. */
+  --suite-header-bg: transparent;
+  --suite-header-color: currentColor;
+  --suite-header-border: 0 none currentColor;
+  --suite-header-radius: 0;
+  --suite-header-shadow: none;
+  --suite-header-pad-block: 4px;
+  --suite-header-pad-block-phone: 2px;
+  --suite-header-pad-inline: 0;
+  --suite-header-gap: 8px;
+  --suite-header-space: 0;                 /* room under the header of a subpage */
+
+  /* Header: the brand (logo, name, byline). */
+  --suite-logo-size: 44px;
+  --suite-name-size: 1.05rem;
+  --suite-name-size-phone: 1rem;
+  --suite-name-weight: 800;
+  --suite-name-color: currentColor;
+  --suite-byline-size: 0.9rem;
+  --suite-byline-color: currentColor;
+
+  /* Header: the title of a subpage, its subtitle and the tagline of a home page. */
+  --suite-title-size: var(--text-large, 1.5rem);
+  --suite-title-size-phone: 1.25rem;
+  --suite-title-color: var(--accent, currentColor);
+  --suite-title-align: start;
+  --suite-subtitle-size: 1.1rem;
+  --suite-subtitle-color: var(--color-text-soft, currentColor);
+  --suite-tagline-size: 18px;
+  --suite-tagline-size-phone: 16px;
+  --suite-tagline-color: var(--color-text-soft, currentColor);
+
+  /* Header: the navigation row and the stars counter. */
+  --suite-nav-current: var(--accent-soft);
+  --suite-nav-radius: 14px;
+  --suite-stars-size: 18px;
+  --suite-stars-bg: var(--accent-2-soft);
+  --suite-stars-color: var(--color-star, currentColor);
+  --suite-stars-radius: 999px;
+
+  /* Footer. */
+  --suite-footer-bg: transparent;
+  --suite-footer-color: currentColor;
+  --suite-footer-border: 1px solid var(--color-border);
+  --suite-footer-radius: 0;
+  --suite-footer-space: 32px;              /* room above the footer */
+  --suite-footer-pad-block: 16px;
+  --suite-footer-pad-inline: 0;
+  --suite-footer-align: flex-start;        /* the links: flex-start, center, space-between */
+  --suite-footer-gap: 4px 16px;
+  --suite-footer-link-size: 1em;
+  --suite-footer-link-color: currentColor;
+
+  /* Body: width, side gutters and vertical padding, and the row of buttons under it. */
+  --suite-main-max: 100%;
+  --suite-main-gutter: clamp(12px, 3vw, 24px);
+  --suite-main-pad-block: 0;
+  --suite-flow-gap: 12px;
+  --suite-button-width: 160px;
+
+  /* Progress bar. */
+  --suite-progress-height: 6px;
+  --suite-progress-radius: 4px;
+  --suite-progress-gap: 12px;              /* room under the bar */
+  --suite-progress-track: var(--color-border);
+  --suite-progress-fill: var(--accent);
+  --suite-progress-pattern: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.18) 0 3px, transparent 3px 6px);
+}
+/* suite:suite-skin:end */
+
 /* ---- Bloque main: el botón de la suite ---- */
 
 /* The suite button: ONE definition for every app. Its geometry (size, padding, border, text) is
@@ -107,21 +200,22 @@
 
 .progress-bar {
   position: relative;
-  height: 6px;
+  height: var(--suite-progress-height);
+  background: var(--suite-progress-track);
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--suite-progress-radius);
   overflow: hidden;
 }
 
-/* The filled part of a progress track. Its colour is the app's branding (--accent). */
+/* The filled part of a progress track. Its colour is the app's branding (--accent, through the skin). */
 .progress-fill {
   position: absolute;
   inset: 0 auto 0 0;
   height: 100%;
   width: 0%;
-  background: var(--accent);
-  background-image: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.18) 0 3px, transparent 3px 6px);
-  border-radius: 4px;
+  background: var(--suite-progress-fill);
+  background-image: var(--suite-progress-pattern);
+  border-radius: var(--suite-progress-radius);
   transition: width 0.4s ease;
 }
 

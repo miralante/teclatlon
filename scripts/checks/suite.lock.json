@@ -114,7 +114,7 @@
     "assets/css/components.css#suite-chrome": {
       "type": "copy",
       "from": "scripts/suite/suite-chrome.css",
-      "id": "544581711d704870ba9ace7eb582d42616e492fb"
+      "id": "11397a10cc3d6d22d2d8577dcd328d8de2e50b52"
     },
     "assets/css/locale-picker.css": {
       "type": "copy",
@@ -124,7 +124,7 @@
     "assets/css/suite-base.css": {
       "type": "copy",
       "from": "doc/templates/assets/css/suite-base.css",
-      "id": "b2a0d1b58b43d3f6e6bfd89f15d801f696f351a1"
+      "id": "afa38008fd537bd7ca9d62cbfc4e8dceb910ba58"
     },
     "assets/js/achievements-engine.js": {
       "type": "copy",
@@ -256,7 +256,7 @@
     "scripts/checks/check-suite-css.js": {
       "type": "copy",
       "from": "scripts/suite/check-suite-css.js",
-      "id": "381676c2207ece989f6e86ab2356eb9d262dbde0"
+      "id": "33f0535d028786a22f95a4cf7af5e9bdfd3a610f"
     },
     "scripts/checks/check-suite-docs.js": {
       "type": "copy",

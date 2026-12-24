@@ -9,8 +9,10 @@
 //      and assets/css/brand.css comes right after it (before tokens, styles, components).
 //   2. Every stylesheet a page links exists.
 //   3. brand.css sets only the brand slots (--accent, --accent-soft, --accent-2,
-//      --accent-2-soft, --color-on-accent), with the theme selectors around them.
-//   4. The template blocks (answer-round, celebrate, carousel, recall-card) are defined
+//      --accent-2-soft, --color-on-accent) and the skin variables of the suite (--suite-*, the ones
+//      in the suite-skin block of suite-base.css), with the theme selectors around them. A brand.css
+//      with the mark "suite-skin: independent" sets every skin variable.
+//   4. The template blocks (suite-skin, answer-round, celebrate, carousel, recall-card) are defined
 //      only in suite-base.css, never copied into the app's own stylesheet.
 //   5. The shared components sheet is named components.css (no componentes.css).
 //   6. The service worker precaches suite-base.css and brand.css when the app has them.
@@ -33,7 +35,8 @@ const DEFAULT_APP_ROOT = path.resolve(__dirname, '..', '..');
 const SUITE_BASE = 'assets/css/suite-base.css';
 const BRAND = 'assets/css/brand.css';
 const BRAND_SLOTS = new Set(['--accent', '--accent-soft', '--accent-2', '--accent-2-soft', '--color-on-accent']);
-const TEMPLATE_BLOCKS = ['answer-round', 'celebrate', 'carousel', 'recall-card'];
+const INDEPENDENT_MARK = 'suite-skin: independent';
+const TEMPLATE_BLOCKS = ['suite-skin', 'answer-round', 'celebrate', 'carousel', 'recall-card'];
 const SUITE_APPS = ['calculia', 'memofun', 'routime', 'teclatlon', 'okeymoney', 'ludia', 'sinonimia'];
 // Generated output (Playwright's test-results and report) is not part of the app; a nested git checkout
 // (a worktree or clone, which has a .git entry) is another checkout and is skipped in walk().
@@ -96,17 +99,47 @@ function checkPages(root, pages) {
   }
 }
 
+// The variables of the suite-skin block of a stylesheet, name -> value. Empty when it has no block.
+function skinVariables(css) {
+  const begin = css.indexOf('/* suite:suite-skin:begin');
+  const end = css.indexOf('/* suite:suite-skin:end */', begin);
+  const out = new Map();
+  if (begin === -1 || end === -1) return out;
+  for (const m of stripComments(css.slice(begin, end)).matchAll(/(--suite-[\w-]+)\s*:\s*([^;]+);/g)) out.set(m[1], m[2].trim());
+  return out;
+}
+
+const isIndependent = (css) => css.includes(INDEPENDENT_MARK);
+
+// The skin variables a brand sheet sets for every theme (in a plain :root rule).
+function declaredVariables(css) {
+  const out = new Set();
+  for (const rule of stripComments(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (rule[1].trim() !== ':root') continue;
+    for (const m of rule[2].matchAll(/(--suite-[\w-]+)\s*:/g)) out.add(m[1]);
+  }
+  return out;
+}
+
 function checkBrand(root) {
   const file = path.join(root, BRAND);
   if (!fs.existsSync(file)) return;
-  const css = stripComments(fs.readFileSync(file, 'utf8'));
+  const source = fs.readFileSync(file, 'utf8');
+  const base = path.join(root, SUITE_BASE);
+  const skin = fs.existsSync(base) ? skinVariables(fs.readFileSync(base, 'utf8')) : new Map();
+  if (isIndependent(source)) {
+    const declared = declaredVariables(source);
+    const missing = [...skin.keys()].filter((name) => !declared.has(name));
+    if (missing.length > 0) fail(`${BRAND}: its skin is independent and does not set ${missing.join(', ')}`);
+  }
+  const css = stripComments(source);
   for (const body of css.match(/\{[^{}]*\}/g) || []) {
     for (const decl of body.slice(1, -1).split(';')) {
       const colon = decl.indexOf(':');
       if (colon === -1) continue;
       const prop = decl.slice(0, colon).trim();
       if (!prop) continue;
-      if (!BRAND_SLOTS.has(prop)) fail(`${BRAND}: sets ${prop}, which is not a brand slot`);
+      if (!BRAND_SLOTS.has(prop) && !skin.has(prop)) fail(`${BRAND}: sets ${prop}, which is not a brand slot or a skin variable`);
     }
   }
 }
@@ -198,4 +231,6 @@ function report(label, list) {
   process.exitCode = 1;
 }
 
-main();
+module.exports = { skinVariables, isIndependent, declaredVariables, INDEPENDENT_MARK };
+
+if (require.main === module) main();
