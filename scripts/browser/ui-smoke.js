@@ -63,6 +63,26 @@ function startServer() {
   });
 }
 
+/* Follows the requests of the page from now on. The function it returns waits until none has been
+   in flight for half a second. It replaces Playwright's 'networkidle', which sometimes never
+   arrives although every request has ended. */
+function watchNetwork(page) {
+  const open = new Set();
+  let last = Date.now();
+  const ended = (request) => { open.delete(request); last = Date.now(); };
+  page.on('request', (request) => { open.add(request); last = Date.now(); });
+  page.on('requestfinished', ended);
+  page.on('requestfailed', ended);
+  return async () => {
+    const limit = Date.now() + 30000;
+    while (open.size || Date.now() - last < 500) {
+      assert.ok(Date.now() < limit,
+        `la página sigue con peticiones en curso: ${[...open].map((request) => request.url()).join(', ')}`);
+      await page.waitForTimeout(50);
+    }
+  };
+}
+
 async function main() {
   const { server, url } = await startServer();
   let browser;
@@ -80,7 +100,9 @@ async function main() {
       if (message.type() === 'error') consoleErrors.push(message.text());
     });
 
-    await page.goto(url, { waitUntil: 'networkidle' });
+    const networkIsQuiet = watchNetwork(page);
+    await page.goto(url);
+    await networkIsQuiet();
     await page.locator('#screenName').waitFor({ state: 'visible' });
 
     const visibleKeyboard = page.locator('#screenName .keyboard .key:visible');
@@ -215,7 +237,8 @@ async function main() {
     //   'las metas guardadas deben aparecer en la barra de progreso');
 
     // A fresh app boot must restore the saved settings and apply them again.
-    await page.reload({ waitUntil: 'networkidle' });
+    await page.reload();
+    await networkIsQuiet();
     await page.locator('#screenName').waitFor({ state: 'visible' });
     assert.equal(await page.locator('html').getAttribute('data-theme'), 'light');
     assert.equal(await page.locator('html').getAttribute('data-text-size'), 'huge');
