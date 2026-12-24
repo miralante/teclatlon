@@ -868,20 +868,17 @@ del bloque oculto, al que el `display:flex` compartido ganaría).
 ## 3. Internacionalización
 
 Arquitectura multilingüe que sale al mercado con el **par base**
-`es`/`en` (español, por defecto y fuente de la verdad, e inglés). El
-núcleo i18n (`App.i18n`) está diseñado para soportar **N idiomas** —
-los puntos que cambian (`SUPPORTED`, el detector pre-paint, `lang()`,
-`scripts/checks/check.js`, `sw.js#FILES`, los botones del selector de idioma)
-y la receta paso a paso viven en [`i18n.md`](i18n.md), la referencia
-canónica para extender la app a idiomas adicionales. Léase junto a
+`es`/`en` (español, fuente del contenido, e inglés, idioma por defecto de la
+interfaz). El núcleo i18n (`App.i18n`) está diseñado para soportar **N idiomas**. Los puntos
+que cambian y la receta están en [`i18n.md`](i18n.md). Léase junto a
 `spec.md` §6 (política de idioma) y esta sección.
 
 Mismo patrón multi-archivo que Apptonomia: `strings.es.js` y
 `strings.en.js` registran cada uno un idioma con
 `App.i18n.register(dict, 'es' | 'en')`; ambos archivos se cargan siempre
 (ver `index.html`), y `App.i18n.locale()` decide cuál está activo.
-`scripts/checks/check.js` comprueba la paridad de claves entre ambos archivos
-(la app raíz y `legal/`). Los placeholders entre llaves (`'{n} veces'`)
+`npm run test:i18n` comprueba la paridad de claves entre ambos archivos
+(la app raíz, `about/` y `legal/`). Los placeholders entre llaves (`'{n} veces'`)
 se sustituyen en el código de `assets/js/` y `app.js` con `.replace('{n}', valor)`.
 
 Claves comunes ya registradas en `core.*` en `assets/js/i18n.js` (no las
@@ -890,21 +887,13 @@ redefinas en `strings.<locale>.js`): `back`, `understood`, `listen`,
 
 El idioma activo sigue eligiéndose por defecto según el navegador
 (`i18n.js#detect`, reflejado antes del primer pintado en `index.html`
-— ver §2.5), pero se puede cambiar a mano: la fila "Idioma" del panel
-de ajustes (`#accessibility-settings`, botones `.btn-language`, cableados en
-`app.js`) y el selector explícito de `legal/index.html`
-(`#btnLangEs`/`#btnLangEn`) llaman a `App.i18n.setLocale('es' | 'en')`.
-`setLocale` guarda la elección en `localStorage` (`teclatlon:locale`,
-que `i18n.js#locale()` lee antes de detectar) y recarga la página — no
-hay re-render en caliente.
+— ver §2.5), pero se puede cambiar en el selector compartido, la primera fila del
+cajón ⚙️, igual en todas las páginas. La elección se guarda en `localStorage`
+(`teclatlon:locale`) y la página se repinta sin recargar, porque `app.js` registra
+`window.LocalePicker.repaint(fn)`.
 
-Para añadir un idioma nuevo: ver la receta completa en
-[`i18n.md` §9](i18n.md). En resumen, hay que actualizar los dos arrays
-`SUPPORTED` (`i18n.js` y el script de `index.html`) más el mapa
-interno de `lang()`, `sw.js#FILES` y su `VERSION`, crear
-`strings.<locale>.js` y `legal/strings.<locale>.js`, añadir los arrays
-por idioma en `data.js`, y añadir un botón `.btn-language` en
-`index.html`.
+Para añadir un idioma nuevo, seguir [`i18n.md`](i18n.md): la receta común en el §9 y los
+pasos propios de Teclatlon en «Particularidades del proyecto».
 
 ---
 
@@ -1331,7 +1320,7 @@ justificación canónica).
 | Módulo | Superficie | Requerido por |
 |---|---|---|
 | `utils.js` | `App.utils.shuffle / $ / $$ / reducedMotion / wakeLock` | cada página |
-| `i18n.js` | `App.i18n.{locale, setLocale, lang, register, t, pick, apply, SUPPORTED, DEFAULT_LOCALE, LABEL, FLAG}` | cada página |
+| `i18n.js` | `App.i18n.{locale, setLocale, lang, register, addResolver, t, has, pick, data, apply, applyTo, starsWord, labelOf, SUPPORTED, DEFAULT_LOCALE, STORAGE_KEY}` | cada página |
 | `tts.js` | `App.tts.speak` | solo páginas que leen en voz alta (la mayoría) |
 | `storage.js` | `App.storage.{get, set, remove}` | solo páginas que leen o escriben `localStorage` (`index.html`, `config/`) |
 | `feedback.js` | `App.feedback.{success, encourage, celebrate}` | solo el código de la actividad (`assets/js/` y `app.js`) |
@@ -1412,30 +1401,11 @@ mismo modo que hace `index.html`.
 
 ### 8.4 Invariantes de i18n
 
-Estas son no negociables en toda la suite. Un cambio de
-locale está incompleto hasta que **todos** los ficheros de
-esta lista estén actualizados:
-
-1. `assets/js/i18n.js#SUPPORTED` y `#DEFAULT_LOCALE`.
-2. `assets/js/i18n.js#BCP47` (para selección de voz en
-   `speechSynthesis`).
-3. El detector pre-paint en `index.html` (el `<script>`
-   inline que elige el locale antes del primer paint — ver
-   §2.5 arriba).
-4. `strings.<locale>.js` y cada par `strings.<locale>.js`
-   por carpeta (`legal/`, `about/`, `config/`).
-5. `data.js`: cada array dividido por locale
-   (`DATA.lessons.<locale>`, `DATA.words.<locale>`,
-   `DATA.templates.<locale>`, `DATA.numpadSteps.<locale>`).
-6. `sw.js`: añadir los nuevos `strings.<locale>.js` a
-   `FILES` y bumpear `VERSION`.
-7. `scripts/checks/check.js`: la verificación de paridad funciona
-   en N locales sin cambios de código (los coge todos vía
-   `fs.readdirSync`); confirmar que el script sigue pasando
-   tras añadir el locale.
-
-La receta paso a paso completa (con código de ejemplo) está
-en [`i18n.md`](i18n.md).
+Un cambio de idioma está incompleto hasta que se hayan seguido todos los pasos de la
+receta: los comunes a la suite y los propios de esta app, los dos en
+[`i18n.md`](i18n.md) (§9 y «Particularidades del proyecto»). `npm run test:i18n`
+comprueba la paridad de claves, los marcadores y que `data-locales` coincida en cada
+página con el motor.
 
 ### 8.5 Lo que está **prohibido** (en toda la suite)
 
@@ -1460,11 +1430,10 @@ de usar uno de estos, para y vuelve a leer esta sección".
 - **Sin `_redirects` SPA catch-all.** Cloudflare lo
   rechaza como loop; documentado en `CI-CD.md` y en
   la receta de deploy.
-- **Sin flash de `data-app-blocked="mobile"`.** El script
-  pre-paint es un único `<script>` inline en `<head>`; no
-  lo dividas en un `.js` aparte (CSP `script-src 'self'`
-  lo permitiría, pero la garantía de timing síncrono solo
-  se cumple con scripts inline en la cabeza).
+- **Sin parpadeo antes del primer pintado.** `assets/js/prepaint.js` (idioma) y `assets/js/gate.js`
+  (`data-app-blocked="mobile"`) son ficheros externos y síncronos en `<head>`. No los pases a un
+  `<script>` en línea, porque la CSP (`script-src 'self'`) lo bloquea, ni les pongas
+  `defer` o `async`, porque se ejecutarían tarde.
 - **Sin dependencias de ejecución.** El `package.json` de la raíz solo
   contiene herramientas de desarrollo y CI. `.assetsignore` excluye los
   manifests, `node_modules/`, las pruebas y los scripts de los assets

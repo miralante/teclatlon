@@ -835,21 +835,17 @@ shared `display:flex` would otherwise beat).
 ## 3. Internationalization
 
 Multilingual architecture shipped today with the **base pair**
-`es`/`en` (Spanish, default and source of truth, and English). The
-i18n runtime (`App.i18n`) is designed to support **N languages** — the
-shapes that would change (`SUPPORTED`, the pre-paint detector,
-`lang()`, `scripts/checks/check.js`, `sw.js#FILES`, the language selector
-buttons) and the full step-by-step recipe live in [`i18n.md`](i18n.md),
-which is the canonical reference for extending the app to additional
-languages. Read it together with `spec.md` §6 (language policy) and
+`es`/`en` (Spanish, source of the content, and English, default interface
+language). The i18n runtime (`App.i18n`) is designed to support **N languages**. The places
+that change and the recipe are in [`i18n.md`](i18n.md). Read it together with `spec.md` §6 (language policy) and
 this section.
 
 Same multi-file pattern as Apptonomia: `strings.es.js` and
 `strings.en.js` each register one language via
 `App.i18n.register(dict, 'es' | 'en')`; both files always load (see
 `index.html`), and `App.i18n.locale()` decides which is active.
-`scripts/checks/check.js` checks key parity between the two files (root app and
-`legal/`). Brace placeholders (`'{n} times'`) are substituted in the `assets/js/` modules and `app.js`
+`npm run test:i18n` checks key parity between the two files (root app, `about/`
+and `legal/`). Brace placeholders (`'{n} times'`) are substituted in the `assets/js/` modules and `app.js`
 with `.replace('{n}', value)`.
 
 Common keys already registered in `core.*` in `assets/js/i18n.js` (don't
@@ -858,19 +854,13 @@ redefine them in `strings.<locale>.js`): `back`, `understood`, `listen`,
 
 The active language still defaults to the browser-detected one
 (`i18n.js#detect`, mirrored pre-paint in `index.html` — see §2.5), but
-it can be overridden manually: the "Idioma" row in the settings panel
-(`#accessibility-settings`, `.btn-language` buttons, wired in `app.js`) and the
-explicit selector in `legal/index.html` (`#btnLangEs`/`#btnLangEn`)
-call `App.i18n.setLocale('es' | 'en')`. `setLocale` persists the choice
-to `localStorage` (`teclatlon:locale`, read by `i18n.js#locale()` ahead
-of detection) and reloads the page — there is no in-place re-render.
+it can be changed in the shared selector, the first row of the ⚙️ drawer, the
+same on every page. The choice is saved in `localStorage` (`teclatlon:locale`)
+and the page repaints without a reload, because `app.js` registers
+`window.LocalePicker.repaint(fn)`.
 
-To add a new language: see [`i18n.md` §9](i18n.md) for the full
-recipe. At a glance it means updating both `SUPPORTED` arrays
-(`i18n.js` and the `index.html` pre-paint script) plus the internal
-`lang()` map, `sw.js#FILES` and `VERSION`, adding `strings.<locale>.js`
-and `legal/strings.<locale>.js`, adding the per-locale arrays in
-`data.js`, and adding a `.btn-language` button in `index.html`.
+To add a new language, follow [`i18n.md`](i18n.md): the common recipe in §9 and
+Teclatlon's own steps in "Project specifics".
 
 ---
 
@@ -1284,7 +1274,7 @@ in §2.1 above are the canonical rationale).
 | Module | Surface | Required by |
 |---|---|---|
 | `utils.js` | `App.utils.shuffle / $ / $$ / reducedMotion / wakeLock` | every page |
-| `i18n.js` | `App.i18n.{locale, setLocale, lang, register, t, pick, apply, SUPPORTED, DEFAULT_LOCALE, LABEL, FLAG}` | every page |
+| `i18n.js` | `App.i18n.{locale, setLocale, lang, register, addResolver, t, has, pick, data, apply, applyTo, starsWord, labelOf, SUPPORTED, DEFAULT_LOCALE, STORAGE_KEY}` | every page |
 | `tts.js` | `App.tts.speak` | only pages that read aloud (most do) |
 | `storage.js` | `App.storage.{get, set, remove}` | only pages that read or write `localStorage` (`index.html`, `config/`) |
 | `feedback.js` | `App.feedback.{success, encourage, celebrate}` | only the activity's code (`assets/js/` and `app.js`) |
@@ -1362,30 +1352,10 @@ primes the SW for the SPA root the same way `index.html` does.
 
 ### 8.4 i18n invariants
 
-These are non-negotiable across the suite. A locale change is
-incomplete until **every** file in this list is updated:
-
-1. `assets/js/i18n.js#SUPPORTED` and `#DEFAULT_LOCALE`.
-2. `assets/js/i18n.js#BCP47` mapping (for `speechSynthesis`
-   voice selection).
-3. The pre-paint detector in `index.html` (the inline
-   `<script>` that picks the locale before first paint — see
-   §2.5 above).
-4. `strings.<locale>.js` and every per-folder
-   `strings.<locale>.js` pair (`legal/`, `about/`,
-   `config/`).
-5. `data.js`: every locale-split array
-   (`DATA.lessons.<locale>`, `DATA.words.<locale>`,
-   `DATA.templates.<locale>`, `DATA.numpadSteps.<locale>`).
-6. `sw.js`: add the new `strings.<locale>.js` files to
-   `FILES` and bump `VERSION`.
-7. `scripts/checks/check.js`: the parity check works in N locales
-   with no code change (it picks up every
-   `strings.<locale>.js` pair via `fs.readdirSync`); confirm
-   the script still passes after the locale is added.
-
-The full step-by-step recipe (with example code) is in
-[`i18n.md`](i18n.md).
+A locale change is incomplete until every step of the recipe is done: those common to
+the suite and those of this app, both in [`i18n.md`](i18n.md) (§9 and "Project
+specifics"). `npm run test:i18n` checks key parity, placeholders, and that
+`data-locales` matches the engine on every page.
 
 ### 8.5 What is **forbidden** (across the suite)
 
@@ -1408,11 +1378,10 @@ of these, stop and re-read this section".
 - **No `_redirects` SPA catch-all.** Cloudflare rejects it
   as a loop; documented in `CI-CD.md` and in the deploy
   recipe.
-- **No `data-app-blocked="mobile"` flash.** The pre-paint
-  script is a single inline `<script>` in `<head>`; do not
-  split it into a separate `.js` (CSP `script-src 'self'`
-  would still allow it, but the synchronous timing guarantee
-  only holds for inline scripts in the head).
+- **No flash before the first paint.** `assets/js/prepaint.js` (locale) and `assets/js/gate.js`
+  (`data-app-blocked="mobile"`) are external, synchronous files in `<head>`. Do not move them into
+  an inline `<script>`, because the CSP (`script-src 'self'`) blocks it, and do not add
+  `defer` or `async`, because they would run late.
 - **No app runtime dependencies.** The root `package.json` contains
   development and CI test tooling only. `.assetsignore` excludes the
   package manifests, `node_modules/`, tests and scripts from uploaded
