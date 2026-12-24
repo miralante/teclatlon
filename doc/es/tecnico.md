@@ -899,7 +899,7 @@ que `i18n.js#locale()` lee antes de detectar) y recarga la página — no
 hay re-render en caliente.
 
 Para añadir un idioma nuevo: ver la receta completa en
-[`i18n.md` §5](i18n.md). En resumen, hay que actualizar los dos arrays
+[`i18n.md` §9](i18n.md). En resumen, hay que actualizar los dos arrays
 `SUPPORTED` (`i18n.js` y el script de `index.html`) más el mapa
 interno de `lang()`, `sw.js#FILES` y su `VERSION`, crear
 `strings.<locale>.js` y `legal/strings.<locale>.js`, añadir los arrays

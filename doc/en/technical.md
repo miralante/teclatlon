@@ -865,7 +865,7 @@ call `App.i18n.setLocale('es' | 'en')`. `setLocale` persists the choice
 to `localStorage` (`teclatlon:locale`, read by `i18n.js#locale()` ahead
 of detection) and reloads the page — there is no in-place re-render.
 
-To add a new language: see [`i18n.md` §5](i18n.md) for the full
+To add a new language: see [`i18n.md` §9](i18n.md) for the full
 recipe. At a glance it means updating both `SUPPORTED` arrays
 (`i18n.js` and the `index.html` pre-paint script) plus the internal
 `lang()` map, `sw.js#FILES` and `VERSION`, adding `strings.<locale>.js`
