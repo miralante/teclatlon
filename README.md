@@ -29,7 +29,7 @@ always the physical keyboard. No accounts, no cookies, no analytics.
 Teclatlon is a **touch-typing trainer for the physical computer keyboard**. It teaches
 finger placement one finger at a time, in a fixed lesson order: each key unlocks once the
 previous one is mastered. It is computer-only by design, with no touch or tap input. The
-product definition is in [`doc/en/spec.md`](doc/en/spec.md) (§2.2 explains the computer-only rule).
+product definition is in [`doc/en/product.md`](doc/en/product.md) (§2.2 explains the computer-only rule).
 
 Teclatlon is part of the **Miralante** suite; see [🌐 The Miralante suite](#-the-miralante-suite--projects-in-the-suite) below.
 
@@ -78,7 +78,10 @@ Start from this index and open the document that answers your question.
 
 | I want to… | Read |
 |---|---|
-| Understand what Teclatlon is and why | [`doc/en/spec.md`](doc/en/spec.md) |
+| Learn the general principles of the suite | [`doc/en/spec.md`](doc/en/spec.md) |
+| Understand what Teclatlon is and who it is for | [`doc/en/product.md`](doc/en/product.md) |
+| See the design and the interface | [`doc/en/design.md`](doc/en/design.md) |
+| Learn the accessibility rules and who the user is | [`doc/en/accessibility.md`](doc/en/accessibility.md) |
 | Know who does what | [`doc/en/roles.md`](doc/en/roles.md) |
 | See how the app is built | [`doc/en/technical.md`](doc/en/technical.md) |
 | Add or change a lesson | [`doc/en/creating-elements-guide.md`](doc/en/creating-elements-guide.md) |

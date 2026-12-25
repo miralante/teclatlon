@@ -35,7 +35,7 @@ Teclatlon es **solo para ordenador**. No hay modo de entrada táctil /
 tap; el teclado en pantalla es siempre decorativo. Si la página se
 abre en un móvil o tablet, la app muestra un aviso a pantalla
 completa explicando que hace falta un teclado físico y por qué el
-teclado en pantalla no se puede tocar (ver [`spec.md`](spec.md) §2).
+teclado en pantalla no se puede tocar (ver [`producto.md`](producto.md) §2).
 
 Esta es una decisión deliberada, no una característica que falte.
 **No añadas un modo de teclado táctil móvil otra vez** — ese
@@ -89,7 +89,7 @@ preguntas:
 #### Ritmo
 
 La persona marca el ritmo. Teclatlon **no tiene cronómetros ni
-feedback negativo** — ver [`spec.md`](spec.md) §3.2. Una tecla
+feedback negativo** — ver [`spec.md`](spec.md) §2.2. Una tecla
 equivocada produce un mensaje de ánimo y la persona puede volver a
 intentarlo.
 

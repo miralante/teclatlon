@@ -29,7 +29,7 @@ teclado físico. Sin cuentas, sin cookies y sin analítica.
 Teclatlon es un **entrenador de mecanografía táctil para el teclado físico del ordenador**. Enseña la
 colocación de los dedos, dedo a dedo, en un orden fijo de lecciones: cada tecla se desbloquea cuando se
 domina la anterior. Es solo para ordenador, por diseño, sin entrada táctil. La definición del producto
-está en [`doc/es/spec.md`](doc/es/spec.md) (§2.2 explica la regla de solo ordenador).
+está en [`doc/es/producto.md`](doc/es/producto.md) (§2.2 explica la regla de solo ordenador).
 
 Teclatlon es una de las siete apps de la suite **Miralante**; ver
 [🌐 La suite Miralante](#-la-suite-miralante--proyectos-del-grupo) más abajo.
@@ -79,7 +79,10 @@ Empieza por este índice y abre el documento que responde a tu pregunta.
 
 | Quiero… | Leer |
 |---|---|
-| Entender qué es Teclatlon y por qué | [`doc/es/spec.md`](doc/es/spec.md) |
+| Conocer los principios generales de la suite | [`doc/es/spec.md`](doc/es/spec.md) |
+| Entender qué es Teclatlon y para quién es | [`doc/es/producto.md`](doc/es/producto.md) |
+| Ver el diseño y la interfaz | [`doc/es/diseno.md`](doc/es/diseno.md) |
+| Conocer las reglas de accesibilidad y a la persona usuaria | [`doc/es/accesibilidad.md`](doc/es/accesibilidad.md) |
 | Saber quién hace qué | [`doc/es/roles.md`](doc/es/roles.md) |
 | Ver cómo está construida la app | [`doc/es/tecnico.md`](doc/es/tecnico.md) |
 | Añadir o cambiar una lección | [`doc/es/guia-crear-elementos.md`](doc/es/guia-crear-elementos.md) |

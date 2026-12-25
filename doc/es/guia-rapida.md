@@ -34,7 +34,7 @@ arriba. La versión corta:
 
 > ⚠️ **Teclatlon no funciona en móvil ni tablet.** Si la abres en
 > un dispositivo móvil, verás un aviso a pantalla completa
-> explicándolo. Esto es deliberado — ver [`spec.md`](spec.md) §2.
+> explicándolo. Esto es deliberado — ver [`producto.md`](producto.md) §2.
 >
 > 💡 Si solo quieres **probar la app**, usa el método **A** o **B**.
 > Para la **experiencia completa** (PWA, modo sin conexión,
@@ -72,7 +72,7 @@ la lista completa y qué entrena cada modo.
 El teclado en pantalla es **siempre** `pointer-events: none`. Te
 muestra qué tecla pulsar a continuación, pero **la única entrada
 real es el teclado físico**. No hay modo de teclado táctil móvil
-(ver [`spec.md`](spec.md) §2). No intentes pulsar las teclas en
+(ver [`producto.md`](producto.md) §2). No intentes pulsar las teclas en
 pantalla — están como guía visual.
 
 ## 5. Mensajes de respuesta
@@ -80,7 +80,7 @@ pantalla — están como guía visual.
 Tecla correcta → la tecla se marca como escrita; tecla
 equivocada → un pequeño temblor en la tecla de pantalla, un mensaje
 amable de ánimo y se sigue. **No hay cronómetro, ni puntuación, ni
-game over** (ver [`spec.md`](spec.md) §3.2). Los errores nunca
+game over** (ver [`spec.md`](spec.md) §2.2). Los errores nunca
 restan progreso.
 
 ## 6. Añadir tu nombre

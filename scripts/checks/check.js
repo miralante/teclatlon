@@ -15,7 +15,7 @@
    3. sw.js FILES paths exist on disk, and every js/ module is listed.
    4. manifest.json icons exist on disk.
    5. Zero-mention rule: no visible page names disability, occupational
-      therapy or minors (doc/<locale>/spec.md §4).
+      therapy or minors (doc/en/accessibility.md §6).
    6. _headers has a Content-Security-Policy line with correct quoting.
    7. Usage vs. registration: every data-i18n* attribute and every literal
       App.i18n.t('key') in the root and legal/ pages must be registered for

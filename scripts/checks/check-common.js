@@ -265,7 +265,7 @@ function checkForbiddenTerms(report, root, files) {
   files.forEach((file) => {
     report.checks++;
     forbiddenHits(fs.readFileSync(file, 'utf8')).forEach((term) => {
-      report.failures.push(`${rel(root, file)}: contains "${term}" — no user-facing file may mention disability, occupational therapy or minors (see doc/en/spec.md)`);
+      report.failures.push(`${rel(root, file)}: contains "${term}" — no user-facing file may mention disability, occupational therapy or minors (see doc/en/accessibility.md)`);
     });
   });
 }

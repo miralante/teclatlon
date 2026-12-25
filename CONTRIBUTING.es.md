@@ -110,7 +110,7 @@ teclado numérico) va en `data.js`.
 
 ### Mejora de accesibilidad
 
-Lee primero el `doc/es/spec.md` §3 — las restricciones innegociables
+Lee primero el `doc/es/spec.md` §2 — las restricciones innegociables
 viven ahí (botones ≥ 64×64 px, contraste WCAG AA con AAA como
 objetivo de diseño, copy en lectura fácil, feedback sin presión).
 Teclatlon además **no soporta entrada táctil / tap** — la restricción

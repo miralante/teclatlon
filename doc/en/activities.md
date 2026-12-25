@@ -21,11 +21,11 @@ session or lesson list that matches it.
 
 | Mode | What it trains | Reference |
 |---|---|---|
-| **Finger placement** | The home-row anchors and the hand-finger mapping. | [`spec.md`](spec.md) §4. |
+| **Finger placement** | The home-row anchors and the hand-finger mapping. | [`product.md`](product.md) §1. |
 | **Letters** | Letter-by-letter lessons in the fixed order defined in `data.js` (see [`technical.md`](technical.md) §"Lessons"). | [`technical.md`](technical.md) §"Letters mode". |
 | **Words** | Word typing with optional custom words (including the learner's own name). | [`technical.md`](technical.md) §"Words mode". |
 | **Numbers (number-pad game)** | Number-pad practice with the right-hand home position. | [`technical.md`](technical.md) §"Numbers mode". |
-| **All keys** | Mixed practice that exercises the **complete** keyboard of the currently selected layout — every letter, every number when the layout shows them, the space bar, and every punctuation key. | [`spec.md`](spec.md) §3.7. |
+| **All keys** | Mixed practice that exercises the **complete** keyboard of the currently selected layout — every letter, every number when the layout shows them, the space bar, and every punctuation key. | [`spec.md`](spec.md) §2.8. |
 | **Free writing** | Free text + read-aloud of what was typed. | [`technical.md`](technical.md) §"Free writing mode". |
 | **Dictation** | Dictates every letter of the keyboard once, in random order, and asks the learner to press each one on the physical keyboard. A progress bar counts the letters done; finishing the whole keyboard gives one star. The on-screen keyboard and hand guide stay hidden; correct and incorrect answers have distinct sounds. The screen explains what the activity is and offers to hear the letter again. | `playDictation()` in `assets/js/dictation.js`. |
 
@@ -124,7 +124,7 @@ in Teclatlon:
 - **No leaderboards** — there is no server, no scores, no public
   ranking.
 - **No tappable mobile keyboard** — Teclatlon is **computer only**
-  (see [`spec.md`](spec.md) §2). A phone/tablet sees a full-screen
+  (see [`product.md`](product.md) §2). A phone/tablet sees a full-screen
   notice explaining why a physical keyboard is needed.
 
 ## 6. How to add a new lesson

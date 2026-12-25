@@ -114,4 +114,4 @@ mirrored across the locales the app ships.
 - [`index.md`](index.md) — top-level doc index.
 - [`quick-guide.md`](quick-guide.md) — one-page orientation.
 - [`team.md`](team.md) — coverage and therapeutic guidance.
-- [`technical.md` §8](technical.md#8-suite-pattern-how-every-app-of-miralante-is-built) — the cross-repo suite pattern (every app of Miralante, what is forbidden).
+- [`technical.md` §C](technical.md) — the cross-repo suite pattern (every app of Miralante, what is forbidden).

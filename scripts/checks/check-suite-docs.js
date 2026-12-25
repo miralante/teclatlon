@@ -8,7 +8,7 @@
 //     ../apptonomia next to the app (local layout). With no canon reachable the check is skipped.
 //
 // Protected documents and how each one is compared:
-//   - doc/en/roles.md, doc/es/roles.md and CI-CD.md: the whole file must equal apptonomia's copy (the canon).
+//   - doc/en/roles.md, doc/es/roles.md, doc/en/accessibility.md, doc/es/accesibilidad.md and CI-CD.md: the whole file must equal apptonomia's copy (the canon).
 //   - README.md and README.es.md: their shared sections must match the template (readme-sections.js).
 //   - CLAUDE.md: its shared sections must match the template (claude-sections.js).
 //   - SECURITY.md and SECURITY.es.md: each must equal the suite template rendered with the app's values (security-md.js).
@@ -37,8 +37,8 @@ const CANON_ROOT = path.resolve(CANON_SCRIPTS, '..', '..'); // apptonomia
 const SUITE_ROOT = path.resolve(CANON_ROOT, '..');
 const SIBLINGS = ['calculia', 'ludia', 'memofun', 'okeymoney', 'routime', 'sinonimia', 'teclatlon'];
 // Whole-file documents: each must equal the canon. The canon of CI-CD.md is apptonomia/CI-CD.md (its
-// replicate tool is sync-ci-cd-doc.js); the roles documents are replicated by sync-whole-files.js.
-const WHOLE_FILES = ['doc/en/roles.md', 'doc/es/roles.md', 'CI-CD.md', 'CODE_OF_CONDUCT.md', 'CODE_OF_CONDUCT.es.md', 'AGENTS.md', 'agent.md'];
+// replicate tool is sync-ci-cd-doc.js); the roles and accessibility documents are replicated by sync-whole-files.js.
+const WHOLE_FILES = ['doc/en/roles.md', 'doc/es/roles.md', 'doc/en/accessibility.md', 'doc/es/accesibilidad.md', 'CI-CD.md', 'CODE_OF_CONDUCT.md', 'CODE_OF_CONDUCT.es.md', 'AGENTS.md', 'agent.md'];
 
 const eolFree = (text) => text.replace(/\r\n/g, '\n');
 
@@ -95,12 +95,12 @@ function main() {
     console.error(`suite docs: ${problems.length} protected document problem(s):`);
     for (const problem of problems) console.error(`  - ${problem}`);
     console.error('Fix the shared sections from apptonomia/doc/templates/ (the readme/claude scripts with --apply where they can),');
-    console.error('render the SECURITY files again (security-md.js --apply), render CI-CD.app.md (ci-cd-app-md.js --apply), and copy the whole-file documents again from apptonomia: roles.md and the code of conduct (sync-whole-files.js), CI-CD.md (sync-ci-cd-doc.js --apply).');
+    console.error('render the SECURITY files again (security-md.js --apply), render CI-CD.app.md (ci-cd-app-md.js --apply), and copy the whole-file documents again from apptonomia: roles.md, the accessibility document and the code of conduct (sync-whole-files.js), CI-CD.md (sync-ci-cd-doc.js --apply).');
     console.error('Do not edit the shared parts by hand.');
     process.exitCode = 1;
     return;
   }
-  console.log('OK: protected documents match the template (whole files: roles, CI-CD, code of conduct; shared sections: README, CLAUDE.md; rendered: SECURITY, CI-CD.app.md)');
+  console.log('OK: protected documents match the template (whole files: roles, accessibility, CI-CD, code of conduct; shared sections: README, CLAUDE.md; rendered: SECURITY, CI-CD.app.md)');
 }
 
 main();

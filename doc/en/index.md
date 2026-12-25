@@ -16,6 +16,9 @@ doc/
 │   ├── indice.md                ← Entry point (ES)
 │   ├── roles.md                 ← Project roles
 │   ├── spec.md
+│   ├── producto.md
+│   ├── diseno.md
+│   ├── accesibilidad.md
 │   ├── tecnico.md
 │   ├── i18n.md
 │   ├── actividades.md           ← Lessons and modes catalogue
@@ -26,6 +29,9 @@ doc/
     ├── index.md                 ← This file (entry point, EN)
     ├── roles.md                 ← Project roles
     ├── spec.md
+    ├── product.md
+    ├── design.md
+    ├── accessibility.md
     ├── README.md                ← Easy-read intro (audience-first)
     ├── technical.md
     ├── i18n.md
@@ -47,8 +53,11 @@ license…) live in the root [`README.md`](../../README.md) and
 
 | If you want to… | Start with |
 |---|---|
-| Understand what Teclatlon is and who it is for | [`spec.md`](spec.md) |
-| 👤 End user or family member | [`README.md`](README.md) |
+| Learn the general principles of the suite | [`spec.md`](spec.md) |
+| Understand what Teclatlon is and who it is for | [`product.md`](product.md) |
+| See the design and the interface | [`design.md`](design.md) |
+| Learn the accessibility rules and who the user is | [`accessibility.md`](accessibility.md) |
+| 👤 End user or family member | [`readme.md`](readme.md) |
 | **Open the app and use it (4 methods: internet, ZIP, Python, Node)** | [`quick-guide.md`](quick-guide.md) |
 | See the architecture and technical recipes | [`technical.md`](technical.md) |
 | **Create a new lesson / activity (design + didactic, gamification and neuromarketing techniques)** | [`creating-elements-guide.md`](creating-elements-guide.md) |
@@ -56,4 +65,4 @@ license…) live in the root [`README.md`](../../README.md) and
 | Support an end user (family/teacher) | [`team.md`](team.md) |
 | Add a language | [`i18n.md`](i18n.md) |
 | Understand project roles and how decisions are made | [`roles.md`](roles.md) |
-| Understand the cross-repo suite pattern (how every app of Miralante is built, what is forbidden) | [`technical.md` §8](technical.md#8-suite-pattern-how-every-app-of-miralante-is-built) |
+| Understand the cross-repo suite pattern (how every app of Miralante is built, what is forbidden) | [`technical.md` §C](technical.md) |

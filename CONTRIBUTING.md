@@ -101,7 +101,7 @@ content (lessons, words, number-pad steps) goes into `data.js`.
 
 ### Accessibility fix
 
-Read `doc/en/spec.md` §3 first — non-negotiable product constraints
+Read `doc/en/spec.md` §2 first — non-negotiable product constraints
 live there (buttons ≥ 64×64 px, WCAG AA contrast with AAA as the
 design target, easy-read copy, no-pressure feedback). Teclatlon also
 deliberately does **not** support touch / tap input — the mobile gate

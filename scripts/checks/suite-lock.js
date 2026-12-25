@@ -79,12 +79,15 @@ function parseKey(key) {
 
 // Where a marked block starts and ends (whole lines, both markers included), or null.
 function locateBlock(text, name) {
-  const begin = text.indexOf(`/* suite:${name}:begin`);
-  if (begin === -1) return null;
-  const endAt = text.indexOf(`suite:${name}:end */`, begin);
-  if (endAt === -1) return null;
-  const lineEnd = text.indexOf('\n', endAt);
-  return { start: text.lastIndexOf('\n', begin) + 1, end: lineEnd === -1 ? text.length : lineEnd + 1 };
+  // Code marks a block with /* */ comments; a Markdown document, with <!-- --> ones.
+  for (const [open, close] of [['/*', '*/'], ['<!--', '-->']]) {
+    const begin = text.indexOf(`${open} suite:${name}:begin`);
+    const endAt = begin === -1 ? -1 : text.indexOf(`suite:${name}:end ${close}`, begin);
+    if (endAt === -1) continue;
+    const lineEnd = text.indexOf('\n', endAt);
+    return { start: text.lastIndexOf('\n', begin) + 1, end: lineEnd === -1 ? text.length : lineEnd + 1 };
+  }
+  return null;
 }
 
 // The part of a file an entry protects: the whole file, or its block. Null when the block is not there.

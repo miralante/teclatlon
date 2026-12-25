@@ -1,7 +1,7 @@
 # Guide to creating activities
 
 > **How to design and add new lessons, words and modes to Teclatlon,
-> applying the product rules in [`spec.md`](spec.md) §3, the
+> applying the product rules in [`spec.md`](spec.md) §2, the
 > accessibility rules in [`technical.md`](technical.md), the
 > technical recipe in §"Lessons", and a set of **didactic**,
 > **gamification**, **persuasion** and **neuromarketing** techniques
@@ -85,7 +85,7 @@ locale:
 - The passage must use **every letter, every digit, the space bar
   and at least the common punctuation marks** of the layout.
 - Keep it easy-read (see the suite rules in
-  [`spec.md`](spec.md) §3.3).
+  [`accessibility.md`](accessibility.md) §2).
 - Validate the coverage with the
   [`technical.md`](technical.md) §"All keys" checklist.
 
@@ -94,12 +94,12 @@ locale:
 A few things that look like "new activities" are out of scope:
 
 - **No tappable mobile-keyboard mode** — Teclatlon is computer only
-  (see [`spec.md`](spec.md) §2).
+  (see [`product.md`](product.md) §2).
 - **No leaderboards / scoreboard** — no server, no public ranking.
 - **No "speed" or "racing" mode** — typing speed is **not** the
   project's goal. The project optimises for **accuracy and
   comfort**, not for typing fast.
-- **No timed challenges** — see [`spec.md`](spec.md) §3.2.
+- **No timed challenges** — see [`spec.md`](spec.md) §2.2.
 
 ## 3. The technical recipe
 
@@ -134,4 +134,4 @@ before writing any code.** Bumping the service worker cache
 - Technical recipe:
   [`technical.md`](technical.md) §"Lessons".
 - Product non-negotiables:
-  [`spec.md`](spec.md) §3.
+  [`spec.md`](spec.md) §2.
