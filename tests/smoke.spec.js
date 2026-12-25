@@ -364,6 +364,17 @@ test('the celebration page is a celebration page, with the components and the ac
   await expect(page.locator('[data-suite-flow-block], .suite-chrome-flow')).toHaveCount(0);
   await expect(page.locator('[data-suite-progress], .suite-chrome-progress')).toHaveCount(0);
   await expect(screen.locator('.celebration-more')).toHaveCount(1);
+  /* Like the 404, the page has no dictionary: it carries each text in both languages and shows
+     one, and the title of the tab goes with it. */
+  for (const [locale, message, more] of [
+    ['es', '¡Ronda completada!', 'A por más'],
+    ['en', 'Round complete!', 'Go for more'],
+  ]) {
+    await page.goto(`./celebration/?lang=${locale}`);
+    await expect(screen.locator('.message')).toHaveText(message, { useInnerText: true });
+    await expect(screen.locator('.celebration-more')).toHaveText(more, { useInnerText: true });
+    await expect(page).toHaveTitle(new RegExp('^' + message));
+  }
   expect(errors).toEqual([]);
 });
 
