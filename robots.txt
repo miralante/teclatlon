@@ -37,4 +37,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://teclatlon.pages.dev/sitemap.xml
+Sitemap: https://teclatlon.apptonomia.uk/sitemap.xml
