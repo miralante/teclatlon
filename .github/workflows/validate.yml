@@ -13,7 +13,8 @@
 #      ui-app       — locale picker, service worker and redirects, and the tests only this app has
 #                     (see "Optional gates").
 #      contrast     — WCAG text contrast of every page in the light, dark and contrast themes.
-#   5. suite-drift  — shared components, CI-CD.md, README and CLAUDE.md sections against the apptonomia template.
+#   5. suite-drift  — shared components, smoke files, README and CLAUDE.md sections against the apptonomia template
+#                     (CI-CD.md is compared by the lint, in check).
 #
 # Optional gates run only where the app defines the script (npm run --if-present):
 # test:ingest-eol, test:progress-bars, test:activities, test:offline.

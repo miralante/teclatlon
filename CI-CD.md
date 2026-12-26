@@ -5,7 +5,8 @@ Same file in every Miralante repository. Canon: `apptonomia/CI-CD.md`; never edi
 | Fact | Where |
 |---|---|
 | Each app's Worker name, canonical URL, domain | [`CI-CD.app.md`](CI-CD.app.md) |
-| Gates, job order, Node version | `.github/workflows/validate.yml` |
+| Gates, job order | `.github/workflows/validate.yml` |
+| Node version | `.node-version` |
 | Worker name, live URL, asset and not-found settings | `wrangler.toml` |
 | Service worker version, cached files | `sw.js` (`VERSION`, `FILES`), if any |
 | Local commands | `package.json` |
@@ -15,11 +16,14 @@ Same file in every Miralante repository. Canon: `apptonomia/CI-CD.md`; never edi
 
 1. Integrate directly into `main`; no pull requests except Dependabot's (see "Secrets"). Parallel work: separate worktrees, short-lived branches from the latest `main`.
 2. While editing: `npm run lint` + the test that covers the change.
-3. Before integrating: fetch, rebase onto `main`, `npm run validate` once on the rebased tree, fast-forward `main`. Never force-push it.
-   - `validate`: lint, VERSION gate and `validate.yml` browser jobs, several at a time. Skips browser tests already passed with the same files, or if only documents changed; `npm run validate -- --all` runs all.
+3. Before integrating: fetch (in apptonomia too: `validate` compares with its last fetch), rebase onto `main`, `npm run validate` once on the rebased tree, fast-forward `main`. Never force-push it.
+   - `validate`: lint, VERSION gate, what CI adds (secrets in the new commits, suite drift; in apptonomia also its tool self-tests, `i18n-contract` and the new-app template) and the browser tests. Skips browser tests already passed with the same files, or if only documents differ from `origin/main` (for the new-app template test, `doc/templates/` is not a document); `npm run validate -- --all` runs all.
+   - It compares with the folders beside the repository, CI with what is published on `main`, so the two can disagree. It warns when the local apptonomia differs, and says what it left out.
 4. Push to `main` = production deploy, even if Validate fails; only the build command stops it (see "Deploy and rollback"). Get the owner's approval before each push.
-5. Validate runs on every push to `main` and every pull request; never deploys. Red on `main` = a gate missed locally: fix at once.
+5. Validate runs on every push to `main` and every pull request; never deploys. Red on `main` = a gate missed locally or a wrong publishing order: fix at once.
 6. After Workers Builds finishes, check the change live (route or function touched). If a file in `FILES` changed, confirm `VERSION` was bumped in the same commit. Site broken: roll back first, then fix forward.
+
+**Publishing order: when a shared original changes, push apptonomia first, then the apps.** Each app's CI clones the published `main` of apptonomia: an app pushed earlier fails `suite-drift` or lint, and an app not yet replicated fails on its next run. See `apptonomia/doc/en/shared-blocks.md`.
 
 ## Branch protection
 
@@ -30,8 +34,8 @@ Same file in every Miralante repository. Canon: `apptonomia/CI-CD.md`; never edi
 
 ## Gates and shared checks
 
-- Gates = jobs of `validate.yml`. Locally: `npm run validate` (after its install steps).
-- In CI a documents-only push skips the browser jobs: green then does not clear an earlier red, which still needs fixing.
+- Gates = jobs of `validate.yml`. Locally: `npm run validate` (after its install steps; see "Flow" for how it differs).
+- In the apps' CI a documents-only push skips the browser jobs (apptonomia runs all): green then does not clear an earlier red, which still needs fixing.
 - Gates replicated from apptonomia: version bump, protected documents, shared components. Failure = broken rule or hand-edited copy: fix the project, or fix the canon and replicate. Never edit a copy to pass.
 - `smoke-prod.yml` does not fail Validate.
 
@@ -59,15 +63,15 @@ Same file in every Miralante repository. Canon: `apptonomia/CI-CD.md`; never edi
 
 - A successful deployment can serve nothing. **No active routes**: enable the Worker's workers.dev subdomain (Settings, Triggers) or add a `*/*` route on the account's workers.dev zone. Routes live in the dashboard; no rebuild.
 - Custom domains: Workers & Pages, the Worker, Custom domains. Exception: ludia, `routes` in its `wrangler.toml` (a change is a commit).
-- `CI-CD.app.md` (each root): domains and dashboard settings (canonical URL, `workers.dev` fallback). Rendered from `apptonomia/doc/templates/CI-CD.app.md` + values in `apptonomia/scripts/suite/ci-cd-app-md.js`; `npm run lint` checks it. Do not edit a copy.
+- `CI-CD.app.md` (each root): domains and dashboard settings (canonical URL, `workers.dev` fallback). Rendered from `apptonomia/doc/templates/CI-CD.app.md` + values in `apptonomia/scripts/suite/ci-cd-app-md.js`; each app's `npm run lint` checks it (apptonomia's own: `node scripts/suite/ci-cd-app-md.js`). Do not edit a copy.
 - Folder pages use implicit `index.html`. No catch-all rewrite: it matches `/index.html` and Cloudflare reports an infinite loop.
-- Unknown paths: `404.html` via `not_found_handling = "404-page"` in `wrangler.toml` (`check-config.js` requires it).
+- Unknown paths: `404.html` via `not_found_handling = "404-page"` in `wrangler.toml` (in the apps, `check-config.js` requires it).
 - `.assetsignore`: what is not published; same everywhere, copied from `apptonomia/doc/templates/`.
-- `http://` to `https://`: zone setting SSL/TLS, Edge Certificates, Always Use HTTPS. `_headers` sends Strict-Transport-Security in every app (`check-config.js` requires it).
+- `http://` to `https://`: zone setting SSL/TLS, Edge Certificates, Always Use HTTPS. `_headers` sends Strict-Transport-Security in every repository (in the apps, `check-config.js` requires it).
 
 ## Cache and service worker
 
-Apps with `sw.js` (cache-bump gate enforces it): bump `VERSION` in the same commit as any change to a file in `FILES`; list every new shipped file in `FILES`. No `?v=` tokens: `_headers` serves assets `no-cache, must-revalidate`.
+Apps with `sw.js` (cache-bump gate enforces it): bump `VERSION` in the same commit as any change to a file in `FILES`; list every new shipped file there. No `?v=` tokens: `_headers` serves assets `no-cache, must-revalidate`.
 
 ## Secrets
 
@@ -85,5 +89,5 @@ Run `scripts/suite/` commands in apptonomia.
 - Change an app-owned document (`CLAUDE.md`, README, contributing and i18n guides): edit, review, `node scripts/suite/suite-lock.js --lock --only <app>`. `--lock` records the working tree and prints each file it changes: read the list; do not record others' uncommitted work.
 - Never edit a copy or its lock by hand.
 - File lock: each repository's `scripts/checks/suite.lock.json` records every protected file (shared code, documents, tests, git hooks). `node scripts/checks/suite-lock.js --restore` puts recorded content back. Details: `apptonomia/doc/en/technical.md` §6.1.1.
-- Each app's `npm run lint` runs `scripts/checks/check-suite-docs.js` (`CI-CD.md` must equal the canon; CI clones it from apptonomia) and `scripts/checks/suite-lock.js` (files must match their record, even without the canon).
+- Each app's `npm run lint` (not apptonomia's, which holds the canon) runs `scripts/checks/check-suite-docs.js` (`CI-CD.md` must equal the canon; CI clones it from apptonomia) and `scripts/checks/suite-lock.js` (files must match their record, even without the canon).
 - In apptonomia: `npm run lint:suite` checks all repositories; `npm run test:ci-cd-doc` and `npm run test:lock` prove the tools work on a throw-away suite, never the real repositories.

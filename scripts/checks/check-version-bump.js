@@ -66,7 +66,7 @@ function parseSw(src) {
   const version = src.match(/var\s+VERSION\s*=\s*['"]([^'"]+)['"]/);
   if (!version) return null;
   const numbered = version[1].match(/^(.*)-v(\d+)$/);
-  const list = src.match(/var\s+(?:ARCHIVOS|FILES)\s*=\s*\[([\s\S]*?)\];/);
+  const list = src.match(/var\s+FILES\s*=\s*\[([\s\S]*?)\];/);
   const files = list
     ? Array.from(list[1].matchAll(/['"]\.\/([^'"]*)['"]/g), (m) => m[1] || 'index.html')
     : [];

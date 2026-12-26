@@ -4,7 +4,8 @@
 // Canonical source: apptonomia/scripts/suite/validate.js. sync-whole-files.js copies it to
 // scripts/checks/validate.js of every app. Never edit a copy by hand.
 //
-//   npm run validate                 lint, the VERSION gate, and the browser tests that are still needed
+//   npm run validate                 lint, the VERSION gate, the checks CI adds to them, and the browser tests
+//                                    that are still needed
 //   npm run validate -- --all        run every browser test again
 //   node <this file> --needs-browser <base>   print true or false: does HEAD change more than documents since <base>? (CI)
 //
@@ -13,8 +14,13 @@
 // A browser test is not repeated when it cannot give another result:
 //   - it already passed with these same files (recorded in the .git folder, shared by the worktrees), or
 //   - the files are those of origin/main, documents aside.
-// So a rebase that changes nothing, a new commit of the same files or a documents-only change costs a lint.
+// So a rebase that changes nothing, a new commit of the same files or a documents-only change costs no browser test.
+// The new-app template test of apptonomia is the exception to "documents aside": doc/templates/ is what it tests.
 // A failure is never recorded. The lint always runs.
+//
+// The checks CI adds (secrets in the new commits, suite drift and, in apptonomia, the tool self-tests) always
+// run. They cannot be exactly CI's: CI compares with the published main of apptonomia and of the siblings, and
+// this command with the folders next to this one. When they are not there, it says what it left out.
 //
 // VALIDATE_WORKERS sets how many browser tests run at the same time (2 by default).
 // Node only, no dependencies. Exit code 1 on any failure.
@@ -53,14 +59,20 @@ function git(args, env) {
   });
 }
 
-// One hash for the content of a list of [mode, blob, file], documents aside.
-function fingerprint(entries) {
-  const lines = entries.filter(([, , file]) => !isDocument(file)).map((entry) => entry.join(' ')).sort();
+// What the template test reads: the whole template, its documents included, and whatever the others read.
+// Not the lock record of the repository: it changes with every locked document, and no generated app has it.
+const isTemplateInput = (file) => file.startsWith('doc/templates/')
+  || (!isDocument(file) && file !== 'scripts/checks/suite.lock.json');
+const isBrowserInput = (file) => !isDocument(file);
+
+// One hash for the content of the [mode, blob, file] entries a test reads.
+function fingerprint(entries, reads) {
+  const lines = entries.filter(([, , file]) => reads(file)).map((entry) => entry.join(' ')).sort();
   return crypto.createHash('sha256').update(lines.join('\n')).digest('hex');
 }
 
 // The files as they are now, committed or not. A copy of the index is used: the real one is not touched.
-function workingFingerprint() {
+function workingFingerprint(reads = isBrowserInput) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'validate-'));
   const index = path.join(folder, 'index');
   try {
@@ -71,19 +83,19 @@ function workingFingerprint() {
       const [info, file] = line.split('\t');
       const [mode, blob] = info.split(' ');
       return [mode, blob, file];
-    }));
+    }), reads);
   } finally {
     fs.rmSync(folder, { recursive: true, force: true });
   }
 }
 
-function mainFingerprint() {
+function mainFingerprint(reads = isBrowserInput) {
   try {
     return fingerprint(git(['ls-tree', '-r', '-z', 'origin/main']).split('\0').filter(Boolean).map((line) => {
       const [info, file] = line.split('\t');
       const [mode, , blob] = info.split(' ');
       return [mode, blob, file];
-    }));
+    }), reads);
   } catch {
     return null;
   }
@@ -121,6 +133,68 @@ function run(label, command, args, env = {}) {
   });
 }
 
+// The main checkout of this repository, also when this is one of its worktrees.
+const mainCheckout = () => path.dirname(path.resolve(ROOT, git(['rev-parse', '--git-common-dir']).trim()));
+
+// Says when the apptonomia next to the app is not the one CI will clone.
+function canonNote(canonRoot) {
+  const read = (...args) => git(['-C', canonRoot, ...args]).trim();
+  try {
+    const [behind, ahead] = read('rev-list', '--left-right', '--count', 'origin/main...HEAD').split(/\s+/).map(Number);
+    const dirty = read('status', '--porcelain') !== '';
+    if (behind || ahead || dirty) {
+      console.log(`! suite drift uses ${canonRoot}, which is not the published apptonomia (as of its last fetch): `
+        + `${ahead} ahead, ${behind} behind${dirty ? ', uncommitted changes' : ''}; CI may answer otherwise`);
+    }
+  } catch {
+    console.log(`! suite drift uses ${canonRoot}: could not compare it with the published apptonomia`);
+  }
+}
+
+// The jobs of validate.yml that neither the lint nor the browser tests cover: [label, script and arguments].
+function ciSteps(scripts) {
+  const steps = [];
+  const inApptonomia = fs.existsSync(path.join(ROOT, 'scripts/suite/check-drift.js'));
+  const secrets = inApptonomia ? 'scripts/suite/check-secrets.js' : 'scripts/checks/check-secrets.js';
+  try {
+    git(['rev-parse', '--verify', 'origin/main']);
+    if (fs.existsSync(path.join(ROOT, secrets))) steps.push(['secrets in new commits', [secrets, '--log', 'origin/main..HEAD']]);
+  } catch {
+    console.log('! no origin/main: the secrets scan of the new commits is left out');
+  }
+
+  if (inApptonomia) {
+    for (const name of ['lint:i18n-doc', 'test:i18n-doc', 'test:ci-cd-doc', 'test:lock', 'test:drift',
+      'test:security-md', 'test:i18n-engine', 'test:i18n-check', 'test:ci-cd-app-md', 'test:i18n-contract']) {
+      if (scripts[name]) steps.push([name, ['npm', name]]);
+    }
+    const own = ['--app', '.', '--app-id', 'apptonomia'];
+    steps.push(['readme-sections', ['scripts/suite/readme-sections.js', '--check', ...own]]);
+    steps.push(['claude-sections', ['scripts/suite/claude-sections.js', '--check', ...own]]);
+    steps.push(['suite drift', ['scripts/suite/check-drift.js', '--app', '.', '--project', 'apptonomia']]);
+    steps.push(['template drift', ['scripts/suite/check-drift.js', '--app', 'doc/templates', '--project', 'template']]);
+    return steps;
+  }
+
+  const id = path.basename(mainCheckout());
+  const canon = [process.env.SUITE_CANON_DIR && path.resolve(ROOT, process.env.SUITE_CANON_DIR),
+    path.resolve(ROOT, '..', 'apptonomia', 'scripts', 'suite'),
+    path.resolve(mainCheckout(), '..', 'apptonomia', 'scripts', 'suite')]
+    .find((dir) => dir && fs.existsSync(path.join(dir, 'check-drift.js')));
+  if (!canon) {
+    console.log('! no apptonomia next to this app: the suite drift checks are left out (CI runs them)');
+    return steps;
+  }
+  canonNote(path.resolve(canon, '..', '..'));
+  const at = (name) => path.join(canon, name);
+  const own = ['--app', '.', '--app-id', id];
+  steps.push(['suite drift', [at('check-drift.js'), '--app', '.', '--project', id]]);
+  steps.push(['smoke files', [at('sync-ci-cd.js'), ...own]]);
+  steps.push(['readme-sections', [at('readme-sections.js'), '--check', ...own]]);
+  steps.push(['claude-sections', [at('claude-sections.js'), '--check', ...own]]);
+  return steps;
+}
+
 // CI: is there anything for a browser in this push? Without a usable base the answer is yes.
 function needsBrowser(base) {
   if (!base || /^0+$/.test(base)) return true;
@@ -150,22 +224,37 @@ async function main() {
   if (scripts['test:ingest-eol']) quick.push(step('test:ingest-eol', 'npm', ['run', 'test:ingest-eol']));
   await Promise.all(quick);
 
+  const extra = ciSteps(scripts);
+  await Promise.all(Array.from({ length: WORKERS }, async () => {
+    for (let next = extra.shift(); next; next = extra.shift()) {
+      const [label, [first, ...rest]] = next;
+      if (first === 'npm') await step(label, 'npm', ['run', ...rest]);
+      else await step(label, process.execPath, [first, ...rest]);
+    }
+  }));
+
   if (!failed.length) {
     const print = workingFingerprint();
     const sameAsMain = !all && print === mainFingerprint();
     const record = readRecord();
     const queue = [];
-    for (const job of BROWSER.filter((one) => scripts[one.name])) {
+    // apptonomia only: the new-app template, which builds an app and drives it in a browser.
+    const template = fs.existsSync(path.join(ROOT, 'scripts/checks/check-template.js'))
+      ? [{ name: 'template', args: ['scripts/checks/check-template.js', '--ui'], reads: isTemplateInput }] : [];
+    for (const job of [...BROWSER.filter((one) => scripts[one.name]), ...template]) {
       const id = job.name + (job.part ? ` ${job.part}` : '');
-      if (sameAsMain) console.log(`- ${id}: not needed, only documents differ from origin/main`);
-      else if (!all && (record[id] || []).includes(print)) console.log(`- ${id}: already passed with these files`);
-      else queue.push({ ...job, id });
+      const own = job.reads ? workingFingerprint(job.reads) : print;
+      const unchanged = job.reads ? !all && own === mainFingerprint(job.reads) : sameAsMain;
+      if (unchanged) console.log(`- ${id}: not needed, only documents differ from origin/main`);
+      else if (!all && (record[id] || []).includes(own)) console.log(`- ${id}: already passed with these files`);
+      else queue.push({ ...job, id, print: own });
     }
     await Promise.all(Array.from({ length: WORKERS }, async () => {
       for (let job = queue.shift(); job; job = queue.shift()) {
         const env = { SMOKE_QUIET: '1', ...(job.part ? { UI_SMOKE_SHARD: job.part } : {}) };
         // A file edited meanwhile was not the one tested, so nothing is recorded.
-        if (await step(job.id, 'npm', ['run', job.name], env) && workingFingerprint() === print) remember(job.id, print);
+        const [command, args] = job.args ? [process.execPath, job.args] : ['npm', ['run', job.name]];
+        if (await step(job.id, command, args, env) && workingFingerprint(job.reads) === job.print) remember(job.id, job.print);
       }
     }));
     if (!failed.length && workingFingerprint() !== print) {

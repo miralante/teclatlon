@@ -28,7 +28,7 @@
     ".github/workflows/validate.yml": {
       "type": "copy",
       "from": "doc/templates/.github/workflows/validate.yml",
-      "id": "a12895fc26b1c77f4266b44bc0abab2a1031e08a"
+      "id": "14eee8a79bdeaab6136d5b0d129aebbf9da69e83"
     },
     ".node-version": {
       "type": "copy",
@@ -51,11 +51,11 @@
     "CI-CD.md": {
       "type": "copy",
       "from": "CI-CD.md",
-      "id": "8dfd6ea23690984d9293210185298f235e4cb4bf"
+      "id": "553eb6e396e7b8baac28af87b34375654fe8aa41"
     },
     "CLAUDE.md": {
       "type": "reviewed",
-      "id": "fd3c33d268d45a7a5ad9abab5c72fb87908e1286"
+      "id": "738e1188a021aad3853a8f567ddde34d4eca750a"
     },
     "CODE_OF_CONDUCT.es.md": {
       "type": "copy",
@@ -311,7 +311,7 @@
     "scripts/checks/check-version-bump.js": {
       "type": "copy",
       "from": "scripts/suite/check-version-bump.js",
-      "id": "de2c0fa277b80fa402617c7680ed9eec89d12391"
+      "id": "76dfc2109ff8ae80edc09e35ccd4662931353a83"
     },
     "scripts/checks/i18n.js": {
       "type": "copy",
@@ -345,7 +345,7 @@
     "scripts/checks/validate.js": {
       "type": "copy",
       "from": "scripts/suite/validate.js",
-      "id": "375178ab12c8749958cbad7c060ad8483a21d22d"
+      "id": "999ee02c75f2a60f5e3c9253d3700e337026ab52"
     },
     "scripts/dev/serve.js": {
       "type": "copy",
