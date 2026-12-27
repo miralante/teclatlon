@@ -7,8 +7,8 @@
   'use strict';
 
   App.i18n.register({
+    docTitle: 'Touch typing on a computer keyboard, at your own pace',
     core: {
-      understood: 'Got it',
       chrome: {
         about: 'About the app',
         legal: 'Data protection',

@@ -6,14 +6,25 @@
  * Checks every strings.<locale>.js pair, not just the landing page:
  *   - Spanish and English are present and register a dictionary.
  *   - every locale in a directory has the same dotted keys;
+ *   - no key of the engine's dictionary is repeated with the same text in every locale: a strings
+ *     file changes a shared text, it does not copy it;
  *   - a blank value is present in all locales or none, and {placeholders}
  *     match between locales.
  *
  *   - the prepaint.js tag of every page has the languages, the default and the storage key of the engine.
  *
- * Pass --html to also verify static data-i18n* keys on pages that load a
- * discoverable strings.<locale>.js file. App-specific checkers remain the
- * authority for richer runtime dictionaries and keys assembled in JavaScript.
+ * Pass --html to also check every page that loads the engine:
+ *   - each data-i18n* key of the page, and each literal key of the scripts it loads
+ *     (App.i18n.t('key'), pick('key'), data-i18n="key" in their markup), is in the engine's
+ *     dictionary or in one of the tables those files register;
+ *   - a key the scripts build with a fixed start (t('level' + n)) has at least one text that starts so;
+ *   - the placeholders a script fills, t('key', { name: … }) or t('key').replace('{name}', …), are the
+ *     ones the text has: a renamed placeholder leaves «{name}» on the screen;
+ *   - each data-i18n-* attribute is one that the engine, or another script of the page, reads;
+ *   - the page has a translatable title: data-i18n-title on <html>, or a script that sets
+ *     document.title. A page with a fixed title says so with data-title-fixed on <html>.
+ * A key that the same script tests with has('key') is optional. A key assembled in
+ * JavaScript cannot be read here: the app's own checks remain the authority for those.
  *
  * App-specific checks remain in scripts/checks/check.js (for dynamic JavaScript
  * keys, catalogues and domain data). This file is intentionally dependency
@@ -93,10 +104,117 @@ function placeholders(value) {
     .map((match) => match[1]))].sort().join('|');
 }
 
-function isSharedRuntimeKey(key) {
-  // These branches may be supplied or overridden by a shared runtime; their
-  // app-specific completeness is checked by the existing domain checker.
-  return /^(?:core|feedback|ui)\./.test(key);
+const withoutComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1');
+
+// The dictionary that the app declares in its engine file, above the shared block.
+let engineDict = null;
+function engineDictionary() {
+  if (!engineDict) engineDict = readEngineDictionary();
+  return engineDict;
+}
+
+function readEngineDictionary() {
+  const file = path.join(ROOT, 'assets', 'js', 'i18n.js');
+  if (!fs.existsSync(file)) return {};
+  const source = fs.readFileSync(file, 'utf8');
+  const at = source.indexOf('/* suite:i18n-core:begin */');
+  if (at < 0) return {};
+  const sandbox = {};
+  sandbox.window = sandbox;
+  try {
+    vm.runInNewContext(source.slice(0, at) + '\nwindow.engineDict = DICT; })();', sandbox, { filename: file, timeout: 1000 });
+  } catch (error) {
+    failures.push('assets/js/i18n.js: could not read DICT (' + error.message + ')');
+  }
+  return sandbox.engineDict || {};
+}
+
+// The object literals that a script passes to App.i18n.register(): [{ table, locale }]. A call whose
+// argument is not a literal is left out.
+function registeredTables(source) {
+  const tables = [];
+  const re = /i18n\.register\(\s*(?=\{)/g;
+  while (re.exec(source)) {
+    const start = re.lastIndex;
+    // The literal ends at the first closing brace that makes it valid.
+    for (let end = source.indexOf('}', start); end >= 0; end = source.indexOf('}', end + 1)) {
+      const rest = /^\}\s*(?:,\s*['"]([\w-]+)['"]\s*)?\)/.exec(source.slice(end, end + 80));
+      if (!rest) continue;
+      try {
+        tables.push({ table: vm.runInNewContext('(' + source.slice(start, end + 1) + ')', {}, { timeout: 1000 }), locale: rest[1] });
+        break;
+      } catch { /* a brace inside a text, or a value that is not a literal: try the next one */ }
+    }
+  }
+  return tables;
+}
+
+// Every name a key can be read by: the texts, and the branches above them (a plural entry is an object).
+function addNames(names, table) {
+  for (const key of Object.keys(flatten(table))) {
+    const parts = key.split('.');
+    for (let i = 1; i <= parts.length; i++) names.add(parts.slice(0, i).join('.'));
+  }
+}
+
+// Every text of a dotted key, in whatever locale or table it is: { 'a.b': ['…', '…'] }.
+function addTexts(texts, table) {
+  for (const [key, value] of Object.entries(flatten(table))) {
+    if (typeof value === 'string') texts.set(key, (texts.get(key) || []).concat(value));
+  }
+}
+
+// The names of an object literal that starts at `start`, or null when it cannot be read (a spread).
+function literalNames(code, start) {
+  const names = [];
+  let depth = 0;
+  let expectName = false;
+  for (let i = start; i < code.length; i++) {
+    const char = code[i];
+    if (char === "'" || char === '"' || char === '`') {
+      const from = i;
+      for (i++; i < code.length && code[i] !== char; i++) if (code[i] === '\\') i++;
+      if (expectName) { names.push(code.slice(from + 1, i)); expectName = false; }
+    } else if ('{(['.includes(char)) {
+      depth++;
+      if (depth === 1) expectName = true;
+    } else if ('})]'.includes(char)) {
+      if (--depth === 0) return { names, end: i + 1 };
+    } else if (depth === 1 && char === ',') {
+      expectName = true;
+    } else if (expectName && /\S/.test(char)) {
+      const name = /^[\w$]+/.exec(code.slice(i, i + 80));
+      if (!name) return null;
+      names.push(name[0]);
+      i += name[0].length - 1;
+      expectName = false;
+    }
+  }
+  return null;
+}
+
+// The placeholders a script gives to each literal key: { key, names, all }. `all` says that
+// the call names every one it has (an object literal and no .replace() after it).
+function placeholderUses(code) {
+  const uses = [];
+  for (const match of code.matchAll(/(?:\bi18n\.|(?<![\w$.]))t\(\s*(['"])([\w-]+(?:\.[\w-]+)*)\1\s*([,)])/g)) {
+    let end = match.index + match[0].length;
+    let names = [];
+    let all = false;
+    if (match[3] === ',') {
+      const open = /^\s*\{/.exec(code.slice(end, end + 40));
+      const literal = open && literalNames(code, end + open[0].length - 1);
+      const close = literal && /^\s*\)/.exec(code.slice(literal.end, literal.end + 40));
+      if (!close) continue;
+      names = literal.names;
+      end = literal.end + close[0].length;
+      all = true;
+    }
+    const replaced = /^\s*\.replace\(\s*(['"])\{(\w+)\}\1/.exec(code.slice(end, end + 200));
+    if (replaced) uses.push({ key: match[2], names: [replaced[2]], all: false });
+    else if (all) uses.push({ key: match[2], names, all });
+  }
+  return uses;
 }
 
 function discoverPairs(files) {
@@ -139,6 +257,101 @@ function checkPrepaint(htmlFiles) {
   }
 }
 
+// What a script says about its keys. Each file is read once.
+const scripts = new Map();
+function scriptFacts(file) {
+  if (scripts.has(file)) return scripts.get(file);
+  const facts = { keys: [], starts: [], placeholders: [], tables: [], attributes: [], setsTitle: false };
+  scripts.set(file, facts);
+  if (!fs.existsSync(file)) return facts;
+  const source = fs.readFileSync(file, 'utf8');
+  if (!/i18n|document\.title/.test(source)) return facts; // the large data files say nothing here
+  const code = withoutComments(source);
+  const optional = new Set([...code.matchAll(/\bhas\(\s*(['"])([\w.-]+)\1\s*\)/g)].map((match) => match[2]));
+  const used = [
+    ...code.matchAll(/\bi18n\.(?:t|pick)\([^()'"]*\|\|\s*(['"])([\w-]+(?:\.[\w-]+)*)\1\s*[,)]/g), // t(given || 'default')
+    ...code.matchAll(/\bi18n\.(?:t|pick)\(\s*(['"])([\w-]+(?:\.[\w-]+)*)\1\s*[,)]/g),
+    ...code.matchAll(/\bdata-i18n(?:-[\w-]+)?=(["'])([\w-]+(?:\.[\w-]+)*)\1/g),
+  ].map((match) => match[2]);
+  facts.keys = [...new Set(used)].filter((key) => !optional.has(key));
+  facts.starts = [...new Set([...code.matchAll(/\bi18n\.t\(\s*(['"])([\w.-]+)\1\s*\+/g)].map((match) => match[2]))];
+  facts.placeholders = placeholderUses(code);
+  facts.tables = registeredTables(code);
+  facts.attributes = [...code.matchAll(/\[(data-i18n-[\w-]+)\]/g)].map((match) => match[1]);
+  facts.setsTitle = /\bdocument\.title\s*=[^=]/.test(code);
+  return facts;
+}
+
+// The pages: their keys, their attributes and their title. See the head of this file.
+function checkPages(htmlFiles, dictionaries) {
+  const engineFile = path.join(ROOT, 'assets', 'js', 'i18n.js');
+  const shared = new Set();
+  const sharedTexts = new Map();
+  Object.values(engineDictionary()).forEach((table) => { addNames(shared, table); addTexts(sharedTexts, table); });
+  const anywhere = new Set(shared);
+  for (const locales of dictionaries.values()) for (const dictionary of locales.values()) addNames(anywhere, dictionary);
+  for (const file of htmlFiles) {
+    const source = fs.readFileSync(file, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    const loaded = [...source.matchAll(/<script\b[^>]*\bsrc\s*=\s*(["'])(.*?)\1/gi)].map((match) => match[2].split('?')[0])
+      .filter((src) => !/^(?:https?:)?\/\//i.test(src))
+      .map((src) => (src.startsWith('/') ? path.resolve(ROOT, '.' + src) : path.resolve(path.dirname(file), src)));
+    const names = new Set(shared);
+    const texts = new Map(sharedTexts);
+    let hasStrings = false;
+    for (const script of loaded) {
+      if (/^strings\.[a-zA-Z0-9-]+\.js$/.test(path.basename(script))) {
+        const locales = dictionaries.get(path.dirname(script));
+        if (locales) { hasStrings = true; for (const dictionary of locales.values()) { addNames(names, dictionary); addTexts(texts, dictionary); } }
+        continue;
+      }
+      for (const { table, locale } of scriptFacts(script).tables) {
+        (locale ? [table] : Object.values(table)).forEach((each) => { addNames(names, each); addTexts(texts, each); });
+      }
+    }
+    const usesEngine = loaded.includes(engineFile);
+    const isRead = (attribute) => loaded.some((script) => scriptFacts(script).attributes.includes(attribute));
+    if (!usesEngine && !hasStrings) continue;
+
+    for (const match of source.matchAll(/\s(data-i18n(?:-[\w-]+)?)\s*=\s*(["'])(.*?)\2/gi)) {
+      const [, attribute, , key] = match;
+      checks++;
+      if (!names.has(key.trim())) failures.push(relative(file) + ': unregistered data-i18n key "' + key.trim() + '"');
+      if (usesEngine && attribute !== 'data-i18n' && attribute !== 'data-i18n-title' && !isRead(attribute)) {
+        failures.push(relative(file) + ': nothing reads the attribute ' + attribute);
+      }
+    }
+    if (!usesEngine) continue;
+    for (const script of loaded) {
+      for (const key of scriptFacts(script).keys) {
+        checks++;
+        if (!names.has(key)) failures.push(relative(file) + ': ' + relative(script) + ' uses the unregistered key "' + key + '"');
+      }
+      for (const start of scriptFacts(script).starts) {
+        checks++;
+        // A shared module may build a key for another page: any text of the app will do.
+        const known = path.dirname(script) === path.dirname(file) ? names : anywhere;
+        if (![...known].some((name) => name.startsWith(start))) {
+          failures.push(relative(file) + ': ' + relative(script) + ' builds a key that starts with "' + start + '", and no text does');
+        }
+      }
+      for (const { key, names: given, all } of scriptFacts(script).placeholders) {
+        const inText = new Set((texts.get(key) || []).flatMap((text) => [...text.matchAll(/\{(\w+)\}/g)].map((mark) => mark[1])));
+        if (!texts.has(key)) continue;
+        checks++;
+        const unknown = all ? [] : given.filter((name) => !inText.has(name));
+        const empty = all ? [...inText].filter((name) => !given.includes(name)) : [];
+        if (unknown.length) failures.push(relative(file) + ': ' + relative(script) + ' fills {' + unknown.join('}, {') + '}, which the text of "' + key + '" does not have');
+        if (empty.length) failures.push(relative(file) + ': ' + relative(script) + ' leaves {' + empty.join('}, {') + '} of "' + key + '" unfilled');
+      }
+    }
+    checks++;
+    const root = (/<html\b[^>]*>/i.exec(source) || [''])[0];
+    const titled = /\sdata-(?:i18n-title|title-fixed)\b/.test(root) ||
+      loaded.some((script) => script !== engineFile && path.basename(script) !== 'prepaint.js' && scriptFacts(script).setsTitle);
+    if (!titled) failures.push(relative(file) + ': the title is not translatable (data-i18n-title on <html>, or data-title-fixed)');
+  }
+}
+
 function main() {
   const files = walk(ROOT);
   const pairs = discoverPairs(files);
@@ -162,14 +375,20 @@ function main() {
     if (byLocale.size !== locales.size) continue;
 
     const localeNames = [...byLocale.keys()].sort();
+    const engine = new Map(localeNames.map((locale) => [locale, flatten(engineDictionary()[locale] || {})]));
+    const copied = Object.keys(byLocale.get(localeNames[0])).filter((key) => localeNames.every((locale) =>
+      key in engine.get(locale) && key in byLocale.get(locale) && String(engine.get(locale)[key]) === String(byLocale.get(locale)[key])));
+    checks++;
+    if (copied.length) failures.push(label + ': repeats the text of the engine, delete it here: ' + copied.join(', '));
+
     const baseLocale = localeNames.includes('es') ? 'es' : localeNames[0];
     const base = byLocale.get(baseLocale);
     for (const locale of localeNames) {
       if (locale === baseLocale) continue;
       checks++;
       const other = byLocale.get(locale);
-      const baseKeys = Object.keys(base).filter((key) => !isSharedRuntimeKey(key)).sort();
-      const otherKeys = Object.keys(other).filter((key) => !isSharedRuntimeKey(key)).sort();
+      const baseKeys = Object.keys(base).sort();
+      const otherKeys = Object.keys(other).sort();
       const missing = baseKeys.filter((key) => !Object.prototype.hasOwnProperty.call(other, key));
       const extra = otherKeys.filter((key) => !Object.prototype.hasOwnProperty.call(base, key));
       if (missing.length || extra.length) {
@@ -191,43 +410,10 @@ function main() {
     }
   }
 
-  // Optional static HTML-key check for apps whose own checker does not already
-  // cover usage. Existing app checkers remain responsible for keys assembled
-  // in JS, dynamic data, and built-in runtime dictionaries.
   const htmlFiles = files.filter((file) => file.endsWith('.html') &&
-    !/(^|[\\/])(doc|tests|scripts|test-results|playwright-report)([\\/]|$)/.test(file));
+    !/^(doc|tests|scripts|test-results|playwright-report)\//.test(relative(file)));
   checkPrepaint(htmlFiles);
-  const scriptSrcRe = /\bsrc\s*=\s*(["'])(.*?)\1/gi;
-  const attrRe = /\bdata-i18n(?:-[\w-]+)?\s*=\s*(["'])(.*?)\1/gi;
-  for (const file of checkHtmlUsage ? htmlFiles : []) {
-    const source = fs.readFileSync(file, 'utf8');
-    const loadedDirs = new Set();
-    let scriptMatch;
-    while ((scriptMatch = scriptSrcRe.exec(source))) {
-      const src = scriptMatch[2].split('?')[0];
-      if (!/strings\.[a-zA-Z0-9-]+\.js$/.test(src) || /^(?:https?:)?\/\//i.test(src)) continue;
-      const target = src.startsWith('/')
-        ? path.resolve(ROOT, '.' + src)
-        : path.resolve(path.dirname(file), src);
-      const dir = path.dirname(target);
-      if (dictionaries.has(dir)) loadedDirs.add(dir);
-    }
-    if (!loadedDirs.size) continue;
-
-    const available = new Set();
-    for (const dir of loadedDirs) {
-      const locales = dictionaries.get(dir);
-      const dictionary = locales && (locales.get('es') || locales.values().next().value);
-      if (dictionary) Object.keys(dictionary).forEach((key) => available.add(key));
-    }
-    let attrMatch;
-    while ((attrMatch = attrRe.exec(source))) {
-      const key = attrMatch[2].trim();
-      if (isSharedRuntimeKey(key)) continue;
-      checks++;
-      if (!available.has(key)) failures.push(relative(file) + ': unregistered data-i18n key "' + key + '"');
-    }
-  }
+  if (checkHtmlUsage) checkPages(htmlFiles, dictionaries);
 
   if (failures.length) {
     console.error('i18n contract: ' + failures.length + ' failure(s) across ' + checks + ' checks');

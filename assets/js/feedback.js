@@ -598,6 +598,8 @@
      returns '' or the key itself for a missing string; neither must reach the screen. */
   function textOf(key, fallback) {
     var i18n = window.App.i18n;
+    /* These keys are optional: has() asks first, because t() warns about a missing one. */
+    if (i18n && typeof i18n.has === 'function' && !i18n.has(key)) return fallback;
     var value = i18n && typeof i18n.t === 'function' ? i18n.t(key) : '';
     return value && value !== key ? value : fallback;
   }

@@ -5,6 +5,7 @@
   'use strict';
 
   App.i18n.register({
+    "indexAria": "Índice de esta página",
     "footerActivities": "Ir a la aplicación",
     "footerAbout": "Sobre este proyecto",
     "footerSettings": "Ajustes",

@@ -35,7 +35,7 @@
 
   function renderMenu() {
     $('#greeting').textContent = S.state.name
-      ? App.i18n.t('greetingWithName').replace('{name}', T.capitalize(S.state.name))
+      ? App.i18n.t('greetingWithName', { name: T.capitalize(S.state.name) })
       : App.i18n.t('greetingHello');
     var allLessons = T.lessons();
     var done = allLessons.filter(function (l) { return S.doneThisSession[l.id]; }).length;

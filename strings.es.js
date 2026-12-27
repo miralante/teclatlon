@@ -7,8 +7,8 @@
   'use strict';
 
   App.i18n.register({
+    docTitle: 'Mecanografía con el teclado del ordenador, a tu ritmo',
     core: {
-      understood: 'Entendido',
       chrome: {
         about: 'Sobre la app',
         legal: 'Protección de datos',

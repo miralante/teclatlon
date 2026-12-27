@@ -5,6 +5,7 @@
   'use strict';
 
   App.i18n.register({
+    "indexAria": "Contents of this page",
     "pageTitle": "Project presentation",
     "backToCover": "Menu",
     "backHome": "Menu",

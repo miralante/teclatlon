@@ -120,7 +120,9 @@
 
   function translate(key) {
     var i18n = window.App && window.App.i18n;
-    var value = i18n && typeof i18n.t === 'function' ? i18n.t(key) : key;
+    /* These keys are optional: has() asks first, because t() warns about a missing one. */
+    var known = i18n && typeof i18n.t === 'function' && (typeof i18n.has !== 'function' || i18n.has(key));
+    var value = known ? i18n.t(key) : key;
     return value && value !== key ? value : defaultLabel(key);
   }
 
@@ -150,7 +152,10 @@
       }
     }
     if (i18nKey) {
-      node.setAttribute('data-i18n', i18nKey);
+      /* Without the attribute when the page has no such text: the engine would write the raw
+         key over the fallback name. */
+      var i18n = window.App && window.App.i18n;
+      if (!i18n || typeof i18n.has !== 'function' || i18n.has(i18nKey)) node.setAttribute('data-i18n', i18nKey);
       node.textContent = translate(i18nKey);
     }
     return node;

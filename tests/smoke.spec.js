@@ -166,10 +166,19 @@ async function hubProblems(page) {
 
 /* 6. The header of what is on screen: defined in header-problems.js (the shared rule). */
 
-test('every page the home leads to names its activity in the header, with icons', async ({ page }) => {
+/* 7. No text of a page is a raw key. The i18n engine shows the key itself when no dictionary has
+   it, and says so once per page in the console: that message is what is read here. The first visit
+   asks for English with ?lang=en, and the engine keeps it for the next pages. */
+
+test('every page the home leads to names its activity in the header, with icons, and shows no raw key', async ({ page }) => {
   test.setTimeout(240000);
   const errors = [];
-  const home = (await page.goto('./')).url().split('#')[0];
+  const rawKeys = new Set();
+  page.on('console', (msg) => {
+    if (msg.text().startsWith('[i18n] missing key')) rawKeys.add(`${page.url()}: ${msg.text()}`);
+  });
+  const home = (await page.goto('./?lang=en')).url().split(/[?#]/)[0];
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   const hrefs = await page.locator('main a[href], .suite-chrome-footer a[href]').evaluateAll((as) => as.map((a) => a.href));
   const origin = new URL(home).origin;
   const urls = [...new Set([home, ...hrefs.map((href) => href.split('#')[0])])].filter((href) => href.startsWith(origin + '/'));
@@ -191,6 +200,7 @@ test('every page the home leads to names its activity in the header, with icons'
     }
   }
   expect(errors, `${errors.length} headers do not conform`).toEqual([]);
+  expect([...rawKeys], 'texts that no dictionary has').toEqual([]);
 });
 
 test('the home is a home page, with the header, the body and the footer components', async ({ page }) => {

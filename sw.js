@@ -5,7 +5,7 @@
    and bump VERSION so the activate step purges the old cache.
    See CI-CD.md §"Cache contract" for the full contract.
    ============================================================ */
-var VERSION = 'teclatlon-v313';
+var VERSION = 'teclatlon-v314';
 
 var FILES = [
   './',
@@ -197,10 +197,15 @@ self.addEventListener('fetch', function (event) {
 });
 
 function offlineResponse() {
-  /* The page follows the browser language, the same rule as the app:
-     Spanish for es-*, English for everything else. */
+  /* The page follows the browser languages, the same rule as the app: the first one of
+     the list that has a text wins, and English is the default. */
   var nav = (typeof self !== 'undefined' && self.navigator) || {};
-  var lang = String(nav.language || 'en').slice(0, 2).toLowerCase() === 'es' ? 'es' : 'en';
+  var list = nav.languages && nav.languages.length ? nav.languages : [nav.language];
+  var lang = 'en';
+  for (var i = 0; i < list.length; i++) {
+    var prefix = String(list[i] || '').slice(0, 2).toLowerCase();
+    if (prefix === 'es' || prefix === 'en') { lang = prefix; break; }
+  }
   var copy = lang === 'es'
     ? { title: 'Sin conexión', text: 'No hemos podido cargar esta página. Comprueba tu conexión a Internet y vuelve a intentarlo.', back: 'Volver a Teclatlon' }
     : { title: 'No connection', text: 'We could not load this page. Check your Internet connection and try again.', back: 'Back to Teclatlon' };

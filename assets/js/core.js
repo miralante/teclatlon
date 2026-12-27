@@ -196,7 +196,7 @@
 
   function finalMessage() {
     return S.state.name
-      ? App.i18n.t('wellDoneWithName').replace('{name}', capitalize(S.state.name))
+      ? App.i18n.t('wellDoneWithName', { name: capitalize(S.state.name) })
       : App.i18n.t('wellDone');
   }
 

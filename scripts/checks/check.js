@@ -115,8 +115,8 @@ if (headers === null || !/^\s*Content-Security-Policy:/im.test(headers)) {
 }
 
 /* 7. Usage vs. registration, per locale. Static extraction only: the built-in
-   DICT plus each strings.<locale>.js. register() merges one level deep, so a
-   top-level key in a strings file replaces the same key of the built-in DICT. */
+   DICT plus each strings.<locale>.js. register() merges at every level,
+   so a strings file changes a text of the built-in DICT and keeps the ones beside it. */
 function builtinDict() {
   const file = path.join(ROOT, 'assets', 'js', 'i18n.js');
   if (!fs.existsSync(file)) return {};
@@ -142,10 +142,18 @@ function registeredDictsByLocale(dir) {
   return out;
 }
 
+/* Copies `source` into `target` as App.i18n.register() does: branches merge, texts replace. */
+function mergeDict(target, source) {
+  Object.keys(source || {}).forEach((k) => {
+    const value = source[k];
+    const branch = value && typeof value === 'object' && !Array.isArray(value);
+    target[k] = branch ? mergeDict(target[k] && typeof target[k] === 'object' ? target[k] : {}, value) : value;
+  });
+  return target;
+}
+
 function mergedFlatKeys(builtinForLocale, registeredForLocale) {
-  const merged = {};
-  Object.keys(builtinForLocale || {}).forEach((k) => { merged[k] = builtinForLocale[k]; });
-  Object.keys(registeredForLocale || {}).forEach((k) => { merged[k] = registeredForLocale[k]; });
+  const merged = mergeDict(mergeDict({}, builtinForLocale), registeredForLocale);
   /* A plural entry ({ one, other }) is a key too: t('key', { count }) picks its form. */
   return common.flattenKeys(merged, '').concat(pluralPaths(merged, ''));
 }
