@@ -67,7 +67,7 @@
   var board = window.ApptonomiaAchievements.create({
     storageKey: 'teclatlon:achievements',
     catalog: CATALOG,
-    t: function (key) { return App.i18n.t(key); }
+    t: App.i18n.t
   });
 
   /** Progress as the rules read it: stars, all lessons completed, and the event facts. */

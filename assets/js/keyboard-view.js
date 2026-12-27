@@ -190,10 +190,10 @@
     var text;
     if (finger === 'th') text = App.i18n.t('thumbText');
     else if (finger) {
-      text = App.i18n.t('handFingerText')
-        .replace('{hand}', App.i18n.t('finger.' + finger + '.hand'))
-        .replace('{finger}', App.i18n.t('finger.' + finger + '.name'));
-      if (shiftFinger) text += ' ' + App.i18n.t('shiftText').replace('{hand}', App.i18n.t('finger.' + shiftFinger + '.hand'));
+      text = App.i18n.t('handFingerText', {
+        hand: App.i18n.t('finger.' + finger + '.hand'), finger: App.i18n.t('finger.' + finger + '.name')
+      });
+      if (shiftFinger) text += ' ' + App.i18n.t('shiftText', { hand: App.i18n.t('finger.' + shiftFinger + '.hand') });
     }
     else text = App.i18n.t('findKey');
     $('#guideText').textContent = text;

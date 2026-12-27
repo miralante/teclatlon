@@ -18,8 +18,9 @@
  *     (App.i18n.t('key'), pick('key'), data-i18n="key" in their markup), is in the engine's
  *     dictionary or in one of the tables those files register;
  *   - a key the scripts build with a fixed start (t('level' + n)) has at least one text that starts so;
- *   - the placeholders a script fills, t('key', { name: … }) or t('key').replace('{name}', …), are the
- *     ones the text has: a renamed placeholder leaves «{name}» on the screen;
+ *   - the placeholders a script fills, t('key', { name: … }), are the ones the text has: a renamed
+ *     placeholder leaves «{name}» on the screen;
+ *   - a script gives those values to t(), and does not replace a {name} by hand in the text it returns;
  *   - each data-i18n-* attribute is one that the engine, or another script of the page, reads;
  *   - the page has a translatable title: data-i18n-title on <html>, or a script that sets
  *     document.title. A page with a fixed title says so with data-title-fixed on <html>.
@@ -193,28 +194,42 @@ function literalNames(code, start) {
   return null;
 }
 
-// The placeholders a script gives to each literal key: { key, names, all }. `all` says that
-// the call names every one it has (an object literal and no .replace() after it).
+// The placeholders a script gives to each literal key: { key, names }.
 function placeholderUses(code) {
   const uses = [];
-  for (const match of code.matchAll(/(?:\bi18n\.|(?<![\w$.]))t\(\s*(['"])([\w-]+(?:\.[\w-]+)*)\1\s*([,)])/g)) {
-    let end = match.index + match[0].length;
-    let names = [];
-    let all = false;
-    if (match[3] === ',') {
-      const open = /^\s*\{/.exec(code.slice(end, end + 40));
-      const literal = open && literalNames(code, end + open[0].length - 1);
-      const close = literal && /^\s*\)/.exec(code.slice(literal.end, literal.end + 40));
-      if (!close) continue;
-      names = literal.names;
-      end = literal.end + close[0].length;
-      all = true;
-    }
-    const replaced = /^\s*\.replace\(\s*(['"])\{(\w+)\}\1/.exec(code.slice(end, end + 200));
-    if (replaced) uses.push({ key: match[2], names: [replaced[2]], all: false });
-    else if (all) uses.push({ key: match[2], names, all });
+  for (const match of code.matchAll(/(?:\bi18n\.|(?<![\w$.]))t\(\s*(['"])([\w-]+(?:\.[\w-]+)*)\1\s*,\s*(?=\{)/g)) {
+    const literal = literalNames(code, match.index + match[0].length);
+    if (literal && /^\s*\)/.test(code.slice(literal.end, literal.end + 40))) uses.push({ key: match[2], names: literal.names });
   }
   return uses;
+}
+
+// Where the call whose bracket opens at `open` ends. No call of t() is longer than the limit: a quote
+// inside a regular expression would otherwise read to the end of the file.
+function callEnd(code, open) {
+  const limit = Math.min(code.length, open + 3000);
+  let depth = 0;
+  for (let i = open; i < limit; i++) {
+    const char = code[i];
+    if (char === "'" || char === '"' || char === '`') {
+      for (i++; i < code.length && code[i] !== char; i++) if (code[i] === '\\') i++;
+    } else if ('{(['.includes(char)) depth++;
+    else if ('})]'.includes(char) && --depth === 0) return i + 1;
+  }
+  return limit;
+}
+
+// The texts of t(), or of a helper named like it (groupsT), whose {name} is replaced by hand, and
+// the helpers that replace any name: text.split('{' + name + '}').
+function handFilled(code) {
+  const found = [...code.matchAll(/\.(?:split|replace|replaceAll)\(\s*(['"`])\{\1\s*\+[^)]*\)/g)].map((match) => match[0]);
+  for (const match of code.matchAll(/(?:\bi18n\.t|(?<![\w$.])(?:t|\w+T))\(/g)) {
+    const end = callEnd(code, match.index + match[0].length - 1);
+    if (/^[\s)]*\.(?:replace|split)\(\s*(?:['"`]\{\w+\}|\/\\\{)/.test(code.slice(end, end + 200))) {
+      found.push(code.slice(match.index, end).replace(/\s+/g, ' ').slice(0, 80));
+    }
+  }
+  return found;
 }
 
 function discoverPairs(files) {
@@ -261,7 +276,7 @@ function checkPrepaint(htmlFiles) {
 const scripts = new Map();
 function scriptFacts(file) {
   if (scripts.has(file)) return scripts.get(file);
-  const facts = { keys: [], starts: [], placeholders: [], tables: [], attributes: [], setsTitle: false };
+  const facts = { keys: [], starts: [], placeholders: [], handFilled: [], tables: [], attributes: [], setsTitle: false };
   scripts.set(file, facts);
   if (!fs.existsSync(file)) return facts;
   const source = fs.readFileSync(file, 'utf8');
@@ -276,6 +291,7 @@ function scriptFacts(file) {
   facts.keys = [...new Set(used)].filter((key) => !optional.has(key));
   facts.starts = [...new Set([...code.matchAll(/\bi18n\.t\(\s*(['"])([\w.-]+)\1\s*\+/g)].map((match) => match[2]))];
   facts.placeholders = placeholderUses(code);
+  facts.handFilled = handFilled(code);
   facts.tables = registeredTables(code);
   facts.attributes = [...code.matchAll(/\[(data-i18n-[\w-]+)\]/g)].map((match) => match[1]);
   facts.setsTitle = /\bdocument\.title\s*=[^=]/.test(code);
@@ -334,14 +350,18 @@ function checkPages(htmlFiles, dictionaries) {
           failures.push(relative(file) + ': ' + relative(script) + ' builds a key that starts with "' + start + '", and no text does');
         }
       }
-      for (const { key, names: given, all } of scriptFacts(script).placeholders) {
+      for (const { key, names: given } of scriptFacts(script).placeholders) {
         const inText = new Set((texts.get(key) || []).flatMap((text) => [...text.matchAll(/\{(\w+)\}/g)].map((mark) => mark[1])));
         if (!texts.has(key)) continue;
         checks++;
-        const unknown = all ? [] : given.filter((name) => !inText.has(name));
-        const empty = all ? [...inText].filter((name) => !given.includes(name)) : [];
+        const unknown = given.filter((name) => name !== 'count' && !inText.has(name)); // count also chooses the plural
+        const empty = [...inText].filter((name) => !given.includes(name));
         if (unknown.length) failures.push(relative(file) + ': ' + relative(script) + ' fills {' + unknown.join('}, {') + '}, which the text of "' + key + '" does not have');
         if (empty.length) failures.push(relative(file) + ': ' + relative(script) + ' leaves {' + empty.join('}, {') + '} of "' + key + '" unfilled');
+      }
+      for (const call of scriptFacts(script).handFilled) {
+        checks++;
+        failures.push(relative(file) + ': ' + relative(script) + ' replaces a placeholder by hand, give it to t() as a parameter: ' + call);
       }
     }
     checks++;

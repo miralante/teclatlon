@@ -108,9 +108,9 @@
     }
     var minutes = Math.floor(App.feedback.practiceSeconds() / 60);
     el.classList.remove('hidden');
-    el.textContent = App.i18n.t('sessionTimerValue').replace('{n}', minutes);
+    el.textContent = App.i18n.t('sessionTimerValue', { n: minutes });
     el.setAttribute('aria-label',
-      App.i18n.t('sessionTimerAria').replace('{n}', minutes));
+      App.i18n.t('sessionTimerAria', { n: minutes }));
   }
 
   function ensureTimerTicking() {

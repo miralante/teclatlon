@@ -223,7 +223,7 @@
     window.ApptonomiaStars.mark(total);
     var reached = App.i18n.t('starsReached', { count: total, n: total });
     return reached + ' · ' +
-      App.i18n.t('starsGoal').replace('{n}', window.ApptonomiaStars.goalFor(total));
+      App.i18n.t('starsGoal', { n: window.ApptonomiaStars.goalFor(total) });
   }
 
   /* Every completion earns a star, repeats included, so practising is

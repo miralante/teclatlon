@@ -62,7 +62,7 @@
     var total = S.game.letters.length;
     var done = total - S.game.queue.length;
     T.paintProgress(total ? done / total : 0,
-      App.i18n.t('dictationProgress').replace('{done}', done).replace('{total}', total));
+      App.i18n.t('dictationProgress', { done: done, total: total }));
   }
 
   /** Puts the current letter on screen, or hides it with no argument.

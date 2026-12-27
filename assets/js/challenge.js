@@ -199,12 +199,12 @@
     else keyText = ch;
     var text;
     if (finger === 'th') {
-      text = App.i18n.t('challengeNextKeyThumb').replace('{key}', keyText);
+      text = App.i18n.t('challengeNextKeyThumb', { key: keyText });
     } else if (finger) {
-      text = App.i18n.t('challengeNextKey')
-        .replace('{key}', keyText)
-        .replace('{finger}', App.i18n.t('finger.' + finger + '.name'))
-        .replace('{hand}', App.i18n.t('finger.' + finger + '.hand'));
+      text = App.i18n.t('challengeNextKey', {
+        key: keyText, finger: App.i18n.t('finger.' + finger + '.name'),
+        hand: App.i18n.t('finger.' + finger + '.hand')
+      });
     } else {
       text = App.i18n.t('findKey');
     }
@@ -222,7 +222,7 @@
       });
     });
     T.paintProgress(total ? done / total : 0,
-      App.i18n.t('doneOfTotal').replace('{done}', done).replace('{total}', total));
+      App.i18n.t('doneOfTotal', { done: done, total: total }));
     updateChallengeStars();
     if (total > 0 && done === total) {
       /* Clear the next-key highlight and the hand guide so the

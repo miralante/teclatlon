@@ -44,8 +44,12 @@
     $$('.mode-card').forEach(function (t) {
       var badge = t.querySelector('.done');
       var m = t.dataset.mode;
-      if (m === 'lessons') badge.textContent = done > 0 ? App.i18n.t('doneOfTotal').replace('{done}', done).replace('{total}', allLessons.length) : '';
-      else if (m === 'templates') badge.textContent = doneTemplates > 0 ? App.i18n.t('doneOfTotal').replace('{done}', doneTemplates).replace('{total}', allTemplates.length) : '';
+      if (m === 'lessons') badge.textContent = done > 0 ? App.i18n.t('doneOfTotal', {
+        done: done, total: allLessons.length
+      }) : '';
+      else if (m === 'templates') badge.textContent = doneTemplates > 0 ? App.i18n.t('doneOfTotal', {
+        done: doneTemplates, total: allTemplates.length
+      }) : '';
       else badge.textContent = S.doneThisSession[m] ? '⭐' : '';
     });
     T.updateStars();
@@ -96,7 +100,7 @@
       b.addEventListener('click', function () { T.playLesson(l); });
     } else {
       b.disabled = true;
-      b.setAttribute('aria-label', App.i18n.t('lessonLockedAria').replace('{n}', i + 1));
+      b.setAttribute('aria-label', App.i18n.t('lessonLockedAria', { n: i + 1 }));
     }
     return b;
   }
@@ -281,7 +285,7 @@
     doneValue.textContent = String(done);
     var doneOf = document.createElement('span');
     doneOf.className = 'notebook-card-of';
-    doneOf.textContent = ' ' + App.i18n.t('notebookDoneOf').replace('{total}', total);
+    doneOf.textContent = ' ' + App.i18n.t('notebookDoneOf', { total: total });
     doneValue.appendChild(doneOf);
     var doneLabel = document.createElement('span');
     doneLabel.className = 'notebook-card-label';
@@ -290,9 +294,7 @@
     bar.className = 'notebook-progress';
     bar.max = Math.max(total, 1);
     bar.value = done;
-    bar.setAttribute('aria-label', App.i18n.t('notebookProgressAria')
-      .replace('{done}', done)
-      .replace('{total}', total));
+    bar.setAttribute('aria-label', App.i18n.t('notebookProgressAria', { done: done, total: total }));
     doneCard.appendChild(doneValue);
     doneCard.appendChild(doneLabel);
     doneCard.appendChild(bar);

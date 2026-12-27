@@ -47,11 +47,11 @@
     pills.className = 'live-metrics-pills';
     var accPill = document.createElement('span');
     accPill.className = 'live-metric';
-    accPill.textContent = App.i18n.t('accuracyShort').replace('{n}', accuracy);
+    accPill.textContent = App.i18n.t('accuracyShort', { n: accuracy });
     pills.appendChild(accPill);
     var spdPill = document.createElement('span');
     spdPill.className = 'live-metric';
-    spdPill.textContent = App.i18n.t('keysPerMinuteShort').replace('{n}', kpm);
+    spdPill.textContent = App.i18n.t('keysPerMinuteShort', { n: kpm });
     pills.appendChild(spdPill);
     zone.appendChild(pills);
   }
@@ -197,7 +197,7 @@
     zone.classList.toggle('target-zone--compact', compact);
     if (isSpecialStep(p)) {
       var label = App.i18n.t('keyLabel.' + p.specialKey);
-      zone.setAttribute('aria-label', App.i18n.t('pressKeyAria').replace('{key}', label));
+      zone.setAttribute('aria-label', App.i18n.t('pressKeyAria', { key: label }));
       var pill = document.createElement('span');
       pill.className = 'letter current wide';
       pill.textContent = label;
@@ -208,7 +208,7 @@
        typed name, shown with a capital first letter). Matching still uses
        `seq`, so the display never changes what key the player must press. */
     var seq = p.display || p.seq;
-    zone.setAttribute('aria-label', App.i18n.t('typeAria').replace('{seq}', seq));
+    zone.setAttribute('aria-label', App.i18n.t('typeAria', { seq: seq }));
     var target = zone;
     for (var i = 0; i < seq.length; i++) {
       var ch = seq[i];
@@ -349,7 +349,7 @@
     S.game.waiting = true;
     $('#targetZone').classList.add('hidden');
     $('#guide').classList.add('hidden');
-    $('#gameInstruction').textContent = App.i18n.t('wordsBlockDone').replace('{n}', done).replace('{total}', total);
+    $('#gameInstruction').textContent = App.i18n.t('wordsBlockDone', { n: done, total: total });
     $('#blockPause').classList.remove('hidden');
     $('#btnBlockContinue').onclick = function () {
       if (S.game !== game) return;
@@ -378,7 +378,7 @@
       if (misses) {
         var note = document.createElement('span');
         note.className = 'review-note';
-        note.textContent = App.i18n.t('reviewMissed').replace('{n}', misses);
+        note.textContent = App.i18n.t('reviewMissed', { n: misses });
         li.appendChild(note);
       }
       list.appendChild(li);

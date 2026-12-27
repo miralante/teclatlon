@@ -129,7 +129,7 @@
     "assets/js/achievements-engine.js": {
       "type": "copy",
       "from": "scripts/suite/achievements-engine.js",
-      "id": "c3760998dc7911345c75ba731c3f32615b7639eb"
+      "id": "f0f204475f25cc7683a153b0f7fdc82dfda9821d"
     },
     "assets/js/feedback.js#answer-round": {
       "type": "copy",
@@ -316,7 +316,7 @@
     "scripts/checks/i18n.js": {
       "type": "copy",
       "from": "scripts/suite/check-i18n.js",
-      "id": "8cf5f5a128cb60e9b459acce7d5357dc9b499366"
+      "id": "e8eced633a3a25096ff4bc320f32173ba13b30e9"
     },
     "scripts/checks/run-checks.js": {
       "type": "copy",

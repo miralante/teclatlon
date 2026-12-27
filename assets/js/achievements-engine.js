@@ -21,7 +21,7 @@
      create(options) -> board
        options.storageKey  localStorage key for { id: timestamp }
        options.catalog     [{ id, icon, nameKey, descKey, test(progress) -> boolean }]
-       options.t           function(key) -> string, the app's App.i18n.t
+       options.t           function(key, params) -> string: App.i18n.t itself
        options.newKey      text key of the announcement (default 'achievementNew'),
                            with {name} replaced by the achievement's name
      board.list                  the catalogue
@@ -88,8 +88,7 @@
     function notify(el, ids) {
       if (!el || !ids || !ids.length) return;
       el.textContent = ids.map(function (id) {
-        /* A function replacement, so a "$" in a name is kept as is. */
-        return t(newKey).replace('{name}', function () { return nameOf(id); });
+        return t(newKey, { name: nameOf(id) });
       }).join(' ');
     }
 

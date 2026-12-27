@@ -70,7 +70,7 @@
     if (review) steps.push(review);
     steps = keepStepsOnLayout(steps);
     T.startSequence({
-      mode: 'lesson', title: App.i18n.t('lessonTitle').replace('{title}', l.title),
+      mode: 'lesson', title: App.i18n.t('lessonTitle', { title: l.title }),
       steps: steps, starKey: l.id, onFinish: T.goLessons
     });
   }
