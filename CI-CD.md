@@ -61,9 +61,9 @@ Same file in every Miralante repository. Canon: `apptonomia/CI-CD.md`; never edi
 
 ## Routing, domains and URLs
 
-- A successful deployment can serve nothing. **No active routes**: enable the Worker's workers.dev subdomain (Settings, Triggers) or add a `*/*` route on the account's workers.dev zone. Routes live in the dashboard; no rebuild.
+- A successful deployment can serve nothing. **No active routes**: attach the app's custom domain to the Worker again (Settings, Domains & Routes). Do not turn `workers.dev` on: every `wrangler.toml` keeps it off. Routes live in the dashboard; no rebuild.
 - Custom domains: Workers & Pages, the Worker, Custom domains. Exception: ludia, `routes` in its `wrangler.toml` (a change is a commit).
-- `CI-CD.app.md` (each root): domains and dashboard settings (canonical URL, `workers.dev` fallback). Rendered from `apptonomia/doc/templates/CI-CD.app.md` + values in `apptonomia/scripts/suite/ci-cd-app-md.js`; each app's `npm run lint` checks it (apptonomia's own: `node scripts/suite/ci-cd-app-md.js`). Do not edit a copy.
+- `CI-CD.app.md` (each root): domains and dashboard settings (canonical URL, fallback). Rendered from `apptonomia/doc/templates/CI-CD.app.md` + values in `apptonomia/scripts/suite/ci-cd-app-md.js`; each app's `npm run lint` checks it (apptonomia's own: `node scripts/suite/ci-cd-app-md.js`). Do not edit a copy.
 - Folder pages use implicit `index.html`. No catch-all rewrite: it matches `/index.html` and Cloudflare reports an infinite loop.
 - Unknown paths: `404.html` via `not_found_handling = "404-page"` in `wrangler.toml` (in the apps, `check-config.js` requires it).
 - `.assetsignore`: what is not published; same everywhere, copied from `apptonomia/doc/templates/`.

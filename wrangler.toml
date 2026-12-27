@@ -7,7 +7,7 @@
 # path for static sites (the classic "Pages" product is being superseded by
 # Workers + static assets); it's also what the existing "teclatlon" resource
 # in the Cloudflare dashboard already is — a Worker with "Workers Builds"
-# connected to GitHub (https://teclatlon.miralante.workers.dev), not a
+# connected to GitHub (https://teclatlon.apptonomia.uk), not a
 # Pages project. Mirrors the sibling `sinonimia` project's wrangler.toml.
 #
 # Without `not_found_handling`, Cloudflare replies to any unmatched path
@@ -19,6 +19,11 @@
 
 name = "teclatlon"
 compatibility_date = "2026-08-07"
+
+# Only the custom domain serves the app. Without these lines each deploy turns
+# the public workers.dev copy and the preview addresses on again.
+workers_dev = false
+preview_urls = false
 
 [assets]
 directory = "."
