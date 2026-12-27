@@ -18,10 +18,10 @@
      goalFor(total)                  next goal above total: the next multiple of 5
      milestoneFor(total)             last achievement reached (0 if none)
      crossedMilestone(prev, next)    achievement reached going prev -> next, or 0
-     line(total, strings)            one line of text, e.g.
+     line(total, texts)              one line of text, e.g.
                                      "Ya tienes 10 estrellas · A por las 15 estrellas"
                                      (the example is the Spanish default text)
-     goal(anchorEl, total, strings)  shows that line in a <span class="stars-goal">
+     goal(anchorEl, total, texts)    shows that line in a <span class="stars-goal">
                                      placed right after anchorEl (created once)
      takeNewStar()                   true once when the total went up since the last
                                      celebration (the celebrate block calls it)
@@ -34,8 +34,9 @@
    Note: line() and goal() also record `total` as the total to celebrate next
    (mark): build the goal line for the counter the person sees, and only for it.
 
-   strings = { reached: 'Ya tienes {n} estrellas', goal: 'A por las {n} estrellas' }
-   The words live in each app's own strings files; this file has no copy.
+   texts = { t: App.i18n.t, reached: 'starsReached', goal: 'starsGoal' }
+   The app's own t() and the keys of the two texts, which get the number as {n}. The words
+   live in each app's own strings files; this file has no copy.
    ========================================================================== */
 (function (root) {
   'use strict';
@@ -65,11 +66,6 @@
     var before = milestoneFor(prev);
     var after = milestoneFor(next);
     return after > before ? after : 0;
-  }
-
-  /* Replaces every {n}. A function replacement, so a "$" in the text is kept as is. */
-  function fill(text, n) {
-    return String(text).replace(/\{n\}/g, function () { return String(n); });
   }
 
   var LAST_KEY = 'apptonomia:stars:last';
@@ -110,18 +106,17 @@
   }
 
   /** The text for `total`: last achievement (if any), then the next goal. */
-  function line(total, strings) {
-    var s = strings || {};
+  function line(total, texts) {
     var parts = [];
     mark(total);
     var reached = milestoneFor(total);
-    if (reached > 0 && s.reached) parts.push(fill(s.reached, reached));
-    if (s.goal) parts.push(fill(s.goal, goalFor(total)));
+    if (reached > 0 && texts.reached) parts.push(texts.t(texts.reached, { n: reached }));
+    if (texts.goal) parts.push(texts.t(texts.goal, { n: goalFor(total) }));
     return parts.join(SEPARATOR);
   }
 
   /** Shows line(total) in the goal span that sits right after `anchorEl`. */
-  function goal(anchorEl, total, strings) {
+  function goal(anchorEl, total, texts) {
     if (!anchorEl || !anchorEl.parentNode) return;
     var next = anchorEl.nextElementSibling;
     var el = next && next.classList.contains(GOAL_CLASS) ? next : null;
@@ -130,7 +125,7 @@
       el.className = GOAL_CLASS;
       anchorEl.parentNode.insertBefore(el, anchorEl.nextSibling);
     }
-    el.textContent = line(total, strings);
+    el.textContent = line(total, texts);
   }
 
   var api = {

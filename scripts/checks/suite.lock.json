@@ -174,7 +174,7 @@
     "assets/js/stars-engine.js": {
       "type": "copy",
       "from": "scripts/suite/stars-engine.js",
-      "id": "aebad2d10638e97bb0236e504088615cf4fe0ff7"
+      "id": "787fd5bf3eb3adc7031c0a9763438f4fe940cce5"
     },
     "assets/js/suite-chrome.js": {
       "type": "copy",
@@ -316,7 +316,7 @@
     "scripts/checks/i18n.js": {
       "type": "copy",
       "from": "scripts/suite/check-i18n.js",
-      "id": "e8eced633a3a25096ff4bc320f32173ba13b30e9"
+      "id": "1e25df574f090ec8418bcc43cd16f8838f3999e4"
     },
     "scripts/checks/run-checks.js": {
       "type": "copy",

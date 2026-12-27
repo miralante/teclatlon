@@ -20,7 +20,7 @@
  *   - a key the scripts build with a fixed start (t('level' + n)) has at least one text that starts so;
  *   - the placeholders a script fills, t('key', { name: … }), are the ones the text has: a renamed
  *     placeholder leaves «{name}» on the screen;
- *   - a script gives those values to t(), and does not replace a {name} by hand in the text it returns;
+ *   - a script gives those values to t() in the same call, and does not replace a {name} by hand in the text it returns;
  *   - each data-i18n-* attribute is one that the engine, or another script of the page, reads;
  *   - the page has a translatable title: data-i18n-title on <html>, or a script that sets
  *     document.title. A page with a fixed title says so with data-title-fixed on <html>.
@@ -201,6 +201,7 @@ function placeholderUses(code) {
     const literal = literalNames(code, match.index + match[0].length);
     if (literal && /^\s*\)/.test(code.slice(literal.end, literal.end + 40))) uses.push({ key: match[2], names: literal.names });
   }
+  for (const match of code.matchAll(/(?:\bi18n\.|(?<![\w$.]))t\(\s*(['"])([\w-]+(?:\.[\w-]+)*)\1\s*\)/g)) uses.push({ key: match[2], names: [] });
   return uses;
 }
 
@@ -220,9 +221,10 @@ function callEnd(code, open) {
 }
 
 // The texts of t(), or of a helper named like it (groupsT), whose {name} is replaced by hand, and
-// the helpers that replace any name: text.split('{' + name + '}').
+// the helpers that replace any name: text.split('{' + name + '}') or text.replace(/\{(\w+)\}/g, …).
 function handFilled(code) {
-  const found = [...code.matchAll(/\.(?:split|replace|replaceAll)\(\s*(['"`])\{\1\s*\+[^)]*\)/g)].map((match) => match[0]);
+  const found = [...code.matchAll(/\.(?:split|replace|replaceAll)\(\s*(['"`])\{\1\s*\+[^)]*\)/g),
+    ...code.matchAll(/\.replace\(\s*\/\\\{\(\[?\\w[^/]*\/g?/g)].map((match) => match[0]);
   for (const match of code.matchAll(/(?:\bi18n\.t|(?<![\w$.])(?:t|\w+T))\(/g)) {
     const end = callEnd(code, match.index + match[0].length - 1);
     if (/^[\s)]*\.(?:replace|split)\(\s*(?:['"`]\{\w+\}|\/\\\{)/.test(code.slice(end, end + 200))) {
@@ -359,7 +361,7 @@ function checkPages(htmlFiles, dictionaries) {
         if (unknown.length) failures.push(relative(file) + ': ' + relative(script) + ' fills {' + unknown.join('}, {') + '}, which the text of "' + key + '" does not have');
         if (empty.length) failures.push(relative(file) + ': ' + relative(script) + ' leaves {' + empty.join('}, {') + '} of "' + key + '" unfilled');
       }
-      for (const call of scriptFacts(script).handFilled) {
+      for (const call of script === engineFile ? [] : scriptFacts(script).handFilled) { // the engine is the one that fills them
         checks++;
         failures.push(relative(file) + ': ' + relative(script) + ' replaces a placeholder by hand, give it to t() as a parameter: ' + call);
       }
