@@ -3,8 +3,8 @@
 > 🌐 **Otros idiomas:** [English](CONTRIBUTING.md)
 >
 > **Parte de la suite [Miralante](https://apptonomia.uk)** —
-> Teclatlon es uno de los siete proyectos hermanos (Apptonomia,
-> Calculia, Memofun, Okeymoney, Routime, Sinonimia, Teclatlon) que
+> Teclatlon es uno de los ocho proyectos hermanos (Apptonomia,
+> Calculia, Ludia, Memofun, Okeymoney, Routime, Sinonimia, Teclatlon) que
 > comparten el mismo flujo de trabajo, las mismas reglas de
 > accesibilidad y el mismo código de conducta. Este repo publica
 > **Teclatlon** en sí (entrenador de mecanografía con teclado físico;
@@ -53,6 +53,8 @@ hermano coherente.
 - Mensaje en **inglés** (convención del repo), resumen en imperativo.
 - Una cosa por commit — commits grandes se pueden pedir trocear.
 - Si cierran un issue, incluir `Closes #123` al final.
+- El asunto tiene 72 caracteres como máximo; el hook `commit-msg` rechaza los más largos.
+- Activa los hooks de Git una vez en cada clon: `node scripts/checks/check-version-bump.js --install-hooks`.
 
 ---
 
