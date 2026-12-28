@@ -14,7 +14,7 @@
     ".githooks/pre-push": {
       "type": "copy",
       "from": "scripts/suite/git-hooks/pre-push",
-      "id": "437d379e4fb240135b800990044827aa37b877e5"
+      "id": "ccc3b0aeca1741f99cb4d82dbfe92b7ba58672c5"
     },
     ".github/actions/ui-setup/action.yml": {
       "type": "copy",
@@ -119,7 +119,7 @@
     "assets/css/suite-base.css": {
       "type": "copy",
       "from": "doc/templates/assets/css/suite-base.css",
-      "id": "f16bdb4769dbfb70c2404d47a5e45882f6ccdd21"
+      "id": "521e62116c445d71b1334cfaeabafdeb85bb0f8b"
     },
     "assets/js/achievements-engine.js": {
       "type": "copy",
@@ -159,7 +159,7 @@
     "assets/js/locale-settings.js": {
       "type": "copy",
       "from": "doc/templates/assets/js/locale-settings.js",
-      "id": "c361806c0b63689741d3cbfbec815277b7183b56"
+      "id": "9ed473f858d6e9142279141a679427190352ffe3"
     },
     "assets/js/prepaint.js": {
       "type": "copy",
@@ -238,6 +238,11 @@
       "from": "doc/templates/doc/es/tecnico.md",
       "id": "0fb0d5352b02f994422a4a45186ad74e9aa097c7"
     },
+    "scripts/browser/check-sw-redirects.js": {
+      "type": "copy",
+      "from": "scripts/suite/check-sw-redirects.js",
+      "id": "75134cb234d9ecaf479288062d55b0c8fffba1f4"
+    },
     "scripts/browser/contrast/discover-pages.mjs": {
       "type": "copy",
       "from": "scripts/suite/contrast/discover-pages.mjs",
@@ -291,7 +296,7 @@
     "scripts/checks/check-suite-css.js": {
       "type": "copy",
       "from": "scripts/suite/check-suite-css.js",
-      "id": "54ef9b7b65fff00816a7be55431f389b15e2f532"
+      "id": "5f95fd4eb7d9c8f2e54d57f19ad9dcf8d6ec6d46"
     },
     "scripts/checks/check-suite-docs.js": {
       "type": "copy",
@@ -306,7 +311,7 @@
     "scripts/checks/check-version-bump.js": {
       "type": "copy",
       "from": "scripts/suite/check-version-bump.js",
-      "id": "76dfc2109ff8ae80edc09e35ccd4662931353a83"
+      "id": "5896b57039ee74c3d5cda9d450d7fa5dee859a67"
     },
     "scripts/checks/i18n.js": {
       "type": "copy",
@@ -340,7 +345,7 @@
     "scripts/checks/validate.js": {
       "type": "copy",
       "from": "scripts/suite/validate.js",
-      "id": "999ee02c75f2a60f5e3c9253d3700e337026ab52"
+      "id": "edfece81950f5f205d72da276968a56100e204d2"
     },
     "scripts/dev/serve.js": {
       "type": "copy",

@@ -9,7 +9,6 @@
  *   node scripts/checks/check-version-bump.js                  verify HEAD against the live version
  *   node scripts/checks/check-version-bump.js --align          write the VERSION that the work needs
  *   node scripts/checks/check-version-bump.js --align --stage  the same, in the index only (pre-commit hook)
- *   node scripts/checks/check-version-bump.js --quick          verify, without the browser redirect check (pre-push hook)
  *   node scripts/checks/check-version-bump.js --install-hooks  point core.hooksPath at .githooks (once per clone)
  *
  * The live version is origin/main: it is fetched first, so a session sees what the others
@@ -41,7 +40,6 @@ const SW = path.join(ROOT, 'sw.js');
 const ARGS = process.argv.slice(2);
 const ALIGN = ARGS.includes('--align');
 const STAGE = ARGS.includes('--stage');
-const QUICK = ARGS.includes('--quick');
 
 function git(args, options) {
   return execFileSync('git', args, Object.assign({ cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }, options || {}));
@@ -282,53 +280,8 @@ function installHooks() {
   console.log('Git hooks enabled from .githooks (pre-commit aligns VERSION, pre-push verifies it)');
 }
 
-/* --- Redirect-free links, sanitised service-worker caches -------------
-   Third cache-layer check, same slot as the one above. Cloudflare answers
-   EVERY "/x.html" URL with a 307 to its extensionless form (verified on all
-   eight sites). fetch() follows it before the worker sees it, so the response
-   arrives with status 200 AND redirected === true, the Cache API preserves
-   that flag across a store/load round trip, and Chrome then refuses to serve
-   it to a top-level navigation: "Response served by service worker has
-   redirections". Measured: online navigation survives, offline navigation
-   (served from the cache) aborts with net::ERR_FAILED.
-
-   This gate fails if a page links to a ".html" URL, or if sw.js can store a
-   followed redirect (cache.addAll, or a cache.put without deRedirect).
-
-   Fix links by hand: point each .html link at its extensionless URL (e.g. /about, not /about.html)
-   ------------------------------------------------------------------- */
-function redirectCheck() {
-  const suiteTool = path.join(ROOT, 'scripts', 'check-sw-redirects.js');
-  if (!fs.existsSync(suiteTool)) {
-    console.log('~ skipping SW-redirect check: ' + suiteTool + ' not found');
-    return;
-  }
-  /* The redirect check drives a browser, so it needs Playwright. The CI job that
-     runs this gate (cache-bump) checks the diff only and installs nothing, so
-     there the check is skipped instead of failing for a missing dependency; the
-     ui-smoke job runs it with the dependencies installed. */
-  try {
-    require.resolve('playwright', { paths: [ROOT] });
-  } catch (e) {
-    console.log('~ skipping SW-redirect check: playwright is not installed ' +
-      '(the ui-smoke job runs it with the npm dependencies)');
-    return;
-  }
-  try {
-    const out = execFileSync(process.execPath, [suiteTool, path.basename(ROOT)], {
-      cwd: ROOT, encoding: 'utf8', stdio: 'pipe',
-    });
-    console.log(String(out).trim());
-  } catch (e) {
-    console.error(String(e.stdout || e.message).trim());
-    console.error('  Fix links by hand: point each .html link at its extensionless URL (e.g. /about, not /about.html)');
-    process.exitCode = 1;
-  }
-}
-
 function main() {
   if (ARGS.includes('--install-hooks')) return installHooks();
-  if (!QUICK && !ALIGN) redirectCheck();
   if (ALIGN) return align();
   return verify();
 }

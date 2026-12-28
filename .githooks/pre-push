@@ -4,4 +4,4 @@
 # A refused push is settled by rebasing and running --align. See
 # scripts/checks/check-version-bump.js.
 set -e
-node scripts/checks/check-version-bump.js --quick
+node scripts/checks/check-version-bump.js

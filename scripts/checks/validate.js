@@ -219,7 +219,7 @@ async function main() {
   // The quick gates first: a browser test is not worth starting when one of them fails.
   const quick = [step('lint', 'npm', ['run', 'lint'])];
   if (fs.existsSync(path.join(ROOT, 'scripts/checks/check-version-bump.js'))) {
-    quick.push(step('sw.js VERSION', process.execPath, ['scripts/checks/check-version-bump.js', '--quick']));
+    quick.push(step('sw.js VERSION', process.execPath, ['scripts/checks/check-version-bump.js']));
   }
   if (scripts['test:ingest-eol']) quick.push(step('test:ingest-eol', 'npm', ['run', 'test:ingest-eol']));
   await Promise.all(quick);

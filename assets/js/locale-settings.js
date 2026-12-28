@@ -329,22 +329,22 @@
           '<input type="checkbox" data-settings-success></label>' +
         '<label class="locale-settings-row locale-settings-check"><span data-settings-error-label></span>' +
           '<input type="checkbox" data-settings-error></label>' +
-        '<div class="locale-settings-row locale-settings-reset" data-settings-person-row>' +
+        '<div class="locale-settings-row" data-settings-person-row>' +
           '<p data-settings-person-label></p>' +
           '<button type="button" data-settings-person></button>' +
-          '<div class="locale-settings-reset-confirm" data-settings-person-confirm hidden>' +
+          '<div data-settings-person-confirm hidden>' +
             '<p data-settings-person-warn></p>' +
             '<div class="locale-settings-options" role="group">' +
               '<button type="button" data-settings-person-no></button>' +
               '<button type="button" data-settings-person-yes></button>' +
             '</div>' +
           '</div>' +
-          '<p class="locale-settings-person-done" data-settings-person-done aria-live="polite"></p>' +
+          '<p data-settings-person-done aria-live="polite"></p>' +
         '</div>' +
-        '<div class="locale-settings-row locale-settings-reset" data-settings-reset-row>' +
+        '<div class="locale-settings-row" data-settings-reset-row>' +
           '<p data-settings-reset-label></p>' +
           '<button type="button" data-settings-reset></button>' +
-          '<div class="locale-settings-reset-confirm" data-settings-reset-confirm hidden>' +
+          '<div data-settings-reset-confirm hidden>' +
             '<p data-settings-reset-warn></p>' +
             '<div class="locale-settings-options" role="group">' +
               '<button type="button" data-settings-reset-no></button>' +

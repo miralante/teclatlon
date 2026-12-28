@@ -32,14 +32,9 @@
  * without touching this file. A hand list is how the original bug survived a
  * rewrite of every link in the suite.
  *
- * WHY THIS FILE IS SELF-CONTAINED
- * ------------------------------
- * Each project in the suite is its own git repository, so a test that
- * reached into "../scripts/" would work on this machine and be missing in
- * CI, where only the single project is checked out. Hence: no cross-project
- * imports. The identical file is installed in every project that ships a
- * service worker, and scripts/check-sw-browser.js at the suite root just
- * invokes each copy.
+ * Canonical source: apptonomia/scripts/suite/check-sw-redirects.js. sync-whole-files.js copies it to
+ * scripts/browser/ of every app with a service worker. It imports nothing of another project: in CI
+ * only the app itself is checked out. Never edit a copy by hand.
  *
  * Run: node scripts/browser/check-sw-redirects.js
  */
