@@ -6,6 +6,11 @@
       "from": "doc/templates/.assetsignore",
       "id": "3e69256650208bd7ea00f9635c370b9c49b344c0"
     },
+    ".githooks/commit-msg": {
+      "type": "copy",
+      "from": "scripts/suite/git-hooks/commit-msg",
+      "id": "2ee50469f175d751826994ae018a1a77e08a121a"
+    },
     ".githooks/pre-commit": {
       "type": "copy",
       "from": "scripts/suite/git-hooks/pre-commit",

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Shared by the suite apps (scripts/suite/sync-whole-files.js). Before a commit is created,
+# its subject must be 72 characters at most (CLAUDE.md, Repository). Merges, reverts and
+# fixup!/squash! commits are written by git and pass.
+subject=$(grep -v '^#' "$1" | tr -d '\r' | sed -n '/./{p;q;}')
+case $subject in
+  'Merge '* | 'Revert '* | 'fixup! '* | 'squash! '*) exit 0 ;;
+esac
+if [ ${#subject} -gt 72 ]; then
+  echo "Commit subject is ${#subject} characters; the limit is 72." >&2
+  echo "Your message is kept in: $1" >&2
+  exit 1
+fi
