@@ -44,7 +44,6 @@ const BROWSER = [
   { name: 'test:activities' },
   { name: 'test:contrast' },
   { name: 'test:progress-bars' },
-  { name: 'test:picker' },
   { name: 'test:offline' },
   { name: 'test:sw-redirects' },
   { name: 'test:sw' },

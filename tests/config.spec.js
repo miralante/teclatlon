@@ -1,11 +1,10 @@
-// tests/config.spec.js — the shared configuration smoke of every app of the suite.
+// tests/config.spec.js — the proof that the shared settings drawer works in this app.
 //
-// It drives the configuration that the shared components read at run time: the
-// locale-picker config (window.LocalePickerConfig), the one language control, the
-// gear drawer and the leftovers that must be gone. It checks the behaviour, where
-// scripts/checks/check-config.js checks the files. An app adds its own
-// configuration tests in another file (tests/config-<app>.spec.js); this one is the
-// same in every app and in the template.
+// The drawer and the language picker are the same files in every app. Their full test runs once,
+// in apptonomia (scripts/checks/check-template.js --ui). What can differ from one app to another is
+// checked here: its configuration (assets/js/locale-picker-config.js), the way its pages change
+// language, and whether its styles follow the theme and the text size. An app adds its own
+// configuration tests in another file (tests/config-<app>.spec.js).
 //
 // Canonical source: apptonomia/scripts/suite/config.spec.js. Copied byte for byte
 // to <app>/tests/config.spec.js by apptonomia/scripts/suite/sync-suite-test-kit.js.
@@ -14,123 +13,91 @@
 
 const { test, expect } = require('./playwright.js');
 
-/* Fails the test on any console error or uncaught exception of the page. */
+/* What fails on the page: an uncaught exception, a console error, a request without an answer or
+   with an error. A HEAD probe for a dictionary that the browser cancels is not one of them. */
 function watchErrors(page) {
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
+  page.on('response', (r) => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
   return errors;
 }
 
-/* Tells when the page has no request in flight and none started or ended in the last half
-   second. The test counts the requests itself because Playwright's 'networkidle' sometimes
-   never arrives, although every request has ended, and the test then waited until its timeout.
-   Call it before page.goto. */
-function watchNetwork(page) {
-  const open = new Set();
-  let last = Date.now();
-  const ended = (request) => { open.delete(request); last = Date.now(); };
-  page.on('request', (request) => { open.add(request); last = Date.now(); });
-  page.on('requestfinished', ended);
-  page.on('requestfailed', ended);
-  return () => (Date.now() - last < 500 ? ['settling'] : [...open].map((request) => request.url()));
-}
-
-/* The shared configuration as the page sees it. */
-async function pickerConfig(page) {
-  return page.evaluate(() => {
-    const cfg = window.LocalePickerConfig;
-    return cfg ? {
-      storageKey: cfg.storageKey,
-      storagePrefix: cfg.storagePrefix,
-      defaultLocale: cfg.defaultLocale,
-      languageInDrawer: cfg.languageInDrawer,
-    } : null;
-  });
-}
-
-/* Opens the gear drawer. Returns the drawer locator. */
+/* Opens the gear drawer and gives it back. */
 async function openDrawer(page) {
-  await page.locator('.locale-settings-trigger').click();
   const drawer = page.locator('#accessibility-settings');
+  await page.locator('.locale-settings-trigger').click();
   await expect(drawer).toHaveClass(/is-open/);
   return drawer;
 }
 
-/* The language control: opened from the header, or from the drawer when the app
-   keeps the language there (languageInDrawer). Returns the picker button. */
-async function openLanguagePanel(page, cfg) {
-  const button = page.locator('.locale-picker-btn');
-  if (!(await button.isVisible())) await openDrawer(page);
-  await button.click();
-  await expect(page.locator('.locale-picker-panel.is-open')).toBeVisible();
-  return button;
+/* The language of the page, and the texts still in another one. A key with a {placeholder} is filled
+   by the page, so its text is not compared. */
+function languageState() {
+  const i18n = window.App && window.App.i18n;
+  const stale = (i18n ? [...document.querySelectorAll('[data-i18n]')] : []).filter((el) => {
+    const value = i18n.has(el.dataset.i18n) ? i18n.t(el.dataset.i18n) : '';
+    return value && !/\{\w+\}/.test(value) && el.textContent.trim() !== value.trim();
+  });
+  return { lang: document.documentElement.lang, stale: stale.slice(0, 5).map((el) => el.dataset.i18n) };
 }
 
-test.describe('shared configuration', () => {
-  test('the picker config is loaded, and its storage key lives under its prefix', async ({ page }) => {
-    await page.goto('./');
-    const cfg = await pickerConfig(page);
-    expect(cfg, 'window.LocalePickerConfig is not set').not.toBeNull();
-    expect(typeof cfg.storageKey).toBe('string');
-    expect(cfg.storageKey.startsWith(cfg.storagePrefix)).toBe(true);
-    expect(typeof cfg.defaultLocale).toBe('string');
-  });
-
-  test('there is exactly one language control on the page', async ({ page }) => {
-    await page.goto('./');
-    await expect(page.locator('.locale-picker-btn')).toHaveCount(1);
-  });
-
-  test('the language control lists the configured default locale', async ({ page }) => {
-    await page.goto('./');
-    const cfg = await pickerConfig(page);
-    await openLanguagePanel(page, cfg);
-    const options = await page.locator('.locale-picker-panel li[data-locale]').evaluateAll((items) =>
-      items.map((li) => li.getAttribute('data-locale')));
-    expect(options.length).toBeGreaterThanOrEqual(2);
-    expect(options).toContain(cfg.defaultLocale);
-  });
-
-  test('choosing a language stores it under the storage key and survives a reload', async ({ page }) => {
-    await page.goto('./');
-    const cfg = await pickerConfig(page);
-    await openLanguagePanel(page, cfg);
-    const current = await page.evaluate(() => document.documentElement.lang);
-    const target = await page.locator('.locale-picker-panel li[data-locale]').evaluateAll(
-      (items, current) => {
-        const other = items.map((li) => li.getAttribute('data-locale')).find((loc) => loc !== current);
-        return other || null;
-      }, current);
-    test.skip(!target, 'the app offers only one language');
-
-    await page.locator(`.locale-picker-panel li[data-locale="${target}"]`).click();
-    await expect.poll(() => page.evaluate((key) => localStorage.getItem(key), cfg.storageKey)).toBe(target);
-
-    await page.reload();
-    await expect.poll(() => page.evaluate(() => document.documentElement.lang)).toBe(target);
-  });
-
-  test('the gear opens the settings drawer and its close button shuts it', async ({ page }) => {
-    await page.goto('./');
+/* A page opened from a link with ?lang= (a shared link) must still follow the reader's next choice.
+   Some pages repaint in place and others reload, so the home and the info pages are all tried. */
+test('the language chosen in the drawer changes the page, and is kept', async ({ page }) => {
+  const errors = watchErrors(page);
+  for (const path of ['./', './about/', './legal/']) {
+    await page.goto(`${path}?lang=es`);
+    await expect(page.locator('html'), path).toHaveAttribute('lang', 'es');
     const drawer = await openDrawer(page);
-    await drawer.locator('[data-settings-close]').click();
-    await expect(drawer).not.toHaveClass(/is-open/);
+    await drawer.locator('.locale-picker-btn').click();
+    await drawer.locator('.locale-picker-panel li[data-locale="en"]').click();
+    await expect.poll(() => page.evaluate(languageState).catch(() => null), { message: path }).toEqual({ lang: 'en', stale: [] });
+    expect(new URL(page.url()).searchParams.get('lang'), path).toBe('en');
+  }
+  /* Kept under the app's own key, and used by a page opened without ?lang=. */
+  await page.goto('./');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  const kept = await page.evaluate(() => {
+    const { storageKey, storagePrefix } = window.LocalePickerConfig;
+    return { ownKey: storageKey.startsWith(storagePrefix), locale: localStorage.getItem(storageKey) };
   });
+  expect(kept).toEqual({ ownKey: true, locale: 'en' });
+  expect(errors).toEqual([]);
+});
 
-  test('the drawer has no leftover "more settings" entry', async ({ page }) => {
-    await page.goto('./');
-    await openDrawer(page);
-    for (const leftover of ['[data-settings-more]', '[data-settings-href]', '.locale-picker-drawer']) {
-      await expect(page.locator(leftover), `${leftover} survived the drawer change`).toHaveCount(0);
-    }
+test('the theme and the text size chosen in the drawer change the page, and are kept', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto('./');
+  const drawer = await openDrawer(page);
+  test.skip(await drawer.locator('[data-settings-theme]').count() === 0, 'the app has its own theme and size controls (standardRows: false)');
+
+  const look = () => page.evaluate(() => {
+    const style = getComputedStyle(document.body);
+    return { theme: document.documentElement.getAttribute('data-theme'), color: style.color, size: parseFloat(style.fontSize) };
   });
+  await drawer.locator('[data-settings-theme="light"]').click();
+  await drawer.locator('[data-settings-size="normal"]').click();
+  await expect.poll(async () => (await look()).theme).toBe('light');
+  const before = await look();
+  await drawer.locator('[data-settings-theme="dark"]').click();
+  await drawer.locator('[data-settings-size="large"]').click();
+  await expect.poll(async () => (await look()).theme).toBe('dark');
+  await expect.poll(async () => (await look()).color, { message: 'the text keeps the colour of the light theme' }).not.toBe(before.color);
+  await expect.poll(async () => (await look()).size, { message: 'the text does not grow' }).toBeGreaterThan(before.size);
 
-  test('the home page loads without console errors', async ({ page }) => {
-    const errors = watchErrors(page);
-    const pendingRequests = watchNetwork(page);
+  await page.reload();
+  await expect.poll(async () => (await look()).theme).toBe('dark');
+  await expect.poll(async () => (await look()).size).toBeGreaterThan(before.size);
+  expect(errors).toEqual([]);
+});
+
+/* The language of a first visit from a browser in a language the app does not have. */
+test.describe('a browser in French', () => {
+  test.use({ locale: 'fr-FR' });
+  test('opens the app in English', async ({ page }) => {
     await page.goto('./');
-    await expect.poll(pendingRequests, { message: 'the home page still has requests in flight', timeout: 30000 }).toEqual([]);
-    expect(errors).toEqual([]);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('.locale-picker-current')).toHaveText('EN');
   });
 });

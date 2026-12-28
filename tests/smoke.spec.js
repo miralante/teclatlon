@@ -9,9 +9,8 @@
 // page (header, body, footer) and the parts of the header and the footer; an activity also
 // has the instruction and the progress bars, unless its flow is single or celebration (no
 // sequence, so no bar); a hub has the instruction and no progress
-// bar. The home, one info page, the language
-// picker, the page that does not scroll sideways on a narrow screen, the 404 and the
-// celebration page are checked on their own; the activities the home lists are all checked,
+// bar. The home, one info page, the page that does not scroll sideways on a narrow
+// screen, the 404 and the celebration page are checked on their own; the activities the home lists are all checked,
 // and the test names the ones that fail. This is the standard starting point for every app.
 // App-specific regression specs are added only when an app is mature enough to
 // maintain them; the suite currently does that for Memofun, Sinonimia and Teclatlon.
@@ -225,26 +224,6 @@ test('the header carries the brand, the name and the settings gear', async ({ pa
   await expectHeaderParts(page);
 });
 
-test('the settings gear opens and closes the drawer, with no errors', async ({ page }) => {
-  const errors = watchErrors(page);
-  await page.goto('./');
-
-  const gear = page.locator('.suite-chrome-controls .locale-settings-trigger');
-  const drawer = page.locator('#accessibility-settings');
-  await expect(drawer).toBeHidden();
-
-  await gear.click();
-  await expect(drawer).toBeVisible();
-  await expect(drawer).toHaveAttribute('role', 'dialog');
-  await expect(drawer).toHaveAttribute('aria-modal', 'true');
-  // The language picker lives inside the drawer, as the first row.
-  await expect(drawer.locator('.locale-picker-btn')).toHaveCount(1);
-
-  await drawer.locator('[data-settings-close]').click();
-  await expect(drawer).toBeHidden();
-  expect(errors).toEqual([]);
-});
-
 test('the footer carries the links to about and legal, and the contact when declared', async ({ page }) => {
   await page.goto('./');
   await expectFooterParts(page);
@@ -337,24 +316,6 @@ test('every hub the home lists has the instruction and no progress bar', async (
     if (missing.length) failing.push(`${url}: ${missing.join(', ')}`);
   }
   expect(failing, `${failing.length} of ${urls.length} hubs do not conform`).toEqual([]);
-});
-
-test('the language picker selects and remembers English', async ({ page }) => {
-  await page.goto('./');
-
-  const config = await page.evaluate(() => window.LocalePickerConfig || {});
-  if (config.languageInDrawer) await page.locator('.locale-settings-trigger').click();
-
-  const picker = page.locator('.locale-picker-btn');
-  await expect(picker).toBeVisible();
-  await picker.click();
-
-  const english = page.locator('.locale-picker-panel [data-locale="en"]');
-  await expect(english).toBeVisible();
-  await english.click();
-  await expect(english).toHaveAttribute('aria-selected', 'true');
-  await expect(picker.locator('.locale-picker-current')).toHaveText('EN');
-  expect(await page.evaluate((key) => localStorage.getItem(key), config.storageKey)).toBe('en');
 });
 
 test('no horizontal scroll at 320px', async ({ page }) => {

@@ -30,7 +30,7 @@ Same file in every Miralante repository. Canon: `apptonomia/CI-CD.md`; never edi
 - GitHub setting, not a file, so not replicated: no pull request or approving review required, not enforced on administrators, force pushes and deletion of `main` blocked.
 - Validate cannot stop a push: validate locally first.
 - `validate.yml`: same in every sibling; canon `apptonomia/doc/templates/.github/workflows/validate.yml`. File lock and `sync-whole-files.js` report drift; `sync-whole-files.js --apply` copies the canon. Apptonomia has its own (no service worker).
-- Checks: lint (parallel, includes secrets), `sw.js` VERSION bump, Playwright specs (2 parallel jobs), UI crawler (routes over 4 parallel jobs), service worker, picker and app tests, text contrast, suite drift. Browser jobs share `.github/actions/ui-setup`.
+- Checks: lint (parallel, includes secrets), `sw.js` VERSION bump, Playwright specs (2 parallel jobs), UI crawler (routes over 4 parallel jobs), service worker and app tests, text contrast, suite drift. Browser jobs share `.github/actions/ui-setup`.
 
 ## Gates and shared checks
 

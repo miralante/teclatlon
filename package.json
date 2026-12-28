@@ -9,7 +9,6 @@
         "lint:markup": "node scripts/checks/suite-markup.js && node scripts/checks/suite-branding.js",
         "test:contrast": "node scripts/browser/contrast/measure.mjs",
         "test:ui": "playwright test",
-        "test:picker": "node scripts/browser/picker-smoke.js",
         "test:crawl": "node scripts/browser/ui-smoke.js",
         "test:sw": "node scripts/checks/smoke-sw.js",
         "test:sw-redirects": "node scripts/browser/check-sw-redirects.js"
