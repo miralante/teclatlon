@@ -352,15 +352,36 @@ let failedPages = 0;
 const allFailures = [];
 const emptyPages = new Set();
 
-/* One job per page and theme, several at a time. Each job keeps its lines and prints them together. */
-const jobs = pages.flatMap((target) => THEMES.map((theme) => ({ target, theme })));
-async function runJob({ target, theme }) {
+/* Puts the page in one theme and leaves it still: the colours that change with a transition are measured
+   at their end. The switch of the app writes the same attribute the palettes listen to. */
+async function applyTheme(page, theme) {
+  await page.emulateMedia({ colorScheme: theme === 'dark' ? 'dark' : 'light' });
+  await page.evaluate(async (t) => {
+    const frame = () => new Promise((r) => requestAnimationFrame(r));
+    // A page that listens to the colour scheme of the system answers here, before the theme is set.
+    await frame();
+    document.documentElement.setAttribute('data-theme', t);
+    await frame();
+    document.getAnimations().forEach((animation) => {
+      const end = animation.effect && animation.effect.getComputedTiming().endTime;
+      if (Number.isFinite(end)) animation.finish();
+    });
+    await frame();
+  }, theme);
+  const applied = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
+  if (applied !== theme) throw new Error(`the page went back to the theme "${applied}"`);
+}
+
+/* One job per page, several at a time. The page is opened once and measured in each theme. Each job keeps
+   its lines and prints them together. */
+const jobs = pages.slice();
+async function runJob(target) {
   const lines = [];
   const log = (text) => lines.push(text);
   const url = target.url === '/__404__' ? '/ruta-que-no-existe-404' : target.url;
   const ctx = await browser.newContext({
     viewport: { width: 1280, height: 900 },
-    colorScheme: theme === 'dark' ? 'dark' : 'light',
+    colorScheme: THEMES[0] === 'dark' ? 'dark' : 'light',
     serviceWorkers: 'block',
   });
   const page = await ctx.newPage();
@@ -374,58 +395,17 @@ async function runJob({ target, theme }) {
       throw new Error(`HTTP ${res.status()}`);
     }
     // Espera a que la app hidrate: sin esto el conteo de textos
-    // visibles varía entre temas según cuánto tarde el JS en pintar,
-    // y un tema puede "pasar" sin que llegara a medirse casi nada.
+    // visibles varía según cuánto tarde el JS en pintar, y una página
+    // puede "pasar" sin que llegara a medirse casi nada.
     await page.waitForLoadState('load').catch(() => {});
     await page.waitForFunction(
       () => document.querySelectorAll('h1, p, button, a').length > 5,
       { timeout: 5000 },
     ).catch(() => {});
-    // Fuerza el tema: el conmutador lo aplica, pero para medir la
-    // paleta directamente se pone el atributo, que es lo que las
-    // paletas de cada proyecto escuchan.
-    await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
-    // Doble frame: el repintado por cambio de tema necesita un ciclo.
-    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
     await page.waitForTimeout(600);
-    const rows = await page.evaluate(measure);
-    const skipped = rows.skipped;
-    totalChecked += rows.length;
-    // Una pagina con 0 textos no es un aprobado: es un punto ciego. Sin
-    // este aviso, un 404 vacio o una vista que no renderiza sale verde.
-    if (!rows.length) {
-      emptyPages.add(`${target.file} · ${theme}`);
-      log(`\n[${PROJECT}] AVISO ${target.file} · ${theme}: 0 textos medidos (pagina vacia o sin renderizar)`);
-      if (skipped) {
-        log(`   descartados: sinTexto=${skipped.noText} tamaño0=${skipped.zeroSize} oculto=${skipped.hidden} transparente=${skipped.transparent} duplicado=${skipped.dup}`);
-      }
-    }
-    const low = rows.filter((r) => r.ratio < r.need);
-    const worst = rows.slice().sort((a, b) => a.ratio - b.ratio).slice(0, 3);
-
-    if (!QUIET) {
-      log(`\n[${PROJECT}] ${target.file} · ${theme}: ${rows.length} textos, ${low.length} bajo contraste`);
-      if (skipped) {
-        log(`   descartados: sinTexto=${skipped.noText} tamaño0=${skipped.zeroSize} oculto=${skipped.hidden} transparente=${skipped.transparent} duplicado=${skipped.dup}`);
-      }
-      if (worst.length && !low.length) {
-        log(`   peores: ${worst.map((w) => `${w.tag}.${w.cls || '-'}="${w.text}" ${w.ratio}`).join(' | ')}`);
-      }
-      for (const l of low.slice(0, 10)) {
-        log(`   BAJO ${l.tag}.${l.cls} "${l.text}" ${l.ratio}<${l.need} fg=${l.fg} bg=${l.bg}`);
-      }
-      if (errors.length) log(`   errores de consola: ${errors.slice(0, 2).join(' | ')}`);
-    }
-    if (low.length) {
-      failedThemes++;
-      failedPages++;
-      for (const l of low) {
-        allFailures.push({
-          project: PROJECT, file: target.file, theme, surface: 'page',
-          sel: `${l.tag}.${l.cls}`, text: l.text,
-          ratio: l.ratio, need: l.need, fg: l.fg, bg: l.bg,
-        });
-      }
+    for (const theme of THEMES) {
+      await applyTheme(page, theme);
+      reportPage(target, theme, await page.evaluate(measure), errors, log);
     }
 
     /* Segunda superficie: el cajón de ajustes.
@@ -448,43 +428,89 @@ async function runJob({ target, theme }) {
     if (gearSelector) {
       try {
         await page.click(gearSelector, { timeout: 5000 });
-        await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
         await page.waitForTimeout(250);
-        const drawerRows = await page.evaluate(measure);
-        const drawerLow = drawerRows.filter((r) => r.ratio < r.need);
-        totalChecked += drawerRows.length;
-        if (!drawerRows.length) {
-          log(`\n[${PROJECT}] AVISO ${target.file} · ${theme}: el cajón de ajustes se abrio pero dio 0 textos`);
+        for (const theme of THEMES) {
+          await applyTheme(page, theme);
+          reportDrawer(target, theme, await page.evaluate(measure), log);
         }
-        if (!QUIET) {
-          log(`   cajon: ${drawerRows.length} textos, ${drawerLow.length} bajo contraste`);
-          for (const l of drawerLow.slice(0, 10)) {
-            log(`   BAJO cajon ${l.tag}.${l.cls} "${l.text}" ${l.ratio}<${l.need} fg=${l.fg} bg=${l.bg}`);
-          }
-        }
-        if (drawerLow.length) {
-          failedThemes++;
-          failedPages++;
-          for (const l of drawerLow) {
-            allFailures.push({
-              project: PROJECT, file: target.file, theme, surface: 'drawer',
-              sel: `${l.tag}.${l.cls}`, text: l.text,
-              ratio: l.ratio, need: l.need, fg: l.fg, bg: l.bg,
-            });
-          }
-        }
-        await page.keyboard.press('Escape').catch(() => {});
       } catch (e) {
-        log(`\n[${PROJECT}] ${target.file} · ${theme}: no se pudo abrir el cajon de ajustes (${e.message})`);
+        log(`\n[${PROJECT}] ${target.file}: no se pudo abrir el cajon de ajustes (${e.message})`);
       }
     }
   } catch (e) {
     failedThemes++;
-    log(`\n[${PROJECT}] ${target.file} · ${theme}: ERROR ${e.message}`);
+    log(`\n[${PROJECT}] ${target.file}: ERROR ${e.message}`);
   }
   await ctx.close();
   if (lines.length) console.log(lines.join('\n'));
 }
+
+function reportPage(target, theme, rows, errors, log) {
+  const skipped = rows.skipped;
+  totalChecked += rows.length;
+  // Una pagina con 0 textos no es un aprobado: es un punto ciego. Sin
+  // este aviso, un 404 vacio o una vista que no renderiza sale verde.
+  if (!rows.length) {
+    emptyPages.add(`${target.file} · ${theme}`);
+    log(`\n[${PROJECT}] AVISO ${target.file} · ${theme}: 0 textos medidos (pagina vacia o sin renderizar)`);
+    if (skipped) {
+      log(`   descartados: sinTexto=${skipped.noText} tamaño0=${skipped.zeroSize} oculto=${skipped.hidden} transparente=${skipped.transparent} duplicado=${skipped.dup}`);
+    }
+  }
+  const low = rows.filter((r) => r.ratio < r.need);
+  const worst = rows.slice().sort((a, b) => a.ratio - b.ratio).slice(0, 3);
+
+  if (!QUIET) {
+    log(`\n[${PROJECT}] ${target.file} · ${theme}: ${rows.length} textos, ${low.length} bajo contraste`);
+    if (skipped) {
+      log(`   descartados: sinTexto=${skipped.noText} tamaño0=${skipped.zeroSize} oculto=${skipped.hidden} transparente=${skipped.transparent} duplicado=${skipped.dup}`);
+    }
+    if (worst.length && !low.length) {
+      log(`   peores: ${worst.map((w) => `${w.tag}.${w.cls || '-'}="${w.text}" ${w.ratio}`).join(' | ')}`);
+    }
+    for (const l of low.slice(0, 10)) {
+      log(`   BAJO ${l.tag}.${l.cls} "${l.text}" ${l.ratio}<${l.need} fg=${l.fg} bg=${l.bg}`);
+    }
+    if (errors.length) log(`   errores de consola: ${errors.slice(0, 2).join(' | ')}`);
+  }
+  if (low.length) {
+    failedThemes++;
+    failedPages++;
+    for (const l of low) {
+      allFailures.push({
+        project: PROJECT, file: target.file, theme, surface: 'page',
+        sel: `${l.tag}.${l.cls}`, text: l.text,
+        ratio: l.ratio, need: l.need, fg: l.fg, bg: l.bg,
+      });
+    }
+  }
+}
+
+function reportDrawer(target, theme, drawerRows, log) {
+  const drawerLow = drawerRows.filter((r) => r.ratio < r.need);
+  totalChecked += drawerRows.length;
+  if (!drawerRows.length) {
+    log(`\n[${PROJECT}] AVISO ${target.file} · ${theme}: el cajón de ajustes se abrio pero dio 0 textos`);
+  }
+  if (!QUIET) {
+    log(`   cajon: ${drawerRows.length} textos, ${drawerLow.length} bajo contraste`);
+    for (const l of drawerLow.slice(0, 10)) {
+      log(`   BAJO cajon ${l.tag}.${l.cls} "${l.text}" ${l.ratio}<${l.need} fg=${l.fg} bg=${l.bg}`);
+    }
+  }
+  if (drawerLow.length) {
+    failedThemes++;
+    failedPages++;
+    for (const l of drawerLow) {
+      allFailures.push({
+        project: PROJECT, file: target.file, theme, surface: 'drawer',
+        sel: `${l.tag}.${l.cls}`, text: l.text,
+        ratio: l.ratio, need: l.need, fg: l.fg, bg: l.bg,
+      });
+    }
+  }
+}
+
 await Promise.all(Array.from({ length: WORKERS }, async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) await runJob(job);
 }));

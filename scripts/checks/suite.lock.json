@@ -246,7 +246,7 @@
     "scripts/browser/contrast/measure.mjs": {
       "type": "copy",
       "from": "scripts/suite/contrast/measure.mjs",
-      "id": "5c828e46578e150c1262cfe4ea075cdf279eeb7f"
+      "id": "85e03cef6d5e0ec0ce2c46e0f18bf16f0a3ea2de"
     },
     "scripts/browser/header-test.js": {
       "type": "copy",
