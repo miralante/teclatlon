@@ -380,7 +380,7 @@
     "tests/smoke.spec.js": {
       "type": "copy",
       "from": "scripts/suite/smoke.spec.js",
-      "id": "c5c39395d4d14fc35cf38a94bdd6367e83c4ab0f"
+      "id": "bce7c093d5001ef6ada31d7ac8fd6994ad4d54ea"
     }
   }
 }
