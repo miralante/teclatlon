@@ -205,6 +205,10 @@ function mountProblems(file, appRoot, appName, html) {
       if (attrOf(header, 'data-suite-byline') === null && appName !== 'apptonomia') {
         out.push('header has no data-suite-byline');
       }
+      /* The header reads the name from the strings of the app; a page that loads none names it. */
+      if (attrOf(header, 'data-suite-name') === null && !/<script\b[^>]*\bsrc="[^"]*(?:strings|i18n)/.test(html)) {
+        out.push('the page loads no strings and its header has no data-suite-name: the reader would see the key of the name');
+      }
       if (logo) {
         const clean = logo.split('?')[0];
         const target = clean.startsWith('/') ? path.join(appRoot, clean) : path.join(dir, clean);

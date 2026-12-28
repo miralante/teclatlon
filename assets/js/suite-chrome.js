@@ -388,6 +388,14 @@
     return screen;
   }
 
+  /* True while neither the node nor anything around it is hidden. */
+  function isShown(node) {
+    for (var up = node; up && up !== document.body; up = up.parentNode) {
+      if (up.hidden || (up.classList && up.classList.contains('hidden'))) return false;
+    }
+    return true;
+  }
+
   /* The screen that is on and has a bar: the visible screen that carries the mark. */
   function activeScreen() {
     var screens = document.querySelectorAll('section[data-suite-bar]');
@@ -404,8 +412,11 @@
      test that paints the learning screen's bar) shows the rows as before. The class of a
      row is only written when it changes, so the observer that calls this does not call
      itself again. */
+  /* A page whose bar sits in no <section> and that marks no screen has no screen to follow: the
+     row then follows the bar itself and the place it came from, like a moved instruction. */
   function syncRows() {
     var marked = activeScreen();
+    var marks = document.querySelector('section[data-suite-bar]') !== null;
     var rows = document.querySelectorAll('.suite-chrome-progress');
     var owned = false;
     for (var k = 0; marked && k < rows.length; k++) {
@@ -418,7 +429,8 @@
         show = row._suiteScreen === marked;
       } else {
         var screen = marked || row._suiteScreen;
-        show = !!screen && !screen.classList.contains('hidden');
+        if (screen) show = !screen.classList.contains('hidden');
+        else show = !marks && !row.firstElementChild.classList.contains('hidden') && isShown(row._suiteOrigin);
       }
       if (row.classList.contains('hidden') === !show) continue;
       row.classList.toggle('hidden', !show);
@@ -433,7 +445,8 @@
       var bar = bars[i];
       if (bar.getAttribute('data-suite-placed') !== null) continue;
       var screen = screenOf(bar);
-      var body = bar.parentNode;
+      var origin = bar.parentNode;
+      var body = origin;
       while (body && body.nodeName !== 'MAIN') body = body.parentNode;
       bar.setAttribute('data-suite-placed', '');
       /* The bar goes into its own row, the progress component: the row sits before the
@@ -445,6 +458,7 @@
       if (before) before.parentNode.insertBefore(row, before);
       else header.parentNode.insertBefore(row, header.nextSibling);
       row._suiteScreen = screen || null;
+      row._suiteOrigin = origin;
     }
     syncRows();
   }
@@ -498,10 +512,7 @@
         items[i].parentNode.removeChild(items[i]);
         continue;
       }
-      var shown = true;
-      for (var node = origin; node && node !== document.body; node = node.parentNode) {
-        if (node.hidden || node.classList.contains('hidden')) { shown = false; break; }
-      }
+      var shown = isShown(origin);
       if (items[i].classList.contains('hidden') === shown) items[i].classList.toggle('hidden', !shown);
       /* A wrapper left with nothing in it takes no room. */
       if (origin.nodeName === 'DIV') {
@@ -546,9 +557,9 @@
     return node;
   }
 
-  /* THE FLOW BLOCK: the row above the footer, on every page that is not a home page. Its first
-     button is the "← Menú" (one level up), then the buttons of the screen that the page marks with
-     data-suite-flow-button in <main>. The marked buttons are MOVED here, not copied: the app keeps
+  /* THE FLOW BLOCK: the row above the footer, on every page that is not a home page. It holds
+     the buttons of the screen that the page marks with data-suite-flow-button in <main> and, always
+     last, the exit ("Salir", one level up). The marked buttons are MOVED here, not copied: the app keeps
      their ids, listeners and updates. A moved button follows the place it came from: it is hidden
      while that place (or anything around it) is hidden, and it goes when the app removes that place. */
   function renderFlow(mount) {
@@ -610,10 +621,7 @@
         mount.removeChild(node);
         continue;
       }
-      var shown = true;
-      for (var up = origin; up && up !== document.body; up = up.parentNode) {
-        if (up.hidden || (up.classList && up.classList.contains('hidden'))) { shown = false; break; }
-      }
+      var shown = isShown(origin);
       if (node.classList.contains('suite-chrome-flow-away') === shown) node.classList.toggle('suite-chrome-flow-away', !shown);
     }
     sizeFlowButtons();

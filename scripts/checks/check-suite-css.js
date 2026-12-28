@@ -12,8 +12,8 @@
 //      --accent-2-soft, --color-on-accent) and the skin variables of the suite (--suite-*, the ones
 //      in the suite-skin block of suite-base.css), with the theme selectors around them. A brand.css
 //      with the mark "suite-skin: independent" sets every skin variable.
-//   4. The template blocks (suite-skin, answer-round, celebrate, carousel, recall-card) are defined
-//      only in suite-base.css, never copied into the app's own stylesheet.
+//   4. The template blocks (suite-skin, answer-round, celebrate, carousel, recall-card, suite-chrome,
+//      screen-body) are defined in suite-base.css, never copied into the app's own stylesheet.
 //   5. The shared components sheet is named components.css (no componentes.css).
 //   6. The service worker precaches suite-base.css and brand.css when the app has them.
 //
@@ -36,7 +36,7 @@ const SUITE_BASE = 'assets/css/suite-base.css';
 const BRAND = 'assets/css/brand.css';
 const BRAND_SLOTS = new Set(['--accent', '--accent-soft', '--accent-2', '--accent-2-soft', '--color-on-accent']);
 const INDEPENDENT_MARK = 'suite-skin: independent';
-const TEMPLATE_BLOCKS = ['suite-skin', 'answer-round', 'celebrate', 'carousel', 'recall-card'];
+const TEMPLATE_BLOCKS = ['suite-skin', 'answer-round', 'celebrate', 'carousel', 'recall-card', 'suite-chrome', 'screen-body'];
 const SUITE_APPS = ['calculia', 'memofun', 'routime', 'teclatlon', 'okeymoney', 'ludia', 'sinonimia'];
 // Generated output (Playwright's test-results and report) is not part of the app; a nested git checkout
 // (a worktree or clone, which has a .git entry) is another checkout and is skipped in walk().

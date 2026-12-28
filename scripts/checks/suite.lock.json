@@ -37,7 +37,7 @@
     },
     "404.html": {
       "type": "rendered",
-      "id": "b4df73b8cbdcd8b749093e2f63bdc970eb8011fe"
+      "id": "1311ea83409caaa8ff8712ab2776a2fd7de8ec1d"
     },
     "AGENTS.md": {
       "type": "copy",
@@ -91,6 +91,11 @@
       "type": "rendered",
       "id": "030c543b73b9e328b82e7fa912a4d9c7b34f9db4"
     },
+    "about/styles.css": {
+      "type": "copy",
+      "from": "doc/templates/about/styles.css",
+      "id": "a9438306fda12267832a4f813f4302d7aa1400d7"
+    },
     "agent.md": {
       "type": "copy",
       "from": "agent.md",
@@ -101,20 +106,10 @@
       "from": "scripts/suite/reward-screen.css",
       "id": "97fd0ef774c1a8136621a0f90978c377e5a77d78"
     },
-    "assets/css/components.css#screen-body": {
-      "type": "copy",
-      "from": "scripts/suite/screen-body.css",
-      "id": "7f83025f7f309cb007055cf93a62a7c8f18838e2"
-    },
     "assets/css/components.css#screen-menu": {
       "type": "copy",
       "from": "scripts/suite/screen-menu.css",
       "id": "aabe6a7a7db90b7623f852b03bae7d0e1ac44789"
-    },
-    "assets/css/components.css#suite-chrome": {
-      "type": "copy",
-      "from": "scripts/suite/suite-chrome.css",
-      "id": "11397a10cc3d6d22d2d8577dcd328d8de2e50b52"
     },
     "assets/css/locale-picker.css": {
       "type": "copy",
@@ -124,7 +119,7 @@
     "assets/css/suite-base.css": {
       "type": "copy",
       "from": "doc/templates/assets/css/suite-base.css",
-      "id": "afa38008fd537bd7ca9d62cbfc4e8dceb910ba58"
+      "id": "3da4ef534775a935360db5dcbc369a8c03ef44e6"
     },
     "assets/js/achievements-engine.js": {
       "type": "copy",
@@ -179,11 +174,11 @@
     "assets/js/suite-chrome.js": {
       "type": "copy",
       "from": "scripts/suite/suite-chrome.js",
-      "id": "ec154ff9bdc28a006d92cbad9ac52ff21b7070c9"
+      "id": "3a95135440792089802243748c60582fe239b8cf"
     },
     "celebration/index.html": {
       "type": "rendered",
-      "id": "d95d786616e0f5bf4dbc5982616dae189d55d720"
+      "id": "8970fdafcb94541b8ae11473393738156eaeebe8"
     },
     "doc/en/accessibility.md": {
       "type": "copy",
@@ -296,7 +291,7 @@
     "scripts/checks/check-suite-css.js": {
       "type": "copy",
       "from": "scripts/suite/check-suite-css.js",
-      "id": "33f0535d028786a22f95a4cf7af5e9bdfd3a610f"
+      "id": "a38d0f1d9c36c5b6e817289440e018e95b679ebf"
     },
     "scripts/checks/check-suite-docs.js": {
       "type": "copy",
@@ -340,7 +335,7 @@
     "scripts/checks/suite-markup.js": {
       "type": "copy",
       "from": "scripts/suite/suite-markup.js",
-      "id": "c2f4eb24d67f0c15501718a409dc4b136ba085a8"
+      "id": "794da58bcea2a3fbf19eb325cfd1b019fbf073e5"
     },
     "scripts/checks/validate.js": {
       "type": "copy",
@@ -375,7 +370,7 @@
     "tests/smoke.spec.js": {
       "type": "copy",
       "from": "scripts/suite/smoke.spec.js",
-      "id": "7eb66ec243d031108236b0fca2e30821698a7f82"
+      "id": "3df165421f1f8a01caad522b569d90ef2119683b"
     }
   }
 }

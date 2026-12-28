@@ -11,8 +11,7 @@
    informative content, not buttons. Reduced to the base text size so
    they don't dominate the viewport and leave room for the operative
    zone. */
-/* They are always left-aligned and span their row, as in the rest of the suite. */
-.instruction { font-weight: 700; font-size: var(--text-base); text-align: left; width: 100%; max-width: none; }
+/* Their size and weight are the variables --suite-instruction-* of assets/css/brand.css. */
 
 /* ---- The activity in the header ---- */
 /* The shared header draws the activity block (the "← Menú" button and the title of
@@ -33,8 +32,8 @@
    activity, so it keeps the app's own instruction look. The greeting is the
    exception: it is a tagline, and it stays that way. */
 .suite-chrome-details > .instruction:not(#greeting) {
-  font-weight: 700;
-  font-size: var(--text-base);
+  font-weight: var(--suite-instruction-weight);
+  font-size: var(--suite-instruction-size);
   color: var(--color-text);
 }
 

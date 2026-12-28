@@ -141,6 +141,17 @@ async function activityProblems(page) {
     if (placed.length === 0) { if (!noBar) missing.push('progress bar'); }
     else if (placed.length !== all.length) missing.push('progress bar not between the header and the body');
     else if (placed[0].id !== 'progressBar') missing.push(`the progress bar is #${placed[0].id || '(no id)'}, not #progressBar`);
+    // The row of buttons shares the side edges of the body: a page or an app that changes the width
+    // or the gutters of one and not of the other shows it here.
+    const inner = (el) => {
+      if (!el || el.getBoundingClientRect().width === 0) return null;
+      const box = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return [box.left + parseFloat(style.paddingLeft), box.right - parseFloat(style.paddingRight)];
+    };
+    const body = inner(document.querySelector('main.suite-main'));
+    const flowRow = inner(document.querySelector('.suite-chrome-flow'));
+    if (body && flowRow && body.some((edge, i) => Math.abs(edge - flowRow[i]) > 1)) missing.push('flow block not aligned with the body');
     return missing;
   });
 }

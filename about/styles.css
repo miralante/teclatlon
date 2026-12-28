@@ -1,23 +1,16 @@
 /* ==========================================================================
-   Suite about/ stylesheet — plantilla canónica (Apptonomia)
+   The information pages of the suite: about/ and legal/. ONE stylesheet.
+   Original: apptonomia/doc/templates/about/styles.css. sync-whole-files.js copies it to
+   <app>/about/styles.css. Never edit a copy by hand.
 
-   Esta hoja es IDÉNTICA en todas las apps de la suite: se copia tal cual a
-   <app>/about/styles.css. No la edites dentro de una app: cambia la plantilla
-   y cópiala a todas (scripts/check-about-css.js avisa si hay desvío).
+   Both pages load it (legal/ links ../about/styles.css) and carry the class "about" on their
+   wrapper. It reads only the --about-* variables below, which take the app's own tokens.
 
-   Vocabulario: solo variables --about-* (abajo). Cada app define sus tokens
-   en assets/css/tokens.css con nombres EN (--color-text, --space…) o ES
-   (--color-text, --espacio…); la cadena de fallback toma el primero que
-   exista y, si ninguno, un valor de respaldo. Nada de hex fijos fuera de
-   esos respaldos.
-
-   Clases estándar del About (todas las apps): container.about, la cabecera
-   compartida (data-suite-header + .suite-chrome-activity, con el título),
-   .about-intro (.tagline, .lead, .route-notice, .eyebrow opcional), nav.index,
-   main.stack > section.card, .principles-grid > .principle[style="--accent…"],
-   .areas-grid > .area (.area-count), .note-counts, .steps, .list,
-   .siblings-grid > a.sibling (.pictogram, .sibling-text > .sibling-name + .sibling-detail,
-   .external-arrow), div.footer-about.
+   The class names are the same in every app (scripts/checks/check-about-css.js):
+   .about-intro (.tagline, .lead, .route-notice, .eyebrow), nav.index, main.stack > section.card,
+   .principles-grid > .principle[style="--accent…"], .areas-grid > .area (.area-figure),
+   .figures-note, .steps, .list, .siblings-grid > a.sibling (.pictogram,
+   .sibling-text > .name + .detail, .external-arrow), .footer-about, .back-to-cover.
    ========================================================================== */
 
 .about {
@@ -125,8 +118,8 @@
 }
 .about .area h3 { color: var(--accent, var(--about-accent)); margin-bottom: 6px; font-size: 1.1em; }
 .about .area p { color: var(--about-text); margin-bottom: 4px; }
-.about .area-count { margin-top: 12px; font-weight: 700; color: var(--about-text-soft); }
-.about .note-counts {
+.about .area-figure { margin-top: 12px; font-weight: 700; color: var(--about-text-soft); }
+.about .figures-note {
   margin-top: var(--about-space);
   text-align: center;
   color: var(--about-text-soft);
@@ -158,8 +151,8 @@
 }
 .about .sibling .pictogram { font-size: 36px; flex-shrink: 0; }
 .about .sibling-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
-.about .sibling .sibling-name { font-weight: 800; color: var(--about-focus); }
-.about .sibling .sibling-detail { font-size: var(--about-small); color: var(--about-text-soft); }
+.about .sibling .name { font-weight: 800; color: var(--about-focus); }
+.about .sibling .detail { font-size: var(--about-small); color: var(--about-text-soft); }
 .about .sibling .external-arrow { font-size: 1.2em; color: var(--about-text-soft); flex-shrink: 0; }
 
 /* Enlace a la portada de la app (arriba y abajo de la página) ------------- */

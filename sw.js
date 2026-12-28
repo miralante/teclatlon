@@ -5,7 +5,7 @@
    and bump VERSION so the activate step purges the old cache.
    See CI-CD.md §"Cache contract" for the full contract.
    ============================================================ */
-var VERSION = 'teclatlon-v315';
+var VERSION = 'teclatlon-v316';
 
 var FILES = [
   './',
@@ -31,12 +31,9 @@ var FILES = [
      a real HTML route (not a SPA fragment); they share the app
      tokens / base / components CSS and the i18n + utils helpers,
      and each ships its own strings pair. The page-specific rules
-     for these two live next to them, in legal/styles.css and
-     about/styles.css (see the comment at the top of those files
-     for how they used to be merged into a single
-     assets/css/subpages.css under the SPA model). */
+     for these two live in about/styles.css, one shared sheet
+     for both. */
   './legal/',
-  './legal/styles.css',
   './legal/strings.es.js',
   './legal/strings.en.js',
   './about/',
