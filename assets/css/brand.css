@@ -33,7 +33,6 @@
 /* Skin of this app: the variables --suite-* it wants different from the suite. The list is in the
    suite-skin block of suite-base.css. Everything not set here follows the suite. */
 :root {
-  --suite-instruction-size: var(--text-base);
-  --suite-instruction-weight: 700;
+  --suite-instruction-size: var(--text-base);   /* 20px, as in the suite; it also follows this app's own text-size setting (A−…A++) */
   --suite-progress-track: transparent;   /* only the filled part of the bar shows */
 }

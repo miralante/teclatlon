@@ -37,7 +37,7 @@ const BRAND = 'assets/css/brand.css';
 const BRAND_SLOTS = new Set(['--accent', '--accent-soft', '--accent-2', '--accent-2-soft', '--color-on-accent']);
 const INDEPENDENT_MARK = 'suite-skin: independent';
 const TEMPLATE_BLOCKS = ['suite-skin', 'answer-round', 'celebrate', 'carousel', 'recall-card', 'suite-chrome', 'screen-body'];
-const SUITE_APPS = ['calculia', 'memofun', 'routime', 'teclatlon', 'okeymoney', 'ludia', 'sinonimia'];
+const SUITE_APPS = ['apptonomia', 'calculia', 'memofun', 'routime', 'teclatlon', 'okeymoney', 'ludia', 'sinonimia'];
 // Generated output (Playwright's test-results and report) is not part of the app; a nested git checkout
 // (a worktree or clone, which has a .git entry) is another checkout and is skipped in walk().
 const SKIP_DIRS = new Set(['node_modules', '.git', '.claude', '.wrangler', 'graphify-out', 'graphify-out-meta',

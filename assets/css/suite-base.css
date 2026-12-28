@@ -156,10 +156,10 @@
   --suite-button-width: 160px;
 
   /* Instruction: the line that says what to do, above the body. */
-  --suite-instruction-size: 1em;
+  --suite-instruction-size: calc(20px * var(--text-scale, 1));
   --suite-instruction-weight: 400;
   --suite-instruction-color: currentColor;
-  --suite-instruction-gap: 0;              /* room under the instruction */
+  --suite-instruction-gap: 16px;           /* room under the instruction */
 
   /* Progress bar. */
   --suite-progress-height: 6px;

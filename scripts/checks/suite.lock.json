@@ -119,7 +119,7 @@
     "assets/css/suite-base.css": {
       "type": "copy",
       "from": "doc/templates/assets/css/suite-base.css",
-      "id": "3da4ef534775a935360db5dcbc369a8c03ef44e6"
+      "id": "f16bdb4769dbfb70c2404d47a5e45882f6ccdd21"
     },
     "assets/js/achievements-engine.js": {
       "type": "copy",
@@ -291,7 +291,7 @@
     "scripts/checks/check-suite-css.js": {
       "type": "copy",
       "from": "scripts/suite/check-suite-css.js",
-      "id": "a38d0f1d9c36c5b6e817289440e018e95b679ebf"
+      "id": "54ef9b7b65fff00816a7be55431f389b15e2f532"
     },
     "scripts/checks/check-suite-docs.js": {
       "type": "copy",
