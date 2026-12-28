@@ -259,8 +259,6 @@
 .key.pressed .mark { background: var(--color-on-accent, #FFFFFF); }
 .key.miss { background: var(--color-encourage-soft); border-color: var(--color-encourage); color: var(--color-encourage); }
 .key.done { background: var(--color-success-soft); border-color: var(--color-success); color: var(--color-success); }
-
-.keyboard-options { justify-content: center; }
 .keyboard-legend { margin: 0 auto; text-align: center; font-size: var(--text-small); color: var(--color-text-soft); }
 .btn-keyboard[aria-pressed="true"],
 .btn-color[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
@@ -324,8 +322,6 @@
    visible even if any other stylesheet (e.g. a future override) would
    try to hide it. */
 html[data-app-blocked="mobile"] .container { display: none !important; }
-
-.footer-link { color: inherit; }
 .btn-clear-all { margin: 0; }
 
 .mobile-block {

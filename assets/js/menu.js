@@ -160,7 +160,6 @@
     var nameEl = null;
     if (name) {
       nameEl = document.createElement('span');
-      nameEl.className = 'notebook-name';
       nameEl.textContent = name;
     }
     var statusEl = document.createElement('span');

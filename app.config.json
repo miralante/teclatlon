@@ -69,5 +69,8 @@
     { "name": "Memofun", "url": "https://memofun.apptonomia.uk/", "description": "Tarjetas de estudio." },
     { "name": "Teclatlon", "url": "https://teclatlon.apptonomia.uk/", "description": "Esta aplicación." }
   ],
-  "llmsLicense": "GNU AGPL v3.0 (código). Las lecciones, palabras y textos de práctica son contenido propio bajo CC BY 4.0."
+  "llmsLicense": "GNU AGPL v3.0 (código). Las lecciones, palabras y textos de práctica son contenido propio bajo CC BY 4.0.",
+  "checkNames": {
+    "allow": ["live-metric", "live-metrics-pills", "liveMetrics"]
+  }
 }

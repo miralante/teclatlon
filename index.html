@@ -244,7 +244,7 @@
           <p class="instruction" id="greeting" data-i18n="greetingHello">¡Hola! ¿Qué quieres hacer hoy?</p>
         </div>
         <button type="button" class="btn-name-edit" id="btnChangeName" data-i18n-aria="changeNameAria" aria-label="Cambiar mi nombre">
-          <svg class="icon-pencil" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+          <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
             <path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
             <path d="M14.5 6.5l3 3" stroke="currentColor" stroke-width="2"/>
           </svg>
@@ -407,7 +407,7 @@
     <section id="screenFree" data-suite-screen="free" data-suite-parent="home" class="hidden stack screen-body">
       <p class="instruction" data-i18n="freeInstruction">Escribe lo que quieras y escucha tu texto.</p>
       <textarea id="freeArea" class="free-area" rows="4" spellcheck="false" data-i18n-aria="freeAreaAria" data-i18n-placeholder="freeAreaPlaceholder" aria-label="Escribe aquí lo que quieras" placeholder="Escribe aquí..."></textarea>
-      <div class="dictation-actions free-actions">
+      <div class="dictation-actions">
         <button type="button" class="btn btn-secondary" id="btnListenFree" data-i18n="listenTextButton" data-i18n-aria="listenTextAria" aria-label="Escuchar mi texto" disabled>🔊 Escuchar mi texto</button>
         <!-- The button that erases the text: it lived in the top bar of this screen,
              next to the title. The title is in the header now, so the button sits with
@@ -499,7 +499,7 @@
         </span>
         <span class="number-unit" data-i18n="restMinutesUnit">min</span>
       </div>
-      <p class="help-text" data-i18n="restMinutesHelp">Cuando llevas este tiempo escribiendo, aparece un aviso para descansar. El contador vuelve a cero. Y el aviso aparece otra vez.</p>
+      <p class="locale-settings-help" data-i18n="restMinutesHelp">Cuando llevas este tiempo escribiendo, aparece un aviso para descansar. El contador vuelve a cero. Y el aviso aparece otra vez.</p>
     </div>
 
     <!-- The visible clock. It sits under the rest reminder because it is
@@ -511,7 +511,7 @@
     <div class="setting-row">
       <span class="setting-label" data-i18n="showTimerLabel">⏱️ Ver el temporizador</span>
       <button type="button" id="btnShowTimer" class="btn-icon" aria-pressed="false" data-i18n-aria="showTimerLabelAria" aria-label="Activar o desactivar el reloj de práctica de la cabecera">⬜ Temporizador: oculto</button>
-      <p class="help-text" data-i18n="showTimerHelp">En la cabecera ves cuánto tiempo llevas escribiendo. Solo cuenta mientras escribes: si dejas la pestaña quieta, no avanza.</p>
+      <p class="locale-settings-help" data-i18n="showTimerHelp">En la cabecera ves cuánto tiempo llevas escribiendo. Solo cuenta mientras escribes: si dejas la pestaña quieta, no avanza.</p>
     </div>
 
     <div class="setting-row">
@@ -529,7 +529,7 @@
         <button type="button" class="btn-icon btn-layout" data-layout="es" data-i18n="btnLayoutEs" aria-pressed="false">Español (ñ)</button>
         <button type="button" class="btn-icon btn-layout" data-layout="us" data-i18n="btnLayoutUs" aria-pressed="false">English (US)</button>
       </span>
-      <p class="help-text" data-i18n="keyboardLayoutHelp">Se elige según el idioma del navegador. Cámbiala aquí si tu teclado es otro.</p>
+      <p class="locale-settings-help" data-i18n="keyboardLayoutHelp">Se elige según el idioma del navegador. Cámbiala aquí si tu teclado es otro.</p>
     </div>
 
     <div class="setting-row">
@@ -550,14 +550,14 @@
     <div class="setting-row">
       <span class="setting-label" data-i18n="handContrastLabel">🎨 Contraste de manos</span>
       <button type="button" id="btnHandContrast" class="btn-icon" aria-pressed="false" data-i18n-aria="handContrastLabelAria" aria-label="Activar o desactivar el contraste alto entre los colores de las manos">Contraste de manos: desactivado</button>
-      <p class="help-text" data-i18n="handContrastHelp">Los dos colores de las manos se distinguen mejor. La mano izquierda es azul. La mano derecha es naranja.</p>
+      <p class="locale-settings-help" data-i18n="handContrastHelp">Los dos colores de las manos se distinguen mejor. La mano izquierda es azul. La mano derecha es naranja.</p>
     </div>
 
     <div class="setting-row">
       <button type="button" id="btnClearAll" class="btn btn-secondary btn-compact btn-clear-all" data-i18n="btnClearProgress">🗑️ Borrar mi progreso</button>
     </div>
 
-    <p class="help-text" data-i18n="settingsHelp">Estos ajustes se guardan en este dispositivo.</p>
+    <p class="locale-settings-help" data-i18n="settingsHelp">Estos ajustes se guardan en este dispositivo.</p>
   </div>
   </main>
     <div>
