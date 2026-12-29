@@ -477,7 +477,7 @@ button.blocked {
    (.carousel-controls). Every activity that paints its own carousel uses these
    classes and no copy of them: the arrows sit centred in all of them. What is
    specific to one card (a month grid, a symbol, a row of balls) gets its own
-   class in the activity's styles.css. The engine (assets/js/activity-flow.js)
+   class in the activity's styles.css. The engine (calculia: assets/js/engine/activity-flow.js)
    draws the same arrows. Guarded by scripts/checks/design.js. */
 .carousel-card { border-color: var(--accent-soft); align-items: center; }
 .carousel-display {

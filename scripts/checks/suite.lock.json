@@ -124,7 +124,7 @@
     "assets/css/suite-base.css": {
       "type": "copy",
       "from": "doc/templates/assets/css/suite-base.css",
-      "id": "521e62116c445d71b1334cfaeabafdeb85bb0f8b"
+      "id": "113fed1fde67cb893acc4e76a85ecda5fe555cf2"
     },
     "assets/js/achievements-engine.js": {
       "type": "copy",
