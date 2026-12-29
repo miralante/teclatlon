@@ -328,14 +328,14 @@
       /* The game screen has a progress bar: its prompt stays where the shared chrome puts it,
          under the bar (data-suite-instruction in index.html), so it is not moved to the header. */
       if (!screen || id === 'screenGame') return;
-      var el = screen.querySelector('.instruction');
+      var el = screen.querySelector('.suite-chrome-instruction');
       if (!el) return;
       instructions[id] = { el: el, parent: el.parentNode, next: el.nextSibling };
     });
     /* The menu's greeting is not inside its section any more: the shared chrome
        moved the details row (with the greeting) into the header. */
     if (!instructions.screenMenu) {
-      var greeting = detailsRow.querySelector('.instruction');
+      var greeting = detailsRow.querySelector('.suite-chrome-instruction');
       if (greeting) instructions.screenMenu = { el: greeting, parent: detailsRow, next: null };
     }
   }

@@ -596,7 +596,7 @@ function instructionProblems(html, kind) {
       blocks += 1;
       if (inMain) blockInBody += 1;
     }
-    if (/\bclass="(?:[^"]*\s)?instruction(?:\s[^"]*)?"/.test(m[3])) {
+    if (/\bclass="(?:[^"]*\s)?suite-chrome-instruction(?:\s[^"]*)?"/.test(m[3])) {
       const marked = /\bdata-suite-instruction\b/.test(m[3]);
       if (inBlock) blockInstructions += 1;
       else if (inMain) {

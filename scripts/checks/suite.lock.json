@@ -124,7 +124,7 @@
     "assets/css/suite-base.css": {
       "type": "copy",
       "from": "doc/templates/assets/css/suite-base.css",
-      "id": "113fed1fde67cb893acc4e76a85ecda5fe555cf2"
+      "id": "1faf7e1ca2925cd52338b49f79410a0ee8e76a76"
     },
     "assets/js/achievements-engine.js": {
       "type": "copy",
@@ -179,7 +179,7 @@
     "assets/js/suite-chrome.js": {
       "type": "copy",
       "from": "scripts/suite/suite-chrome.js",
-      "id": "3a95135440792089802243748c60582fe239b8cf"
+      "id": "c1b762f0097b55b953cb95913f89ed2fd527fce0"
     },
     "celebration/index.html": {
       "type": "rendered",
@@ -345,7 +345,7 @@
     "scripts/checks/suite-markup.js": {
       "type": "copy",
       "from": "scripts/suite/suite-markup.js",
-      "id": "794da58bcea2a3fbf19eb325cfd1b019fbf073e5"
+      "id": "393705703ac249519ca402190be616aecff4d663"
     },
     "scripts/checks/validate.js": {
       "type": "copy",
@@ -365,7 +365,7 @@
     "tests/header-problems.js": {
       "type": "copy",
       "from": "scripts/suite/header-problems.js",
-      "id": "dca357b5ed1b2a63fcf4a4b26753c7ab20f228a1"
+      "id": "52eed438baaa841482dc70919af43a7c48f1ed99"
     },
     "tests/playwright.js": {
       "type": "copy",
@@ -380,7 +380,7 @@
     "tests/smoke.spec.js": {
       "type": "copy",
       "from": "scripts/suite/smoke.spec.js",
-      "id": "bce7c093d5001ef6ada31d7ac8fd6994ad4d54ea"
+      "id": "c046c74f4e5f65ddc436738b0a9f096fa8610690"
     }
   }
 }

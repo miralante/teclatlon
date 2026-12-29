@@ -744,7 +744,7 @@ its content changes with the screen.
 block **moves** it, it never copies it):
 
 ```html
-<div class="suite-chrome-activity" data-suite-activity id="suiteActivity" hidden>
+<div class="suite-chrome-title" data-suite-activity id="suiteActivity" hidden>
   <span data-suite-menu-slot="btnBackToMenu"></span>
 </div>
 ```

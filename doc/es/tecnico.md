@@ -771,7 +771,7 @@ siempre en la cabecera y su contenido cambia con la pantalla.
 compartido lo **mueve**, nunca lo copia):
 
 ```html
-<div class="suite-chrome-activity" data-suite-activity id="suiteActivity" hidden>
+<div class="suite-chrome-title" data-suite-activity id="suiteActivity" hidden>
   <span data-suite-menu-slot="btnBackToMenu"></span>
 </div>
 ```

@@ -24,14 +24,14 @@
    - The title is an h2, because the app's name is already the h1 of this page. The
      shared block styles the h1 of a subpage (font size and colour), so the same
      look is stated here for the h2. */
-.suite-chrome-activity[hidden] { display: none; }
+.suite-chrome-title[hidden] { display: none; }
 
 /* The instruction of the screen that is on is moved into the header's details row
    (the row where the home page's greeting lives). The shared row paints its
    paragraphs as a tagline (small, soft ink); this one is the instruction of the
    activity, so it keeps the app's own instruction look. The greeting is the
    exception: it is a tagline, and it stays that way. */
-.suite-chrome-details > .instruction:not(#greeting) {
+.suite-chrome-tagline > .suite-chrome-instruction:not(#greeting) {
   font-weight: var(--suite-instruction-weight);
   font-size: var(--suite-instruction-size);
   color: var(--color-text);
@@ -370,7 +370,7 @@ html[data-app-blocked="mobile"] .container { display: none !important; }
    keeps the 64 x 64 px target the SPEC asks for on every button. */
 .greeting-row { gap: 4px; }
 /* The menu instruction shares its row with the "change my name" button. */
-.greeting-row .instruction { width: auto; margin: 0; }
+.greeting-row .suite-chrome-instruction { width: auto; margin: 0; }
 .btn-name-edit {
   display: inline-flex;
   align-items: center;

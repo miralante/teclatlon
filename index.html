@@ -204,7 +204,7 @@
            the subtitle of the header (App.suiteChrome, core.js setActivityTitle). On the
            screens that are not an activity (the menu and the name screen) the block stays
            hidden: there is nothing above them. -->
-      <div class="suite-chrome-activity" data-suite-activity data-suite-icon="⌨️" id="suiteActivity" hidden>
+      <div class="suite-chrome-title" data-suite-activity data-suite-icon="⌨️" id="suiteActivity" hidden>
         <h2 id="activityTitle"></h2>
       </div>
       <!-- The stars and the practice clock move into the shared controls row
@@ -221,7 +221,7 @@
     <!-- Screen: your name -->
     <section id="screenName" data-suite-screen="name" data-suite-parent="home" class="hidden stack screen-body">
       <div class="row centered-row">
-        <p class="instruction" id="nameText" data-i18n="nameScreenText">¡Hola! ¿Cómo te llamas? Escribe tu nombre con el teclado.</p>      </div>
+        <p class="suite-chrome-instruction" id="nameText" data-i18n="nameScreenText">¡Hola! ¿Cómo te llamas? Escribe tu nombre con el teclado.</p>      </div>
       <input id="inputName" class="input-name" type="text" maxlength="20" autocomplete="off" spellcheck="false" data-i18n-aria="nameInputAria" aria-label="Escribe tu nombre">
       <div class="row centered-row">
         <button type="button" class="btn" id="btnSaveName" data-i18n="btnSaveName">✅ Listo</button>
@@ -241,7 +241,7 @@
     <section id="screenMenu" data-suite-screen="home" class="stack screen-body">
       <div class="row greeting-row">
         <div data-suite-details>
-          <p class="instruction" id="greeting" data-i18n="greetingHello">¡Hola! ¿Qué quieres hacer hoy?</p>
+          <p class="suite-chrome-instruction" id="greeting" data-i18n="greetingHello">¡Hola! ¿Qué quieres hacer hoy?</p>
         </div>
         <button type="button" class="btn-name-edit" id="btnChangeName" data-i18n-aria="changeNameAria" aria-label="Cambiar mi nombre">
           <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
@@ -304,20 +304,20 @@
 
     <!-- Screen: lesson list -->
     <section id="screenLessons" data-suite-screen="lessons" data-suite-parent="home" class="hidden stack screen-body">
-      <p class="instruction" data-i18n="lessonsInstruction">Termina una lección para abrir la siguiente.</p>
+      <p class="suite-chrome-instruction" data-i18n="lessonsInstruction">Termina una lección para abrir la siguiente.</p>
       <div id="lessonsList"></div>
     </section>
 
     <!-- Screen: template list (real texts: email, letter...) -->
     <section id="screenTemplates" data-suite-screen="templates" data-suite-parent="home" class="hidden stack screen-body">
-      <p class="instruction" data-i18n="templatesInstruction">Elige un texto para practicar.</p>
+      <p class="suite-chrome-instruction" data-i18n="templatesInstruction">Elige un texto para practicar.</p>
       <div class="grid-lessons" id="templatesList"></div>
     </section>
 
     <!-- Screen: star notebook (notebook). Read-only: what is done, what is pending
          and the stars each activity has. Filled by menu.js renderNotebook. -->
     <section id="screenNotebook" data-suite-screen="notebook" data-suite-parent="home" class="hidden stack screen-body">
-      <p class="instruction" data-i18n="notebookInstruction">Esto es lo que llevas hecho hasta ahora.</p>
+      <p class="suite-chrome-instruction" data-i18n="notebookInstruction">Esto es lo que llevas hecho hasta ahora.</p>
       <div class="notebook-summary" id="notebookSummary" aria-live="polite"></div>
       <div id="notebookList"></div>
     </section>
@@ -326,7 +326,7 @@
     <section id="screenGame" data-suite-screen="game" data-suite-parent="home" class="hidden stack screen-body">
       <!-- data-suite-instruction: the shared chrome puts this prompt UNDER the progress bar
            (header, bar, prompt, body), not in the header's details row. -->
-      <p class="instruction" id="gameInstruction" data-suite-instruction></p>
+      <p class="suite-chrome-instruction" id="gameInstruction" data-suite-instruction></p>
       <!-- Between blocks of a long round (words game): the round waits for "Seguir". -->
       <div class="row hidden" id="blockPause">
         <button type="button" class="btn" id="btnBlockContinue" data-i18n="wordsBlockContinue">Seguir</button>
@@ -405,7 +405,7 @@
 
     <!-- Screen: free writing -->
     <section id="screenFree" data-suite-screen="free" data-suite-parent="home" class="hidden stack screen-body">
-      <p class="instruction" data-i18n="freeInstruction">Escribe lo que quieras y escucha tu texto.</p>
+      <p class="suite-chrome-instruction" data-i18n="freeInstruction">Escribe lo que quieras y escucha tu texto.</p>
       <textarea id="freeArea" class="free-area" rows="4" spellcheck="false" data-i18n-aria="freeAreaAria" data-i18n-placeholder="freeAreaPlaceholder" aria-label="Escribe aquí lo que quieras" placeholder="Escribe aquí..."></textarea>
       <div class="dictation-actions">
         <button type="button" class="btn btn-secondary" id="btnListenFree" data-i18n="listenTextButton" data-i18n-aria="listenTextAria" aria-label="Escuchar mi texto" disabled>🔊 Escuchar mi texto</button>

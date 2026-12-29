@@ -27,7 +27,7 @@ async function headerProblems(page) {
     if (needsTitle) {
       const title = block.querySelector('h1, h2');
       if (!shown(title) || !title.textContent.trim()) missing.push('activity title in the header');
-      else if (title.textContent.trim() === header.querySelector('.suite-chrome-name').textContent.trim()) missing.push('activity title (it repeats the app name)');
+      else if (title.textContent.trim() === header.querySelector('.suite-chrome-appname').textContent.trim()) missing.push('activity title (it repeats the app name)');
       else if (!shown(block.querySelector('.suite-chrome-title-icon')) && !ownIcon(title)) missing.push('icon in the title');
     }
     const subtitle = document.querySelector('[data-suite-subtitle]');

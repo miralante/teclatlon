@@ -38,7 +38,7 @@ test('an activity shows its title, its instruction and the one menu button', asy
   /* The one "← Menú" button of the app: the flow block, the row above the footer. */
   await expect(page.locator('[data-suite-flow-block] #btnBackToMenu')).toBeVisible();
   /* The instruction of the screen is in the header's details row... */
-  await expect(page.locator('.suite-chrome-details')).toContainText('Termina una lección');
+  await expect(page.locator('.suite-chrome-tagline')).toContainText('Termina una lección');
   /* ...and the greeting of the menu is not on the screen. */
   await expect(page.locator('#greeting')).toBeHidden();
 });
@@ -47,19 +47,19 @@ test('every activity shows its own title', async ({ page }) => {
   await openAt(page, 'screenNotebook');
   await expect(page.locator('#screenNotebook')).toBeVisible();
   await expect(page.locator('#activityTitle')).toHaveText('Mi cuaderno de estrellas');
-  await expect(page.locator('.suite-chrome-details')).toContainText('Esto es lo que llevas hecho hasta ahora.');
+  await expect(page.locator('.suite-chrome-tagline')).toContainText('Esto es lo que llevas hecho hasta ahora.');
 
   await page.locator('#btnBackToMenu').click();
   await page.locator('[data-mode="templates"]').click();
   await expect(page.locator('#screenTemplates')).toBeVisible();
   await expect(page.locator('#activityTitle')).toHaveText('Textos reales');
-  await expect(page.locator('.suite-chrome-details')).toContainText('Elige un texto para practicar.');
+  await expect(page.locator('.suite-chrome-tagline')).toContainText('Elige un texto para practicar.');
 
   await page.locator('#btnBackToMenu').click();
   await page.locator('[data-mode="free"]').click();
   await expect(page.locator('#screenFree')).toBeVisible();
   await expect(page.locator('#activityTitle')).toHaveText('Escribe libre');
-  await expect(page.locator('.suite-chrome-details')).toContainText('Escribe lo que quieras');
+  await expect(page.locator('.suite-chrome-tagline')).toContainText('Escribe lo que quieras');
 });
 
 test('a game shows the mode that is being practised', async ({ page }) => {
@@ -72,14 +72,14 @@ test('a game shows the mode that is being practised', async ({ page }) => {
 
 test('the instruction goes back to its screen when the screen comes back', async ({ page }) => {
   await openAt(page, 'screenLessons');
-  await expect(page.locator('.suite-chrome-details')).toContainText('Termina una lección');
+  await expect(page.locator('.suite-chrome-tagline')).toContainText('Termina una lección');
   await page.locator('#btnBackToMenu').click();
   await expect(page.locator('#screenMenu')).toBeVisible();
   /* The menu shows its greeting again... */
   await expect(page.locator('#greeting')).toBeVisible();
   /* ...and the lessons screen keeps its instruction for the next time. */
   await page.locator('[data-mode="lessons"]').click();
-  await expect(page.locator('.suite-chrome-details')).toContainText('Termina una lección');
+  await expect(page.locator('.suite-chrome-tagline')).toContainText('Termina una lección');
 });
 
 test('the progress bar of a game sits under the header, and the prompt under the bar', async ({ page }) => {

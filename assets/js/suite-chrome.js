@@ -10,7 +10,7 @@
      <div class="progress-bar" data-suite-progress>             (optional: moved under the header)
        <div class="progress-fill" id="..."></div>
      </div>
-     <div class="suite-chrome-activity" data-suite-activity data-suite-icon="⚖️">   (subpages;
+     <div class="suite-chrome-title" data-suite-activity data-suite-icon="⚖️">   (subpages;
                                        the icon of the activity, the same as its menu card)
        (no back link in the header: the page names its level above on its flow block,
         <div data-suite-flow-block data-suite-up="../"></div>, and the menu goes there,
@@ -189,7 +189,7 @@
       }
       /* On a home page the app's name is the page's main heading (h1); elsewhere it is a
          plain paragraph, since the page's own title is the heading. */
-      var name = make(mount.hasAttribute('data-suite-heading') ? 'h1' : 'p', 'suite-chrome-name', null, 'core.chrome.appName');
+      var name = make(mount.hasAttribute('data-suite-heading') ? 'h1' : 'p', 'suite-chrome-appname', null, 'core.chrome.appName');
       /* A page with no locale strings (an about/ or legal/ page that loads no
          i18n core) has no core.chrome.appName to show, so it names the app itself. */
       var fallbackName = mount.getAttribute('data-suite-name');
@@ -206,7 +206,7 @@
        layout and the size are the block's. Moved, not copied. */
     var details = document.querySelector('[data-suite-details]');
     if (details) {
-      details.classList.add('suite-chrome-details');
+      details.classList.add('suite-chrome-tagline');
       mount.appendChild(details);
     }
 
@@ -454,7 +454,7 @@
       var row = document.createElement('div');
       row.className = 'suite-chrome-progress';
       row.appendChild(bar);
-      var before = document.querySelector('.suite-chrome-instruction') || body;
+      var before = document.querySelector('.suite-chrome-instructions') || body;
       if (before) before.parentNode.insertBefore(row, before);
       else header.parentNode.insertBefore(row, header.nextSibling);
       row._suiteScreen = screen || null;
@@ -475,15 +475,15 @@
     if (!body || !document.querySelector('[data-suite-header]')) return;
     var nodes = [];
     for (var el = body.firstElementChild; el; el = el.nextElementSibling) {
-      if (el.classList.contains('instruction') && !el.hasAttribute('data-suite-instruction')) nodes.push(el);
+      if (el.classList.contains('suite-chrome-instruction') && !el.hasAttribute('data-suite-instruction')) nodes.push(el);
     }
     var marked = document.querySelectorAll('main [data-suite-instruction]');
     for (var m = 0; m < marked.length; m++) nodes.push(marked[m]);
     if (!nodes.length) return;
-    var row = document.querySelector('.suite-chrome-instruction');
+    var row = document.querySelector('.suite-chrome-instructions');
     if (!row) {
       row = document.createElement('div');
-      row.className = 'suite-chrome-instruction';
+      row.className = 'suite-chrome-instructions';
       body.parentNode.insertBefore(row, body);
     }
     var old = Array.prototype.slice.call(row.childNodes);
@@ -495,7 +495,7 @@
         if (origin !== body && old[o]._suiteOrigin === origin && old[o].parentNode === row) row.removeChild(old[o]);
       }
       var item = document.createElement('div');
-      item.className = 'suite-chrome-instruction-item';
+      item.className = 'suite-chrome-instruction-slot';
       item._suiteOrigin = origin;
       item.appendChild(nodes[n]);
       row.appendChild(item);
@@ -505,7 +505,7 @@
 
   /* Written only on a change, so the observer that calls this does not call itself again. */
   function syncInstructions() {
-    var items = document.querySelectorAll('.suite-chrome-instruction-item');
+    var items = document.querySelectorAll('.suite-chrome-instruction-slot');
     for (var i = 0; i < items.length; i++) {
       var origin = items[i]._suiteOrigin;
       if (!document.body.contains(origin)) {
@@ -517,7 +517,7 @@
       /* A wrapper left with nothing in it takes no room. */
       if (origin.nodeName === 'DIV') {
         var empty = !origin.firstElementChild && !origin.textContent.trim();
-        if (origin.classList.contains('suite-chrome-emptied') !== empty) origin.classList.toggle('suite-chrome-emptied', empty);
+        if (origin.classList.contains('suite-chrome-empty') !== empty) origin.classList.toggle('suite-chrome-empty', empty);
       }
     }
   }
@@ -565,7 +565,7 @@
   function renderFlow(mount) {
     var footer = document.querySelector('[data-suite-footer]');
     var root = (footer && footer.getAttribute('data-suite-base')) || './';
-    mount.classList.add('suite-chrome-flow');
+    mount.classList.add('suite-chrome-actions');
     /* The page names the level above it on its flow block (data-suite-up). A page that names
        none is a single-page app: its screens are the page's own, so its menu goes to the root
        and App.backStep decides the step first (see the menu's click handler). */
@@ -585,7 +585,7 @@
   function placeFlowButtons() {
     var mount = document.querySelector('[data-suite-flow-block]');
     var body = document.querySelector('main');
-    if (!mount || !body || !mount.classList.contains('suite-chrome-flow')) return;
+    if (!mount || !body || !mount.classList.contains('suite-chrome-actions')) return;
     var marked = Array.prototype.slice.call(body.querySelectorAll('[data-suite-flow-button]'));
     if (!marked.length) return;
     var origins = [];
@@ -622,7 +622,7 @@
         continue;
       }
       var shown = isShown(origin);
-      if (node.classList.contains('suite-chrome-flow-away') === shown) node.classList.toggle('suite-chrome-flow-away', !shown);
+      if (node.classList.contains('suite-chrome-actions-away') === shown) node.classList.toggle('suite-chrome-actions-away', !shown);
     }
     sizeFlowButtons();
   }
@@ -666,7 +666,7 @@
      CSS default. */
   function sizeFlowButtons() {
     var mount = document.querySelector('[data-suite-flow-block]');
-    if (!mount || !mount.classList.contains('suite-chrome-flow')) return;
+    if (!mount || !mount.classList.contains('suite-chrome-actions')) return;
     var body = document.querySelector('main');
     var sample = body ? visibleSample(body, mount) : null;
     watchFlowSample(sample || body);
@@ -675,7 +675,7 @@
     else mount.style.removeProperty('--button-width');
     if (sample) mount.style.setProperty('--button-height', Math.round(sample.getBoundingClientRect().height) + 'px');
     else mount.style.removeProperty('--button-height');
-    mount.classList.toggle('suite-chrome-flow-sized', Boolean(sample));
+    mount.classList.toggle('suite-chrome-actions-sized', Boolean(sample));
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sizeFlowButtons);

@@ -67,7 +67,7 @@ async function partProblems(page, kind) {
     if (!follows(header, body) || !follows(body, footer)) missing.push('the order header, body, footer');
     const picture = need(header.querySelector('.suite-chrome-brand img.suite-chrome-logo, .suite-chrome-brand .suite-chrome-mark'), 'brand');
     if (picture && picture.tagName === 'IMG' && !(picture.complete && picture.naturalWidth)) missing.push('the image of the logo');
-    const name = need(header.querySelector('.suite-chrome-name'), 'name of the app');
+    const name = need(header.querySelector('.suite-chrome-appname'), 'name of the app');
     if (name && !name.textContent.trim()) missing.push('text in the name of the app');
     need(header.querySelector('.suite-chrome-controls .locale-settings-trigger'), 'settings gear');
     const contact = footer.getAttribute('data-suite-contact');
@@ -94,9 +94,9 @@ async function activityProblems(page) {
     if (!document.querySelector('.suite-chrome-header')) missing.push('header');
     if (!document.querySelector('.suite-chrome-footer')) missing.push('footer');
     if (!document.querySelector('main.suite-main')) missing.push('main.suite-main');
-    const instructions = [...document.querySelectorAll('.suite-chrome-instruction .instruction, main.suite-main .instruction')];
+    const instructions = [...document.querySelectorAll('.suite-chrome-instructions .suite-chrome-instruction, main.suite-main .suite-chrome-instruction')];
     if (!instructions.some((el) => el.textContent.trim())) missing.push('instruction');
-    if (document.querySelector('main > .instruction, main [data-suite-instruction]')) missing.push('instruction inside the body');
+    if (document.querySelector('main > .suite-chrome-instruction, main [data-suite-instruction]')) missing.push('instruction inside the body');
     const all = document.querySelectorAll('[data-suite-progress]');
     const placed = [...document.querySelectorAll('.suite-chrome-progress > .progress-bar[data-suite-progress]')]
       .filter((bar) => !bar.closest('main'));
@@ -118,7 +118,7 @@ async function activityProblems(page) {
       return [box.left + parseFloat(style.paddingLeft), box.right - parseFloat(style.paddingRight)];
     };
     const body = inner(document.querySelector('main.suite-main'));
-    const flowRow = inner(document.querySelector('.suite-chrome-flow'));
+    const flowRow = inner(document.querySelector('.suite-chrome-actions'));
     if (body && flowRow && body.some((edge, i) => Math.abs(edge - flowRow[i]) > 1)) missing.push('flow block not aligned with the body');
     return missing;
   });
@@ -135,9 +135,9 @@ async function hubProblems(page) {
     if (!document.querySelector('.suite-chrome-header')) missing.push('header');
     if (!document.querySelector('.suite-chrome-footer')) missing.push('footer');
     if (!document.querySelector('main.suite-main')) missing.push('main.suite-main');
-    const instructions = [...document.querySelectorAll('.suite-chrome-instruction .instruction, main.suite-main .instruction')];
+    const instructions = [...document.querySelectorAll('.suite-chrome-instructions .suite-chrome-instruction, main.suite-main .suite-chrome-instruction')];
     if (!instructions.some((el) => el.textContent.trim())) missing.push('instruction');
-    if (document.querySelector('main > .instruction, main [data-suite-instruction]')) missing.push('instruction inside the body');
+    if (document.querySelector('main > .suite-chrome-instruction, main [data-suite-instruction]')) missing.push('instruction inside the body');
     if (document.querySelector('[data-suite-progress]')) missing.push('progress bar (a hub has none)');
     return missing;
   });
@@ -226,7 +226,7 @@ test('the home shows the portal link in the byline, the details row and the star
     await expect(header.locator(`.suite-chrome-byline a[href="${portal || 'https://apptonomia.uk/'}"]`)).toHaveCount(1);
   }
   if ((await page.locator('[data-suite-details]').count()) > 0) {
-    await expect(page.locator('.suite-chrome-details')).toBeVisible();
+    await expect(page.locator('.suite-chrome-tagline')).toBeVisible();
   }
   if ((await page.locator('[data-suite-stars]').count()) > 0) {
     await expect(page.locator('.suite-chrome-controls [data-suite-stars]')).toHaveCount(1);
@@ -255,7 +255,7 @@ test('every celebration activity the home lists shows the achievement screen', a
   for (const url of celebrations) {
     await page.goto(url);
     if ((await page.locator('main.suite-main #app-celebration').count()) === 0) failing.push(url);
-    if ((await page.locator('[data-suite-flow-block], .suite-chrome-flow, .suite-chrome-progress').count()) > 0) failing.push(`${url} (flow block or progress bar)`);
+    if ((await page.locator('[data-suite-flow-block], .suite-chrome-actions, .suite-chrome-progress').count()) > 0) failing.push(`${url} (flow block or progress bar)`);
   }
   expect(failing, `${failing.length} celebration activities do not show the achievement screen alone`).toEqual([]);
 });
@@ -326,7 +326,7 @@ test('a page that is not the home draws its menu in the flow block above the foo
       const marked = [...main.querySelectorAll('[data-suite-sample]')].find(visible);
       const controls = [...main.querySelectorAll('.btn, button, .key')].filter((el) => !row.contains(el) && visible(el));
       const sample = marked || controls[controls.length - 1] || null;
-      const buttons = [...row.querySelectorAll(':scope > .btn')].filter((b) => visible(b) && !b.classList.contains('suite-chrome-flow-away'));
+      const buttons = [...row.querySelectorAll(':scope > .btn')].filter((b) => visible(b) && !b.classList.contains('suite-chrome-actions-away'));
       return {
         content: Math.round(content),
         widths: buttons.map((b) => Math.round(b.getBoundingClientRect().width)),
