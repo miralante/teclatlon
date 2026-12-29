@@ -283,6 +283,11 @@
       "from": "scripts/suite/check-deploy.js",
       "id": "309a1bbbeb73a35f30766b8d247afccffe97d9e2"
     },
+    "scripts/checks/check-emojis.js": {
+      "type": "copy",
+      "from": "scripts/suite/check-emojis.js",
+      "id": "40b189bde7eaa73d139587b9f90244406b73c3ca"
+    },
     "scripts/checks/check-secrets.js": {
       "type": "copy",
       "from": "scripts/suite/check-secrets.js",
@@ -345,7 +350,7 @@
     "scripts/checks/validate.js": {
       "type": "copy",
       "from": "scripts/suite/validate.js",
-      "id": "48c42743ca46a00a6cbf879540e09bd8b097a312"
+      "id": "97002f4e83e8cef063c1d25520b6ac3a0a4421c9"
     },
     "scripts/dev/serve.js": {
       "type": "copy",

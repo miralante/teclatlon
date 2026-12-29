@@ -164,7 +164,7 @@ function ciSteps(scripts) {
 
   if (inApptonomia) {
     for (const name of ['lint:i18n-doc', 'test:i18n-doc', 'test:ci-cd-doc', 'test:lock', 'test:drift',
-      'test:security-md', 'test:i18n-engine', 'test:i18n-check', 'test:ci-cd-app-md', 'test:i18n-contract']) {
+      'test:security-md', 'test:i18n-engine', 'test:i18n-check', 'test:check-emojis', 'test:ci-cd-app-md', 'test:i18n-contract']) {
       if (scripts[name]) steps.push([name, ['npm', name]]);
     }
     const own = ['--app', '.', '--app-id', 'apptonomia'];
