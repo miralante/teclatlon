@@ -124,7 +124,7 @@
     "assets/css/suite-base.css": {
       "type": "copy",
       "from": "doc/templates/assets/css/suite-base.css",
-      "id": "6d63785f107aacd8231e2fe61aed6c7ed996c65e"
+      "id": "7ddce67b8ea955e858b3f67f66a3262cb1c97ff1"
     },
     "assets/js/achievements-engine.js": {
       "type": "copy",
@@ -188,7 +188,7 @@
     "doc/en/accessibility.md": {
       "type": "copy",
       "from": "doc/en/accessibility.md",
-      "id": "e27251c65742fee2b34a712916d56cf89d06c2bf"
+      "id": "314b0d4151aea21a57abeb5c932317c9d7390951"
     },
     "doc/en/design.md#design": {
       "type": "copy",
@@ -217,7 +217,7 @@
     "doc/es/accesibilidad.md": {
       "type": "copy",
       "from": "doc/es/accesibilidad.md",
-      "id": "faccd4e4cba4d0f6104cb2456f2059285473093c"
+      "id": "d1b843d5f26fce108b21a97eef0c61c0aeff1089"
     },
     "doc/es/diseno.md#design": {
       "type": "copy",

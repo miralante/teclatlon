@@ -353,7 +353,8 @@ button.blocked {
   min-height: 0;
 }
 
-/* The help block: the hint, or the explanation after a second miss, with its acknowledgement button. */
+/* The help block: the hint after every miss, or the explanation with the right answer, with its
+   acknowledgement button. */
 .help-block {
   display: flex;
   align-items: center;

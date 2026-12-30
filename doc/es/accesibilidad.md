@@ -83,8 +83,8 @@ cambia**: una regla nueva se añade al final.
 9. **ARIA** en los botones de icono y en las zonas donde aparecen mensajes.
 10. **De 4 a 6 opciones por pantalla como máximo.**
 11. **Preguntas de elegir: 3 opciones como máximo**, siempre con explicación.
-12. **Ritmo socrático ante el error**: primero una pista, después la explicación, con reintentos
-    sin límite (§5).
+12. **Ritmo socrático ante el error**: primero una pista, después la explicación. Cada fallo trae
+    una pista y la explicación llega con el acierto, con reintentos sin límite (§5).
 13. **Progresión gradual**: cada nivel cambia una sola cosa.
 
 Una app puede ser más estricta. Si necesita una excepción, la escribe con su motivo en su
@@ -97,8 +97,9 @@ Una app puede ser más estricta. Si necesita una excepción, la escribe con su m
 2. Aparece una **pista que no contiene la respuesta**. Dice qué mirar o qué probar: "cuenta otra vez
    despacio", no "es 7".
 3. La persona **vuelve a intentarlo** sin límite y sin perder nada.
-4. Si falla otra vez, aparece una **explicación** de por qué la respuesta es la que es. Una app puede
-   preferir seguir dando pistas sin mostrar nunca la respuesta; lo dice en su `producto.md`.
+4. **Cada nuevo fallo trae otra vez una pista.** Tras un fallo, la app no da la respuesta ni la
+   explicación.
+5. La **explicación** de por qué la respuesta es la que es llega con el acierto.
 
 El fallo no se guarda ni se cuenta en ningún sitio que la persona vea.
 

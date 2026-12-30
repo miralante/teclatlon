@@ -83,8 +83,8 @@ a new rule is added at the end.
 9. **ARIA** on icon buttons and on the areas where messages appear.
 10. **4 to 6 options per screen at most.**
 11. **Choice questions: 3 options at most**, always with an explanation.
-12. **Socratic pace on a mistake**: first a hint, then the explanation, with unlimited retries
-    (§5).
+12. **Socratic pace on a mistake**: first a hint, then the explanation. Every mistake brings a hint
+    and the explanation comes with the right answer, with unlimited retries (§5).
 13. **Gradual progression**: each level changes one thing only.
 
 An app may be stricter. If it needs an exception, it writes it down with the reason in its `product.md`
@@ -97,8 +97,9 @@ or its `design.md`.
 2. A **hint that does not contain the answer** appears. It says what to look at or what to try: "count
    again slowly", not "it is 7".
 3. The person **tries again** with no limit and without losing anything.
-4. After another mistake, an **explanation** of why the answer is that one appears. An app may prefer to
-   keep giving hints and never show the answer; it says so in its `product.md`.
+4. **Every new mistake brings a hint again.** After a mistake, the app gives neither the answer nor the
+   explanation.
+5. The **explanation** of why the answer is that one comes with the right answer.
 
 The mistake is not saved or counted anywhere the person can see.
 
