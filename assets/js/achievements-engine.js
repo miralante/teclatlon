@@ -32,8 +32,10 @@
                                  the ids given, using the 'achievementNew' text with
                                  {name} replaced. Does nothing when ids is empty.
        board.announce(ids)       the same line in the suite's notice, #achievement-notice,
-                                 created on first use. It stays until the next press or
-                                 screen change, never on a timer. Its look is in suite-base.css.   ========================================================================== */
+                                 added to the page by create(). Several calls before the
+                                 next press or screen change add up in that line; it is
+                                 never removed on a timer. Its look is in suite-base.css.
+   ========================================================================== */
 (function (root) {
   'use strict';
 
@@ -100,8 +102,8 @@
       if (el) el.textContent = '';
     }
 
-    function announce(ids) {
-      if (!ids || !ids.length) return;
+    /* The live region exists before its first text, so screen readers read it. */
+    function noticeElement() {
       var el = document.getElementById('achievement-notice');
       if (!el) {
         el = document.createElement('p');
@@ -113,8 +115,18 @@
         document.addEventListener('click', clearNotice, true);
         root.addEventListener('hashchange', clearNotice);
       }
-      notify(el, ids);
+      return el;
     }
+
+    function announce(ids) {
+      if (!ids || !ids.length) return;
+      var el = noticeElement();
+      var earlier = el.textContent;
+      notify(el, ids);
+      if (earlier) el.textContent = earlier + ' ' + el.textContent;
+    }
+
+    if (typeof document !== 'undefined' && document.body) noticeElement();
 
     return {
       list: catalog,

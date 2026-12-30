@@ -129,7 +129,7 @@
     "assets/js/achievements-engine.js": {
       "type": "copy",
       "from": "scripts/suite/achievements-engine.js",
-      "id": "9a0184b56549bc4711453df273a6365f480c5370"
+      "id": "e5605f52b66b8edb35a0d293cf423676d70478e5"
     },
     "assets/js/feedback.js#answer-round": {
       "type": "copy",
