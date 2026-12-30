@@ -8,6 +8,10 @@
 //                                    that are still needed
 //   npm run validate -- --all        run every browser test again
 //   node <this file> --needs-browser <base>   print true or false: does HEAD change more than documents since <base>? (CI)
+//   node <this file> --check-push             pre-push hook: refuse a push to main of files that did not pass
+//
+// A run that passes on a clean tree stamps the files of HEAD. The pre-push hook refuses to push anything else
+// to main. MIRALANTE_SKIP_VALIDATION=1 is for the user: an agent sets it only with the user's approval.
 //
 // While editing, run `npm run lint` and the test that covers the file. This command is for the end.
 //
@@ -204,13 +208,39 @@ function needsBrowser(base) {
   }
 }
 
+// The id of the files of HEAD when nothing is uncommitted, else null.
+function cleanTree() {
+  return git(['status', '--porcelain']).trim() ? null : git(['rev-parse', 'HEAD^{tree}']).trim();
+}
+
+// Git gives the hook one line per ref: <local ref> <local id> <remote ref> <remote id>.
+function checkPush(lines) {
+  if (process.env.MIRALANTE_SKIP_VALIDATION === '1') return true;
+  const stamped = readRecord().validated || [];
+  for (const line of lines.split('\n')) {
+    const [, local, remote] = line.trim().split(/\s+/);
+    if (remote !== 'refs/heads/main' || /^0+$/.test(local)) continue;
+    if (!stamped.includes(git(['rev-parse', `${local}^{tree}`]).trim())) {
+      console.error('Push refused: these files did not pass `npm run validate`. Commit, rebase onto origin/main,');
+      console.error('validate and push again. Only the user can set MIRALANTE_SKIP_VALIDATION=1. See validate.js.');
+      return false;
+    }
+  }
+  return true;
+}
+
 async function main() {
   const args = process.argv.slice(2);
   if (args[0] === '--needs-browser') {
     console.log(String(needsBrowser(args[1])));
     return;
   }
+  if (args[0] === '--check-push') {
+    if (!checkPush(fs.readFileSync(0, 'utf8'))) process.exitCode = 1;
+    return;
+  }
   const all = args.includes('--all');
+  const startTree = cleanTree();
   const scripts = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).scripts;
   const failed = [];
   const step = async (label, ...rest) => { const ok = await run(label, ...rest); if (!ok) failed.push(label); return ok; };
@@ -267,6 +297,8 @@ async function main() {
     process.exitCode = 1;
   } else {
     console.log('\nValidated.');
+    if (startTree && cleanTree() === startTree) remember('validated', startTree);
+    else console.log('Not stamped for push: commit the changes, then run it again.');
   }
 }
 

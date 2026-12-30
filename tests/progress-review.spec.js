@@ -6,7 +6,7 @@ const { test, expect } = require('./playwright.js');
 // every sequence activity, and a real text ends with a review of every line
 // typed, before the achievement. "Repetir este texto" starts the same text again.
 
-const BASE = `http://127.0.0.1:${process.env.PORT || 4173}/`;
+const BASE = `http://127.0.0.1:${process.env.PORT || 4180}/`;
 
 test.use({ locale: 'es-ES' });
 

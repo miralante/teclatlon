@@ -7,7 +7,7 @@ const { test, expect } = require('./playwright.js');
 // Lines the active keyboard cannot type are now left out, and a template with
 // none left is shown as unavailable.
 
-const BASE = `http://127.0.0.1:${process.env.PORT || 4173}/`;
+const BASE = `http://127.0.0.1:${process.env.PORT || 4180}/`;
 
 test.use({ locale: 'es-ES' });
 

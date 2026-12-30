@@ -11,7 +11,7 @@ const { test, expect } = require('./playwright.js');
 // being typed, and the pause between blocks ("Seguir") waits for the person.
 // ---------------------------------------------------------------------------
 
-const BASE = `http://127.0.0.1:${process.env.PORT || 4173}/`;
+const BASE = `http://127.0.0.1:${process.env.PORT || 4180}/`;
 
 let _browser;
 let _ctx = null;

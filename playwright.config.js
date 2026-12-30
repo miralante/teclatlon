@@ -15,7 +15,7 @@ const { defineConfig } = require('./tests/playwright.js');
    happily probed the foreign server, and 24 tests failed with
    ERR_CONNECTION_REFUSED while one "contrast" failure was actually a
    bug in a different project. Run with e.g. PORT=4188 to isolate. */
-const PORT = Number(process.env.PORT || 4173);
+const PORT = Number(process.env.PORT || 4180);
 const BASE_URL = `http://127.0.0.1:${PORT}/`;
 
 module.exports = defineConfig({

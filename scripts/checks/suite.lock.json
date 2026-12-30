@@ -14,12 +14,12 @@
     ".githooks/pre-commit": {
       "type": "copy",
       "from": "scripts/suite/git-hooks/pre-commit",
-      "id": "78df9871faee26cdaf8e76cc13a0c2b33e4f31d9"
+      "id": "89ceec2f4c4a2f7cc3db05ac87f0ef054b5114eb"
     },
     ".githooks/pre-push": {
       "type": "copy",
       "from": "scripts/suite/git-hooks/pre-push",
-      "id": "ccc3b0aeca1741f99cb4d82dbfe92b7ba58672c5"
+      "id": "263a65c3540810cfb90b7c826e44404ef815ae2a"
     },
     ".github/actions/ui-setup/action.yml": {
       "type": "copy",
@@ -33,7 +33,7 @@
     ".github/workflows/validate.yml": {
       "type": "copy",
       "from": "doc/templates/.github/workflows/validate.yml",
-      "id": "7e4fba90383acc92b58f5627870814b24185624b"
+      "id": "6cbdac1834c262b55230e93ab558a7afa028e077"
     },
     ".node-version": {
       "type": "copy",
@@ -56,11 +56,11 @@
     "CI-CD.md": {
       "type": "copy",
       "from": "CI-CD.md",
-      "id": "01c271cc047df4562079fd3720ee36c4052d7aa5"
+      "id": "93ba7c9d875cb8357343602e2f093c931a2a58d6"
     },
     "CLAUDE.md": {
       "type": "reviewed",
-      "id": "f5a9a77d033ba27b05c54a75ef0e159340e8eaea"
+      "id": "3249068f584de3fbe9d807e38171366603250d11"
     },
     "CODE_OF_CONDUCT.es.md": {
       "type": "copy",
@@ -323,6 +323,11 @@
       "from": "scripts/suite/check-i18n.js",
       "id": "1e25df574f090ec8418bcc43cd16f8838f3999e4"
     },
+    "scripts/checks/publish-turn.js": {
+      "type": "copy",
+      "from": "scripts/suite/publish-turn.js",
+      "id": "835d6be2352e9a4946b08c61044dfd424f0dad95"
+    },
     "scripts/checks/run-checks.js": {
       "type": "copy",
       "from": "scripts/suite/run-checks.js",
@@ -350,7 +355,12 @@
     "scripts/checks/validate.js": {
       "type": "copy",
       "from": "scripts/suite/validate.js",
-      "id": "97002f4e83e8cef063c1d25520b6ac3a0a4421c9"
+      "id": "aa5f4482ed6eb50269d5751eb2688864d97d3353"
+    },
+    "scripts/checks/worktree-guard.js": {
+      "type": "copy",
+      "from": "scripts/suite/worktree-guard.js",
+      "id": "a91e881bcf03d058ae1efddbf779c030b60ab77e"
     },
     "scripts/dev/serve.js": {
       "type": "copy",

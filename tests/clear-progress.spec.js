@@ -7,7 +7,7 @@ const { test, expect } = require('./playwright.js');
 // showed nothing, the finger guide stayed hidden and aria-pressed read
 // "undefined" until a reload. A reset must leave the same defaults as a first run.
 
-const BASE = `http://127.0.0.1:${process.env.PORT || 4173}/`;
+const BASE = `http://127.0.0.1:${process.env.PORT || 4180}/`;
 
 // Spanish browser, so the default physical layout is 'es'.
 test.use({ locale: 'es-ES' });

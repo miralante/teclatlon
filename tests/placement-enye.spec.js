@@ -7,7 +7,7 @@ const { test, expect } = require('./playwright.js');
 // press was marked as an error and the Ñ never lit. The guide must mark the
 // Ñ key itself, and only a Ñ press may advance the step.
 
-const BASE = `http://127.0.0.1:${process.env.PORT || 4173}/`;
+const BASE = `http://127.0.0.1:${process.env.PORT || 4180}/`;
 
 async function targetKey(page) {
   return page.evaluate(() => {

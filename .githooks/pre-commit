@@ -2,6 +2,8 @@
 # Shared by the suite apps (scripts/suite/sync-whole-files.js). Before a commit, when a
 # cached file is staged, sw.js VERSION is aligned with origin/main. Only the index is
 # written: another session's work in the working copy of sw.js is left alone.
-# See scripts/checks/check-version-bump.js.
+# See scripts/checks/check-version-bump.js. First, a commit in the main checkout is refused:
+# every session works in its own worktree (scripts/checks/worktree-guard.js).
 set -e
+node scripts/checks/worktree-guard.js commit
 node scripts/checks/check-version-bump.js --align --stage

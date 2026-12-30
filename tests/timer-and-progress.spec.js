@@ -23,7 +23,7 @@ const { test, expect } = require('./playwright.js');
 // the shape alone would pass again the day someone re-nests the markup.
 // ---------------------------------------------------------------------------
 
-const BASE = `http://127.0.0.1:${process.env.PORT || 4173}/`;
+const BASE = `http://127.0.0.1:${process.env.PORT || 4180}/`;
 const MIN = 60 * 1000;
 
 let _browser;

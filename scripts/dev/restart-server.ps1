@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$port = 4173
+$port = 4180
 $url = "http://127.0.0.1:$port/"
 
 # Check if server is already running

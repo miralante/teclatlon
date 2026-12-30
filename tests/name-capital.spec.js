@@ -7,7 +7,7 @@ const { test, expect } = require('./playwright.js');
 // The step must show the first letter capitalised automatically, and the player
 // must still press the lowercase key without Shift.
 
-const BASE = `http://127.0.0.1:${process.env.PORT || 4173}/`;
+const BASE = `http://127.0.0.1:${process.env.PORT || 4180}/`;
 
 test('escribe tu nombre: la primera letra se muestra en mayúscula sin exigir Shift', async ({ context }) => {
   await context.addInitScript(() => {

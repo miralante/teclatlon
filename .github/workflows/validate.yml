@@ -25,7 +25,8 @@ name: Validate
 
 on:
   push:
-    branches: [main]
+    # main, and the short-lived branches that must pass before main takes them (CLAUDE.md, Repository).
+    branches: [main, 'fix-**', 'feat-**', 'docs-**', 'ci-**', 'chore-**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -87,7 +88,7 @@ jobs:
         #     branch (zero SHA), where HEAD~1 is used: a diff against the zero
         #     SHA would flag every cached file as changed.
         env:
-          DIFF_BASE: ${{ github.event.pull_request.base.sha || (github.event.before == '0000000000000000000000000000000000000000' && 'HEAD~1') || github.event.before }}
+          DIFF_BASE: ${{ github.event.pull_request.base.sha || (github.event_name == 'push' && github.ref != 'refs/heads/main' && 'origin/main') || (github.event.before == '0000000000000000000000000000000000000000' && 'HEAD~1') || github.event.before }}
         run: node scripts/checks/check-version-bump.js
 
   secrets-scan:
@@ -109,7 +110,7 @@ jobs:
         # A PR compares against its base; a push against event.before. A new
         # branch has no usable base, so its whole history is scanned.
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha || (github.event_name == 'push' && github.ref != 'refs/heads/main' && 'origin/main') || github.event.before }}
         run: |
           if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
             node scripts/checks/check-secrets.js --log HEAD
@@ -135,7 +136,7 @@ jobs:
         # A run started by hand has no base, and runs everything.
         id: diff
         env:
-          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha || (github.event_name == 'push' && github.ref != 'refs/heads/main' && 'origin/main') || github.event.before }}
         run: echo "browser=$(node scripts/checks/validate.js --needs-browser "$BASE")" >> "$GITHUB_OUTPUT"
 
   ui-smoke:
@@ -270,3 +271,15 @@ jobs:
       - name: Check the shared CLAUDE.md sections against the template
         run: node .suite-template/scripts/suite/claude-sections.js --check --app . --app-id "$APP"
 
+  # The one check that branch protection requires (scripts/suite/require-ci.js in apptonomia): it is
+  # there whatever jobs were skipped, and fails when one of them failed.
+  gate:
+    name: gate
+    if: always()
+    needs: [check, cache-bump, secrets-scan, changes, ui-smoke, ui-crawl, ui-app, contrast, suite-drift]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: every job passed or was not needed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1

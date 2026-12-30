@@ -6,7 +6,7 @@ const { test, expect } = require('./playwright.js');
 // gets the US layout (Ñ is a semicolon key), a Spanish one gets the Spanish
 // layout (with Ñ). Settings can change it either way.
 
-const BASE = `http://127.0.0.1:${process.env.PORT || 4173}/`;
+const BASE = `http://127.0.0.1:${process.env.PORT || 4180}/`;
 
 async function openPlacement(page) {
   await page.goto(BASE);

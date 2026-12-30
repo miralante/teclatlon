@@ -16,7 +16,7 @@ Same file in every Miralante repository. Canon: `apptonomia/CI-CD.md`; never edi
 
 1. Integrate directly into `main`; no pull requests except Dependabot's (see "Secrets"). Parallel work: separate worktrees, short-lived branches from the latest `main`.
 2. While editing: `npm run lint` + the test that covers the change.
-3. Before integrating: fetch (in apptonomia too: `validate` compares with its last fetch), rebase onto `main`, `npm run validate` once on the rebased tree, fast-forward `main`. Never force-push it.
+3. Before integrating: fetch (in apptonomia too: `validate` compares with its last fetch), rebase onto `main`, commit and `npm run validate` once on the rebased tree (the pre-push hook takes no other files to `main`), push the branch, wait for its `gate` check, then fast-forward `main`. Never force-push it. In a change of the whole suite, apptonomia goes first: the branch of an app is checked against the published apptonomia.
    - `validate`: lint, VERSION gate, what CI adds (secrets in the new commits, suite drift; in apptonomia also its tool self-tests, `i18n-contract` and the new-app template) and the browser tests. Skips browser tests already passed with the same files, or if only documents differ from `origin/main` (for the new-app template test, `doc/templates/` is not a document); `npm run validate -- --all` runs all.
    - It compares with the folders beside the repository, CI with what is published on `main`, so the two can disagree. It warns when the local apptonomia differs, and says what it left out.
 4. Push to `main` = production deploy, even if Validate fails; only the build command stops it (see "Deploy and rollback"). Get the owner's approval before each push.

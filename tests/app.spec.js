@@ -5,7 +5,7 @@ const { test, expect } = require('./playwright.js');
 // ---------------------------------------------------------------------------
 // Module-level browser reference — set in beforeEach before each test
 // ---------------------------------------------------------------------------
-const BASE = `http://127.0.0.1:${process.env.PORT || 4173}/`;
+const BASE = `http://127.0.0.1:${process.env.PORT || 4180}/`;
 
 let _browser;
 let _lastCtx = null; // context created by the current test's openFreshApp()

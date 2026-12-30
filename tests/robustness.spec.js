@@ -7,7 +7,7 @@ const { test, expect } = require('./playwright.js');
 //   starting, and the progress could then only be reset by hand;
 // - a deep link to #/screenGame left every screen hidden.
 
-const BASE = `http://127.0.0.1:${process.env.PORT || 4173}/`;
+const BASE = `http://127.0.0.1:${process.env.PORT || 4180}/`;
 
 test('un progreso guardado como "null" no impide arrancar la app', async ({ context }) => {
   await context.addInitScript(() => {
