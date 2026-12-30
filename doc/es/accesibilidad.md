@@ -94,11 +94,12 @@ Una app puede ser más estricta. Si necesita una excepción, la escribe con su m
 
 1. La respuesta da **ánimo** y no dice "incorrecto", "mal" ni "has fallado". El color del ánimo no es un
    rojo agresivo.
-2. Aparece una **pista que no contiene la respuesta**. Dice qué mirar o qué probar: "cuenta otra vez
-   despacio", no "es 7".
+2. Aparece una **pista que no contiene la respuesta** (salvo al escribir, punto 4). Dice qué mirar o
+   qué probar: "cuenta otra vez despacio", no "es 7".
 3. La persona **vuelve a intentarlo** sin límite y sin perder nada.
 4. **Cada nuevo fallo trae otra vez una pista.** Tras un fallo, la app no da la respuesta ni la
-   explicación.
+   explicación. **Excepción: si la respuesta se escribe**, la pista dice siempre qué escribir. No hay
+   opciones que descartar y es la única forma de poder resolver.
 5. La **explicación** de por qué la respuesta es la que es llega con el acierto.
 
 El fallo no se guarda ni se cuenta en ningún sitio que la persona vea.

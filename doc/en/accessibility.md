@@ -94,11 +94,12 @@ or its `design.md`.
 
 1. The response **encourages** and does not say "incorrect", "wrong" or "you failed". The colour of
    encouragement is not an aggressive red.
-2. A **hint that does not contain the answer** appears. It says what to look at or what to try: "count
-   again slowly", not "it is 7".
+2. A **hint that does not contain the answer** appears (except when typing, point 4). It says what to
+   look at or what to try: "count again slowly", not "it is 7".
 3. The person **tries again** with no limit and without losing anything.
 4. **Every new mistake brings a hint again.** After a mistake, the app gives neither the answer nor the
-   explanation.
+   explanation. **Exception: when the answer is typed**, the hint always says what to type. There are no
+   options to rule out and it is the only way to be able to solve it.
 5. The **explanation** of why the answer is that one comes with the right answer.
 
 The mistake is not saved or counted anywhere the person can see.
