@@ -124,12 +124,12 @@
     "assets/css/suite-base.css": {
       "type": "copy",
       "from": "doc/templates/assets/css/suite-base.css",
-      "id": "1faf7e1ca2925cd52338b49f79410a0ee8e76a76"
+      "id": "6d63785f107aacd8231e2fe61aed6c7ed996c65e"
     },
     "assets/js/achievements-engine.js": {
       "type": "copy",
       "from": "scripts/suite/achievements-engine.js",
-      "id": "f0f204475f25cc7683a153b0f7fdc82dfda9821d"
+      "id": "9a0184b56549bc4711453df273a6365f480c5370"
     },
     "assets/js/feedback.js#answer-round": {
       "type": "copy",

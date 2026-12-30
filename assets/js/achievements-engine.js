@@ -30,7 +30,10 @@
                                  saves the new ones, returns their ids (may be [])
      board.notify(el, ids)       writes one neutral line into `el` (aria-live) for
                                  the ids given, using the 'achievementNew' text with
-                                 {name} replaced. Does nothing when ids is empty.   ========================================================================== */
+                                 {name} replaced. Does nothing when ids is empty.
+       board.announce(ids)       the same line in the suite's notice, #achievement-notice,
+                                 created on first use. It stays until the next press or
+                                 screen change, never on a timer. Its look is in suite-base.css.   ========================================================================== */
 (function (root) {
   'use strict';
 
@@ -92,8 +95,30 @@
       }).join(' ');
     }
 
+    function clearNotice() {
+      var el = document.getElementById('achievement-notice');
+      if (el) el.textContent = '';
+    }
+
+    function announce(ids) {
+      if (!ids || !ids.length) return;
+      var el = document.getElementById('achievement-notice');
+      if (!el) {
+        el = document.createElement('p');
+        el.id = 'achievement-notice';
+        el.className = 'achievement-notice';
+        el.setAttribute('role', 'status');
+        document.body.appendChild(el);
+        /* Capture: it runs before the handler that may announce the next one. */
+        document.addEventListener('click', clearNotice, true);
+        root.addEventListener('hashchange', clearNotice);
+      }
+      notify(el, ids);
+    }
+
     return {
       list: catalog,
+      announce: announce,
       unlocked: unlocked,
       evaluate: evaluate,
       notify: notify

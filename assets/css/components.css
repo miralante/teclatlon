@@ -319,14 +319,6 @@
 /* suite:reward-screen:end */
 
 /* Neutral notice for a new achievement, shown once when an activity finishes. */
-.achievement-notice {
-  margin: var(--space) auto 0;
-  max-width: 560px;
-  font-weight: 700;
-  text-align: center;
-}
-.achievement-notice:empty { display: none; }
-
 /* suite:screen-menu:begin
    The menu of a screen: one card per option. ONE definition for every suite app.
    Canonical source: apptonomia/scripts/suite/screen-menu.css. Copied byte for byte

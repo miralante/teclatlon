@@ -1090,6 +1090,33 @@ body > .suite-chrome-footer {
    sits outside the header. suite-chrome.js only creates it. */
 /* suite:suite-chrome:end */
 
+/* The line that announces a new achievement (achievements-engine.js, board.announce): fixed at
+   the foot of the screen, so it is seen wherever the page is scrolled. It never catches a press.
+   Empty, it takes no room but stays a live region. */
+body > .achievement-notice {
+  position: fixed;
+  z-index: 20;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  box-sizing: border-box;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  border: 2px solid var(--color-border, currentColor);
+  border-radius: 16px;
+  background: var(--color-surface, Canvas);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+body > .achievement-notice:empty {
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
 /* suite:screen-body:begin
    The body of a screen, styles. ONE definition for every suite app.
    Canonical source: apptonomia/scripts/suite/screen-body.css. Copied byte for byte
