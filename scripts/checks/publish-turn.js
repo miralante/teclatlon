@@ -11,7 +11,8 @@
 //
 // Without --repos, the repository of the current folder. The turn is a file in the git folder that all the
 // worktrees of a repository share (.git/publish-turn.json): it is never committed. The holder is a
-// worktree, because each session works in its own. A turn expires, so a session that ended cannot block
+// worktree, because each session works in its own. With --repos, the holder in each other repository is
+// its worktree beside the current one (<folder>/<repo>), and take needs it to exist. A turn expires, so a session that ended cannot block
 // for ever. A free or expired turn blocks nobody: only somebody else's live turn stops a push.
 // Node only, no dependencies. Exit code 1 when the turn is not yours or the command is wrong.
 
@@ -47,16 +48,35 @@ function here() {
   return { worktree, common };
 }
 
-// The turn files of the wanted repositories. Siblings are found beside the main checkout, so this works
-// from a worktree anywhere. Sorted, so that two sessions always ask in the same order.
+// The turn files of the wanted repositories and the worktree that holds each one. Sibling repositories are
+// found beside the main checkout, so this works from a worktree anywhere; the session's worktree of a
+// sibling is the folder of that name beside the current one. Sorted, so that two sessions always ask in
+// the same order.
 function targets(current, names) {
   const main = path.dirname(current.common);
-  if (!names) return [{ repo: path.basename(main), file: path.join(current.common, FILE) }];
+  const own = path.basename(main);
+  const mine = (repo) => ({ repo, worktree: current.worktree, file: path.join(current.common, FILE) });
+  if (!names) return [mine(own)];
   return [...new Set(names)].sort().map((repo) => {
     const dir = path.join(path.dirname(main), repo, '.git');
     if (!/^[\w-]+$/.test(repo) || !fs.existsSync(dir)) throw new Error(`unknown repository: ${repo}`);
-    return { repo, file: path.join(dir, FILE) };
+    if (repo === own) return mine(repo);
+    return { repo, dir, worktree: path.join(path.dirname(current.worktree), repo), file: path.join(dir, FILE) };
   });
+}
+
+// A turn held by a folder that is not the session's worktree of that repository would refuse its own push.
+function requireWorktrees(list) {
+  for (const { repo, dir, worktree } of list) {
+    if (!dir) continue;
+    let common = null;
+    try {
+      common = path.resolve(worktree, git(worktree, ['rev-parse', '--git-common-dir']));
+    } catch (err) { /* reported below */ }
+    if (!common || !same(common, dir)) {
+      throw new Error(`no worktree of ${repo} at ${worktree}. Nothing taken. Add it there, or take that turn from your worktree of ${repo}.`);
+    }
+  }
 }
 
 // null when the turn is free. A file that cannot be read counts as taken: better to stop than to overlap.
@@ -106,18 +126,18 @@ function takeOne(file, mine) {
 }
 
 // All the repositories or none: half a turn would leave two sessions waiting for each other.
-function take(list, worktree, who, hours) {
+function take(list, who, hours) {
+  requireWorktrees(list);
   const now = Date.now();
   const mine = {
     id: crypto.randomUUID(),
     who,
-    worktree,
     since: new Date(now).toISOString(),
     expires: new Date(now + hours * 3600 * 1000).toISOString(),
   };
   const taken = [];
-  for (const { repo, file } of list) {
-    const result = takeOne(file, mine);
+  for (const { repo, file, worktree } of list) {
+    const result = takeOne(file, { ...mine, worktree });
     if (result.holder) {
       for (const undo of taken) undo();
       console.error(`publish turn: ${repo} is taken by ${describe(result.holder)}. Nothing taken.`);
@@ -137,9 +157,9 @@ function status(list) {
   return 0;
 }
 
-function release(list, worktree, force) {
+function release(list, force) {
   let code = 0;
-  for (const { repo, file } of list) {
+  for (const { repo, file, worktree } of list) {
     const turn = force ? null : read(file);
     if (turn && !same(turn.worktree, worktree) && !expired(turn)) {
       console.error(`publish turn: ${repo} is not yours: ${describe(turn)}`);
@@ -152,8 +172,8 @@ function release(list, worktree, force) {
   return code;
 }
 
-function check(list, worktree) {
-  const { repo, file } = list[0];
+function check(list) {
+  const { repo, file, worktree } = list[0];
   const turn = read(file);
   if (!turn || expired(turn) || same(turn.worktree, worktree)) return 0;
   console.error(`Push refused: the publishing turn of ${repo} is taken by ${describe(turn)}.`);
@@ -184,10 +204,10 @@ function main() {
     const options = parse(process.argv.slice(2));
     const current = here();
     const list = targets(current, options.repos);
-    if (options.command === 'take') return take(list, current.worktree, options.who, options.hours);
+    if (options.command === 'take') return take(list, options.who, options.hours);
     if (options.command === 'status') return status(list);
-    if (options.command === 'release') return release(list, current.worktree, options.force);
-    return check(list, current.worktree);
+    if (options.command === 'release') return release(list, options.force);
+    return check(list);
   } catch (err) {
     console.error(`publish turn: ${err.message}`);
     return 1;
